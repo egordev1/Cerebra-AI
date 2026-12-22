@@ -1,0 +1,9 @@
+{
+  "model": "Synthesis Lumina 10M V3",
+  "source_run": 51109033417,
+  "parameters": 10105920,
+  "supervised_steps": 1800,
+  "lr": 0.00005,
+  "baseline_rollback": true,
+  "strict_final_audit": true
+}
