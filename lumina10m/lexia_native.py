@@ -187,7 +187,7 @@ def native_eval(items,language,allow_missing=False):
             cmp=f"f{i}("+",".join(map(lit,t["args"]))+") == "+lit(t["expected"])
             calls.append(f'Console.WriteLine("{i}:{j}:" + ({cmp} ? "1" : "0"));' if language=="csharp" else f'std::cout << "{i}:{j}:" << ({cmp} ? "1" : "0") << "\\n";')
     with tempfile.TemporaryDirectory(prefix="lexia-native-") as raw:
-        p=Path(raw);env={"PATH":os.environ["PATH"],"HOME":raw,"DOTNET_CLI_HOME":raw,"DOTNET_NOLOGO":"1","DOTNET_SKIP_FIRST_TIME_EXPERIENCE":"1","DOTNET_CLI_TELEMETRY_OPTOUT":"1","DOTNET_GCHeapHardLimit":"0x10000000","DOTNET_EnableDiagnostics":"0"}
+        p=Path(raw);env={"PATH":os.environ["PATH"],"HOME":raw,"TMPDIR":raw,"DOTNET_ROOT":os.environ.get("DOTNET_ROOT","/usr/share/dotnet"),"DOTNET_CLI_HOME":raw,"DOTNET_NOLOGO":"1","DOTNET_SKIP_FIRST_TIME_EXPERIENCE":"1","DOTNET_CLI_TELEMETRY_OPTOUT":"1","DOTNET_GCHeapHardLimit":"0x10000000","DOTNET_EnableDiagnostics":"0","COMPlus_EnableDiagnostics":"0","DOTNET_MULTILEVEL_LOOKUP":"0"}
         if language=="csharp":
             (p/"Lexia.csproj").write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>disable</ImplicitUsings><NuGetAudit>false</NuGetAudit></PropertyGroup></Project>')
             (p/"NuGet.Config").write_text('<configuration><packageSources><clear/></packageSources></configuration>')
@@ -201,11 +201,17 @@ def native_eval(items,language,allow_missing=False):
         b=subprocess.run(build,cwd=p,env=env,capture_output=True,timeout=45)
         if b.returncode:raise RuntimeError("Trusted native harness or validated compile failed: "+b.stderr.decode(errors="replace")[-1200:]+b.stdout.decode(errors="replace")[-1200:])
         def limits():
-            resource.setrlimit(resource.RLIMIT_CPU,(2,2))
-            resource.setrlimit(resource.RLIMIT_FSIZE,(0,0))
+            # The trusted .NET runtime needs a bounded private scratch area for startup/JIT.
+            # Generated source cannot invoke any methods or access any OS resources;
+            # its only possible behavior is arithmetic over scalar arguments.
+            cpu=5 if language=="csharp" else 2
+            resource.setrlimit(resource.RLIMIT_CPU,(cpu,cpu))
+            scratch=4*1024*1024 if language=="csharp" else 0
+            resource.setrlimit(resource.RLIMIT_FSIZE,(scratch,scratch))
             if language=="cpp":resource.setrlimit(resource.RLIMIT_AS,(192*1024*1024,192*1024*1024))
-        proc=subprocess.run(run,cwd=p,env=env,capture_output=True,timeout=5,preexec_fn=limits)
-        if proc.returncode:raise RuntimeError("Restricted native harness failed")
+            resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+        proc=subprocess.run(run,cwd=p,env=env,capture_output=True,timeout=12 if language=="csharp" else 5,preexec_fn=limits)
+        if proc.returncode:raise RuntimeError(f"Restricted {language} harness exit {proc.returncode}: stderr={proc.stderr.decode(errors='replace')[-1600:]} stdout={proc.stdout.decode(errors='replace')[-400:]}")
         for i,_,_ in valid:results[i]["compiled"]=True
         for line in proc.stdout.decode().splitlines():
             ii,j,ok=map(int,line.split(":"));results[ii]["tests_passed"]+=ok
