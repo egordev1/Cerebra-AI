@@ -1,0 +1,45 @@
+name: Cerebra Android
+on:
+  push:
+    branches: [cerebra-android]
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: cerebra-weights
+          path: snapshot
+          persist-credentials: false
+      - name: Verify model and build APK
+        run: |
+          set -eu
+          mkdir assets classes dex
+          cp snapshot/model.syn assets/
+          javac -encoding UTF-8 -d checks android/Net.java android/Test.java
+          java -cp checks dev.egor.cerebra.Test
+          BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | grep -E '/[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          export PATH="$BT:$PATH"
+          API="$ANDROID_HOME/platforms/android-35/android.jar"
+          javac --release 8 -encoding UTF-8 -cp "$API" -d classes android/Net.java android/Chat.java
+          d8 --min-api 26 --lib "$API" --output dex classes/dev/egor/cerebra/*.class
+          aapt package -f -M android/AndroidManifest.xml -I "$API" -A assets -F base.apk
+          (cd dex && zip ../base.apk classes.dex)
+          zipalign -f 4 base.apk aligned.apk
+          PASS=$(openssl rand -hex 24)
+          export PASS
+          keytool -genkeypair -alias mobile -keyalg RSA -keysize 2048 -validity 3650 -keystore "$RUNNER_TEMP/test.p12" -storepass:env PASS -dname "CN=Cerebra Mobile Test"
+          apksigner sign --ks "$RUNNER_TEMP/test.p12" --ks-pass env:PASS --out Cerebra.apk aligned.apk
+          apksigner verify --verbose Cerebra.apk
+          sha256sum Cerebra.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cerebra-Android
+          path: Cerebra.apk
+          retention-days: 7
