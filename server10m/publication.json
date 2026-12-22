@@ -1,0 +1,17 @@
+{
+  "model": "Own Lumina 10M original dialogue checkpoint, experimental",
+  "source_run": 51109033417,
+  "source_artifact": 17568644176,
+  "source_training_commit": "5340c77d27ce61eea47e1702aac6e03f739046e9",
+  "archive_sha256": "bde946576402a74717d15e133ee5b0fed9e14ed64e214c4747664f95615742b1",
+  "checkpoint_sha256": "691ddaf275c18b58102a4ea022353d8788e62b567e79d8a7c7be919d227edeb8",
+  "tokenizer_sha256": "42534fbbef1620b2c1ebc1e31608463c6315d3be192ab0bbb0ff65638481517a",
+  "weights_sha256": "13ed2f96df62599adf4e86e4e0f7c15b673ffa716cadd8b7c991ddb257e0d572",
+  "manifest_sha256": "dadab001e6af58c35c70ae55f942ec0b38812abd59ad522b89d5b04ba11edb99",
+  "binary_sha256": "88998a19c7277384d5a93f55af8bedcd4c807b3736dd2ff1073ada70b809d372",
+  "weights_bytes": 40423680,
+  "chunk_count": 10,
+  "local_http_smoke": "passed (actual original checkpoint, authenticated API and limits)",
+  "render_deployed": false,
+  "note": "No v2/v3 replacement, no Render deployment or billing activity."
+}
