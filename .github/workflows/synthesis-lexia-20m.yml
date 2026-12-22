@@ -1,0 +1,46 @@
+name: Synthesis Lexia 20M coding foundation Csharp Cpp
+on:
+  push:
+    branches: [synthesis-lexia-20m]
+    paths: [lumina10m/start-lexia.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: synthesis-lexia-20m
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51137926758
+          name: Lumina-10M-language-0.6
+          path: previous-v6
+      - name: Install CPU dependencies and inspect native compilers
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6
+          dotnet --list-sdks
+          g++ --version
+      - name: Train own coding foundation with restricted native heldout tests
+        run: |
+          python -m lumina10m.lexia_train --previous previous-v6 --out lexia20-foundation --min-seconds 1200 --max-seconds 1500 --max-steps 16000 --eval-every 800
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Synthesis-Lexia-20M-foundation-0.1
+          path: lexia20-foundation/
+          retention-days: 7
+          if-no-files-found: warn
