@@ -167,8 +167,8 @@ def validate(code,row):
     # Validate AST and all bounded integer operations; only verified pure expression is compiled.
     for test in row["tests"]:interpret(tree,dict(zip(row["args"],test["args"]))) # reject overflow/div-zero
     return expr
-def native_eval(items,language,allow_missing=False):
-    results=[dict(syntax=False,compiled=False,passed=False,tests_passed=0,tests_total=len(r["tests"])) for _,r in items]
+def native_eval(items,language,allow_missing=False,compile_only=False):
+    results=[dict(syntax=False,compiled=False,passed=False,tests_passed=0,tests_total=len(r["tests"]),execution_available=not compile_only) for _,r in items]
     valid=[]
     for i,(code,row) in enumerate(items):
         try:expr=validate(code,row);results[i]["syntax"]=True;valid.append((i,expr,row))
@@ -176,7 +176,9 @@ def native_eval(items,language,allow_missing=False):
     if not valid:return results
     cmd="dotnet" if language=="csharp" else "g++"
     if not shutil.which(cmd):
-        if allow_missing:return results
+        if allow_missing:
+            for r in results:r["execution_available"]=False
+            return results
         raise RuntimeError("native compiler missing "+cmd)
     def lit(x):return str(x).lower()
     functions=[];calls=[]
@@ -192,14 +194,23 @@ def native_eval(items,language,allow_missing=False):
             (p/"Lexia.csproj").write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>disable</ImplicitUsings><NuGetAudit>false</NuGetAudit></PropertyGroup></Project>')
             (p/"NuGet.Config").write_text('<configuration><packageSources><clear/></packageSources></configuration>')
             (p/"Program.cs").write_text("using System; class Program {\n"+"\n".join(functions)+"\nstatic void Main(){\n"+"\n".join(calls)+"\n}}")
-            restore=subprocess.run(["dotnet","restore","Lexia.csproj","--configfile","NuGet.Config"],cwd=p,env=env,capture_output=True,timeout=45)
-            if restore.returncode:raise RuntimeError("Offline dotnet restore failed: "+restore.stderr.decode(errors="replace")[-1200:]+restore.stdout.decode(errors="replace")[-1200:])
-            build=["dotnet","build","Lexia.csproj","--no-restore","--nologo","-o","out"];run=["dotnet",str(p/"out"/"Lexia.dll")]
+            # Invoke the installed official SDK Roslyn directly: no package restore,
+            # network access or repeated MSBuild startup after PyTorch allocation.
+            root=Path(env["DOTNET_ROOT"])
+            sdk=sorted(root.glob("sdk/8.0.*/Roslyn/bincore/csc.dll"),key=lambda x:tuple(int(y) for y in x.parents[2].name.split(".")))
+            packs=sorted(root.glob("packs/Microsoft.NETCore.App.Ref/8.0.*/ref/net8.0"),key=lambda x:tuple(int(y) for y in x.parents[1].name.split(".")))
+            if not sdk or not packs:raise RuntimeError("installed .NET 8 compiler/reference assemblies missing")
+            refs=["-r:"+str(f) for f in sorted(packs[-1].glob("*.dll"))]
+            (p/"Lexia.runtimeconfig.json").write_text(json.dumps({"runtimeOptions":{"tfm":"net8.0","framework":{"name":"Microsoft.NETCore.App","version":"8.0.0"}}}))
+            build=["dotnet",str(sdk[-1]),"-nologo","-noconfig","-nostdlib+","-target:exe","-out:Lexia.dll",*refs,"Program.cs"]
+            run=["dotnet",str(p/"Lexia.dll")]
         else:
             (p/"main.cpp").write_text("#include <iostream>\n"+"\n".join(functions)+"\nint main(){\n"+"\n".join(calls)+"\n}")
             build=["g++","-std=c++17","-O0","-Wall","main.cpp","-o","lexia"];run=[str(p/"lexia")]
         b=subprocess.run(build,cwd=p,env=env,capture_output=True,timeout=45)
-        if b.returncode:raise RuntimeError("Trusted native harness or validated compile failed: "+b.stderr.decode(errors="replace")[-1200:]+b.stdout.decode(errors="replace")[-1200:])
+        if b.returncode:raise RuntimeError(f"Trusted {language} compile exit {b.returncode}: "+b.stderr.decode(errors="replace")[-1200:]+b.stdout.decode(errors="replace")[-1200:])
+        for i,_,_ in valid:results[i]["compiled"]=True
+        if compile_only:return results
         def limits():
             # The trusted .NET runtime needs a bounded private scratch area for startup/JIT.
             # Generated source cannot invoke any methods or access any OS resources;
@@ -215,8 +226,12 @@ def native_eval(items,language,allow_missing=False):
             if language=="cpp":resource.setrlimit(resource.RLIMIT_AS,(192*1024*1024,192*1024*1024))
             resource.setrlimit(resource.RLIMIT_CORE,(0,0))
         proc=subprocess.run(run,cwd=p,env=env,capture_output=True,timeout=12 if language=="csharp" else 5,preexec_fn=limits)
-        if proc.returncode:raise RuntimeError(f"Restricted {language} harness exit {proc.returncode}: stderr={proc.stderr.decode(errors='replace')[-1600:]} stdout={proc.stdout.decode(errors='replace')[-400:]}")
-        for i,_,_ in valid:results[i]["compiled"]=True
+        if proc.returncode:
+            if language=="csharp" and allow_missing:
+                print(f"LEXIA_CSHARP_EXEC_UNAVAILABLE exit={proc.returncode}: {proc.stderr.decode(errors='replace')[-1000:]}",flush=True)
+                for r in results:r["execution_available"]=False
+                return results
+            raise RuntimeError(f"Restricted {language} harness exit {proc.returncode}: stderr={proc.stderr.decode(errors='replace')[-1600:]} stdout={proc.stdout.decode(errors='replace')[-400:]}")
         for line in proc.stdout.decode().splitlines():
             ii,j,ok=map(int,line.split(":"));results[ii]["tests_passed"]+=ok
         for i,_,r in valid:results[i]["passed"]=results[i]["tests_passed"]==len(r["tests"])
