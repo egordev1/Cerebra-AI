@@ -1,0 +1,9 @@
+{
+  "experiment": "V5 own Russian dialogue conditioning",
+  "source_run_id": 51123802177,
+  "source_artifact": "Lumina-10M-continued-0.4",
+  "v4_steps": 1600,
+  "v1_steps": 1000,
+  "arms": "V4 base vs V1 best, same 10,105,920 params, no foreign weights",
+  "safety": "fresh evaluation and V1 rollback"
+}
