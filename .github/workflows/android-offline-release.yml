@@ -2,7 +2,7 @@ name: Publish Android 0.5
 on:
   push:
     branches: [cerebra-android]
-    paths: [android/signatures/android-5.json]
+    paths: [android/signatures/android-5.json, .github/workflows/android-offline-release.yml]
 permissions:
   contents: write
   actions: read
@@ -47,4 +47,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create android-5 Cerebra.apk SHA256SUMS core.bin mini.bin --target 1468117b211b1d85cd971018d36469e8ea04b72c --latest --title "Cerebra AI · Android 0.5" --notes "Исправлена общая ошибка ответов Nano, Mini и Core на Android. Обновление поверх 0.4, прежняя подпись. Добавлена обработка сбоев генерации и регрессионные проверки."
+          gh release create android-5 Cerebra.apk SHA256SUMS core.bin mini.bin --target "$GITHUB_SHA" --latest --title "Cerebra AI · Android 0.5" --notes "Исправлена общая ошибка ответов Nano, Mini и Core на Android. Обновление поверх 0.4, прежняя подпись. Добавлена обработка сбоев генерации и регрессионные проверки."
