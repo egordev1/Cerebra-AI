@@ -1,0 +1,10 @@
+{
+  "model": "Synthesis Lumina 10M continuation",
+  "source_run": 51109033417,
+  "parameters": 10105920,
+  "pretrain_additional_steps": 2800,
+  "dialog_steps": 1600,
+  "source": "own verified prior base weights",
+  "evaluation": "frozen probes, separate selection development",
+  "runtime": "no hosted inference or fallback"
+}
