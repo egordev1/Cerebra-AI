@@ -6,6 +6,7 @@ from torch import nn
 import torch.nn.functional as F
 from gen2.synthesis import Model, SIZES, USER, BOT, END, PAD, WINDOW
 from lumina.corpus import build
+from lumina.dialogs import extra_dialogues
 
 SIZES["lumina"]=(192,6,6)
 DEVICE="cpu"
@@ -83,6 +84,7 @@ def supervised_data(path):
         [("Я не знаю, что такое Тарвикс","Мне тоже неизвестно, что означает Тарвикс. Расскажешь контекст?")],
         [("Ты можешь управлять компьютером?","Нет. Я только формирую текстовые ответы.")],
     ]
+    examples += extra_dialogues()
     # These are disjoint prompt/dialogue examples, used only for evaluation.
     held=[
         [("Добрый вечер","Добрый вечер! Как прошёл день?")],
@@ -166,10 +168,11 @@ def main():
         torch.testing.assert_close(m.eval()(x),restored(x))
         torch.testing.assert_close(restored(x),restored(F.pad(x,(0,1),value=42))[:,:-1],atol=1e-4,rtol=1e-4)
     evals={}
+    training_checks={q:generate(restored,q) for q in ['Привет','Как тебя зовут?','Что изучает оптика?']}
     for q in ["Добрый вечер","Кем ты являешься?","Можем пообщаться?","Что изучает физика света?","Сколько будет 17 умножить на 6?"]:
         evals[q]=generate(restored,q)
     evals["Как моё имя? (контекст: Егор)"]=generate(restored,"Как моё имя?",[("Меня зовут Егор","Рад познакомиться, Егор.")])
-    report=dict(model="Synthesis Lumina scratch 0.1",architecture=dict(width=192,layers=6,heads=6,vocab=260,context=WINDOW),origin=origin,parameters=params,initial_random_weights_sha=initial_hash,start_weights_sha=before_hash,final_weights_sha=digest(restored),corpus_documents=len(docs),train_documents=len(tr),validation_documents=len(va),external_docs=sum(d["id"].startswith("wiki:") for d in docs),corpus_sha256=hashlib.sha256((root/"corpus.jsonl").read_bytes()).hexdigest(),pretrain_steps_total=old_steps+a.pretrain_steps,pretraining_tokens_total=old_tokens+added,validation_nll_before=base_start,validation_nll_after=base_final,dialog_examples=len(train),heldout_dialogues=len(test),dialog_steps=a.dialog_steps,dialog_tokens=dialog_tokens,dialog_train_nll_before=train_start,dialog_train_nll_after=train_final,heldout_dialog_nll_before=dstart,heldout_dialog_nll_after=dfinal,causal_and_reload_tests="passed",heldout_generations=evals,readiness="experimental; inspect heldout generations; not production-ready")
+    report=dict(model="Synthesis Lumina scratch 0.1",architecture=dict(width=192,layers=6,heads=6,vocab=260,context=WINDOW),origin=origin,parameters=params,initial_random_weights_sha=initial_hash,start_weights_sha=before_hash,final_weights_sha=digest(restored),corpus_documents=len(docs),train_documents=len(tr),validation_documents=len(va),external_docs=sum(d["id"].startswith("wiki:") for d in docs),corpus_sha256=hashlib.sha256((root/"corpus.jsonl").read_bytes()).hexdigest(),pretrain_steps_total=old_steps+a.pretrain_steps,pretraining_tokens_total=old_tokens+added,validation_nll_before=base_start,validation_nll_after=base_final,dialog_examples=len(train),heldout_dialogues=len(test),dialog_steps=a.dialog_steps,dialog_tokens=dialog_tokens,dialog_train_nll_before=train_start,dialog_train_nll_after=train_final,heldout_dialog_nll_before=dstart,heldout_dialog_nll_after=dfinal,causal_and_reload_tests="passed",heldout_generations=evals,known_prompt_generations=training_checks,readiness="experimental; inspect heldout generations; not production-ready")
     (root/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(report,ensure_ascii=False),flush=True)
 if __name__=="__main__":main()
