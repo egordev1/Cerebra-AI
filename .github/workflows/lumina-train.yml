@@ -2,7 +2,7 @@ name: Synthesis Lumina scratch training
 on:
   push:
     branches: [lumina-training]
-    paths: [lumina/**, .github/workflows/lumina-train.yml]
+    paths: [lumina/start.json]
   workflow_dispatch:
 permissions:
   contents: read
