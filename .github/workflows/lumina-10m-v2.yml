@@ -31,6 +31,8 @@ jobs:
           test -f previous/lumina10-base.pt
           test -f previous/lumina10-dialog-weights.pt
           test -f previous/tokenizer.json
+          echo 'b88f879e8f19ba9ee54c70c367282ef1ebc6cbd2a7d7cdfe8438d200f8cb8b31  previous/lumina10-base.pt' | sha256sum -c
+          echo '691ddaf275c18b58102a4ea022353d8788e62b567e79d8a7c7be919d227edeb8  previous/lumina10-dialog-weights.pt' | sha256sum -c
           echo '42534fbbef1620b2c1ebc1e31608463c6315d3be192ab0bbb0ff65638481517a  previous/tokenizer.json' | sha256sum -c
           echo '7dae299c7c0674c10e2cd4508b11640c60393ab19bf56b278c152433a41598e5  previous/corpus.jsonl' | sha256sum -c
           pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
