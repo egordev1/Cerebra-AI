@@ -1,0 +1,11 @@
+{
+  "model": "Synthesis Lumina 10M",
+  "initialization": "random",
+  "parameters": 10105920,
+  "tokenizer": "own byte BPE 2048",
+  "source_weights": null,
+  "seed": 47,
+  "pretrain_steps": 2000,
+  "dialog_steps": 900,
+  "previous_small_model": "preserved"
+}
