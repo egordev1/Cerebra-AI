@@ -212,19 +212,23 @@ def mdn_docs(prev,seconds):
     print("Optional MDN accepted",len(docs),"/",len(MDN_PATHS),flush=True)
     return docs
 
-def build(previous,out,max_docs,max_bytes,download_seconds,scan_seconds,mdn_seconds,cache):
+def build(previous,out,max_docs,max_bytes,download_seconds,scan_seconds,mdn_seconds,cache,mdn_only=False):
     prev=Previous(previous)
-    # Reserve some room for heterogeneous language source; wiki remains mandatory.
-    with tempfile.TemporaryDirectory(prefix="cerebra-extra-") as directory:
-        archive=Path(cache) if cache else Path(directory)/"articles.jsonl.gz"
-        if cache:
-            if not archive.is_file() or archive.stat().st_size!=WIKI_SIZE:raise RuntimeError("Cached archive size mismatch")
-            with archive.open("rb") as f:actual=hashlib.file_digest(f,"sha256").hexdigest()
-            if actual!=WIKI_SHA:raise RuntimeError("Cached archive checksum mismatch")
-        else:download(archive,download_seconds)
-        docs=select_wiki(archive,prev,max_docs,scan_seconds)
-    if len(docs)<30:raise RuntimeError("Too few independently sourced safe Wiki documents")
+    # Fetch small MDN source first; full Wiki is required unless explicitly skipped.
     mdn=mdn_docs(prev,mdn_seconds) if mdn_seconds>0 else []
+    docs=[]
+    if not mdn_only:
+        with tempfile.TemporaryDirectory(prefix="cerebra-extra-") as directory:
+            archive=Path(cache) if cache else Path(directory)/"articles.jsonl.gz"
+            if cache:
+                if not archive.is_file() or archive.stat().st_size!=WIKI_SIZE:raise RuntimeError("Cached archive size mismatch")
+                with archive.open("rb") as f:actual=hashlib.file_digest(f,"sha256").hexdigest()
+                if actual!=WIKI_SHA:raise RuntimeError("Cached archive checksum mismatch")
+            else:download(archive,download_seconds)
+            docs=select_wiki(archive,prev,max_docs,scan_seconds)
+        if len(docs)<30:raise RuntimeError("Too few independently sourced safe Wiki documents")
+    elif not mdn:
+        raise RuntimeError("No optional MDN source available")
     # Write at most accepted data budget; no whole source archived/published.
     selected=[]; total=0; seen=set(); ids=set()
     # Protect validation split by rejecting overlapping text between selected documents.
@@ -249,7 +253,10 @@ def build(previous,out,max_docs,max_bytes,download_seconds,scan_seconds,mdn_seco
     train=sum(d["split"]=="train" for d in selected)
     validation=len(selected)-train
     total=sum(len(d["text"].encode()) for d in selected)
-    if train<30 or validation<2:raise RuntimeError("Too few independent train/validation records after de-duplication")
+    if not mdn_only and (train<30 or validation<2):
+        raise RuntimeError("Too few independent train/validation records after de-duplication")
+    if mdn_only and train<3:
+        raise RuntimeError("Too few independent MDN training records after de-duplication")
     out=Path(out);out.parent.mkdir(parents=True,exist_ok=True)
     tmp=out.with_name(out.name+".tmp")
     try:
@@ -268,9 +275,10 @@ if __name__=="__main__":
     p.add_argument("--download-seconds",type=int,default=360)
     p.add_argument("--scan-seconds",type=int,default=240)
     p.add_argument("--mdn-seconds",type=int,default=90,help="0 disables optional MDN")
+    p.add_argument("--mdn-only",action="store_true",help="Only small pinned MDN files; explicitly skip full wiki archive")
     p.add_argument("--cache",help="Optional pre-downloaded archive; full pinned size/hash still verified")
     a=p.parse_args()
-    if not 30<=a.max_docs<=1000 or not 100000<=a.max_bytes<=3_000_000 or not 1<=a.download_seconds<=600 or not 1<=a.scan_seconds<=600 or not 0<=a.mdn_seconds<=300:
+    if not 30<=a.max_docs<=6000 or not 100000<=a.max_bytes<=20_000_000 or not 1<=a.download_seconds<=600 or not 1<=a.scan_seconds<=600 or not 0<=a.mdn_seconds<=300:
         p.error("Outside hard corpus/time limits")
     if Path(a.previous).resolve()==Path(a.out).resolve():p.error("Use a new output file, not --previous")
-    build(a.previous,a.out,a.max_docs,a.max_bytes,a.download_seconds,a.scan_seconds,a.mdn_seconds,a.cache)
+    build(a.previous,a.out,a.max_docs,a.max_bytes,a.download_seconds,a.scan_seconds,a.mdn_seconds,a.cache,a.mdn_only)
