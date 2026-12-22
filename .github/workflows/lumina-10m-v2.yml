@@ -1,0 +1,59 @@
+name: Synthesis Lumina 10M continuation
+on:
+  push:
+    branches: [lumina-10m-v2]
+    paths: [lumina10m/start-v2.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: lumina-10m-continuation-v2
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51109033417
+          name: Lumina-10M-scratch-0.1
+          path: previous
+      - name: Verify source checkpoint, install CPU training framework
+        run: |
+          set -eu
+          test -f previous/lumina10-base.pt
+          test -f previous/lumina10-dialog-weights.pt
+          test -f previous/tokenizer.json
+          echo '42534fbbef1620b2c1ebc1e31608463c6315d3be192ab0bbb0ff65638481517a  previous/tokenizer.json' | sha256sum -c
+          echo '7dae299c7c0674c10e2cd4508b11640c60393ab19bf56b278c152433a41598e5  previous/corpus.jsonl' | sha256sum -c
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6
+      - name: Extend attributed Russian text corpus and load public human conversations
+        run: |
+          set -eu
+          cp previous/corpus.jsonl corpus.jsonl
+          if python -m lumina10m.extra_corpus --previous previous/corpus.jsonl --out corpus-v2-extra.jsonl --max-docs 1000 --max-bytes 3000000 --mdn-seconds 0; then
+            cat corpus-v2-extra.jsonl >> corpus.jsonl
+          else
+            echo 'Optional new corpus unavailable; continue from verified old corpus.'
+          fi
+          curl -fL --retry 2 'https://huggingface.co/datasets/OpenAssistant/oasst1/resolve/a4992e1595393714c9e6c567b1ed645bbf7d00ee/2023-04-12_oasst_ready.messages.jsonl.gz' -o human.jsonl.gz
+          echo '286a6e9a5a413b3272ae9c0b5a20d327983dea1c24342ae28cb244a6da65185c  human.jsonl.gz' | sha256sum -c
+      - name: Continue own 10.1M Lumina checkpoint and compare raw outputs
+        run: |
+          python -m lumina10m.continue_training --corpus corpus.jsonl --human-data human.jsonl.gz --previous previous --out lumina10-continued --pretrain-steps 2800 --dialog-steps 1600
+          cp corpus.jsonl lumina10-continued/corpus.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Lumina-10M-continued-0.2
+          path: lumina10-continued/
+          retention-days: 7
+          if-no-files-found: warn
