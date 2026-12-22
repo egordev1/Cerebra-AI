@@ -1,0 +1,1 @@
+Validated exact trained V3 candidate. Gate original artifact/reloaded weights/145 tensor hashes/graph/golden PNG/512MiB 0.1CPU Docker before atomic commit under serveruria. No Render deployment.

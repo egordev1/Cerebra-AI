@@ -1,0 +1,155 @@
+name: Validate and publish trained Uria V3 atomically
+on:
+  push:
+    branches: [uria-serving-58m]
+    paths: ['serveruria-v3-next/PUBLISH_V3.txt']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency: uria-v3-verified-promotion
+jobs:
+  verify_promote:
+    if: github.ref == 'refs/heads/uria-serving-58m'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      PIN_RUN: '51149688678'
+      PIN_ARTIFACT: '17587403962'
+      PIN_COMMIT: '37a5251c316b8622e4bded159535fc75a32217ba'
+      PIN_ARCHIVE: 'e7ad5757f09707dc02814f5217a9a8d418463451960b36dcb4b5a6f166d5771b'
+      PIN_CHECKPOINT: 'ee036ef22d4c4aa63f4ea48fc4876eda5a5c4a847e73f1bab7631081754dfd89'
+      PIN_GRAPH: '8f9f0cda397cc48283da473d0f9af9593373e37a580f4f6aee07e16063867ff0'
+      PIN_WEIGHTS: '2642f1037106d68c3c1f75bcf07f3324019f286f6d23691742a35e080aab3f06'
+      PIN_RELEASE: '719eba095f7f3d2f23dc5e51e52071363d3f7c5ae650f54c8876352b4fb22288'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: uria-serving-58m
+          fetch-depth: 2
+          persist-credentials: true
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Fetch and verify exact original trained V3 artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = egordev1/Cerebra-AI
+          test "$(git branch --show-current)" = uria-serving-58m
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object serveruria/server.py)" = "$(git rev-parse e7d6386a924909e23964494c10db89f35a9a3f95:serveruria/server.py)"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PIN_ARTIFACT" > "$RUNNER_TEMP/uria-meta.json"
+          python - <<'PY'
+          import json,os,pathlib
+          m=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"uria-meta.json").read_text())
+          assert m["id"]==int(os.environ["PIN_ARTIFACT"]) and m["workflow_run"]["id"]==int(os.environ["PIN_RUN"])
+          assert m["workflow_run"]["head_sha"]==os.environ["PIN_COMMIT"]
+          assert m["name"]=="Uria-V3-candidate-checkpoint-fp16" and not m["expired"]
+          assert m["digest"]=="sha256:"+os.environ["PIN_ARCHIVE"]
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PIN_ARTIFACT/zip" > "$RUNNER_TEMP/uria-v3.zip"
+          echo "$PIN_ARCHIVE  $RUNNER_TEMP/uria-v3.zip" | sha256sum -c
+          python - <<'PY'
+          import hashlib,os,pathlib,zipfile
+          d=pathlib.Path(os.environ["RUNNER_TEMP"]);name="uria-20m-v3-candidate-fp16.pt"
+          with zipfile.ZipFile(d/"uria-v3.zip") as z:
+              i=z.getinfo(name);assert i.file_size==41817612
+              b=z.read(i);assert hashlib.sha256(b).hexdigest()==os.environ["PIN_CHECKPOINT"]
+              (d/name).write_bytes(b)
+          PY
+      - name: Reassemble byte-exact verified graph and 145 original trained tensors
+        run: |
+          set -euo pipefail
+          pip install --disable-pip-version-check torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install --disable-pip-version-check -r serveruria-v3-next/requirements.txt
+          mkdir -p "$RUNNER_TEMP/assembled" "$RUNNER_TEMP/docker-context/model"
+          python serveruria-v3-next/reconstruct.py --checkpoint "$RUNNER_TEMP/uria-20m-v3-candidate-fp16.pt" --inputs serveruria-v3-next --out "$RUNNER_TEMP/assembled"
+          echo "$PIN_RELEASE  serveruria-v3-next/release.json" | sha256sum -c
+          cp serveruria-v3-next/release.json "$RUNNER_TEMP/assembled/"
+          cp "$RUNNER_TEMP/assembled/"{uria-external.onnx,schedule.npz,release.json} "$RUNNER_TEMP/docker-context/model/"
+          split -b 48M -d -a 2 --additional-suffix=.bin "$RUNNER_TEMP/assembled/uria-weights.bin" "$RUNNER_TEMP/docker-context/model/weights-"
+          cat "$RUNNER_TEMP/docker-context"/model/weights-*.bin | sha256sum | grep -q "^$PIN_WEIGHTS "
+          cp serveruria-v3-next/{server.py,sampler_v3.py,requirements.txt,Dockerfile,test_server.py,README.txt} "$RUNNER_TEMP/docker-context/"
+      - name: Full local real V3 authenticated HTTP and golden image test
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/docker-context"
+          URIA_MODEL_DIR="$RUNNER_TEMP/assembled" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python test_server.py | tee "$RUNNER_TEMP/uria-v3-smoke.txt"
+          python - <<'PY'
+          import json,os,pathlib
+          r=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"uria-v3-smoke.txt").read_text().splitlines()[0])
+          assert r["revision"]==os.environ["PIN_CHECKPOINT"] and r["peak_mib"]<400
+          PY
+          rm http-generated.png
+      - name: Docker build exact future Render root
+        run: docker build --tag cerebra-uria-v3:ci "$RUNNER_TEMP/docker-context"
+      - name: Genuine PNG with 512MiB no swap and 0.1CPU
+        shell: bash
+        run: |
+          set -euo pipefail
+          token="$(openssl rand -hex 32)"
+          docker run -d --name uria-v3-ci --memory=512m --memory-swap=512m --cpus=0.1 -p 127.0.0.1:18796:10000 -e URIA_API_TOKEN="$token" cerebra-uria-v3:ci
+          trap 'docker logs uria-v3-ci; docker rm -f uria-v3-ci >/dev/null' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS --max-time 2 http://127.0.0.1:18796/health > "$RUNNER_TEMP/uria-health.json"; then break; fi
+            sleep 2
+          done
+          python - <<'PY'
+          import os,json,pathlib
+          r=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"uria-health.json").read_text())
+          assert r["status"]=="ready" and r["model"]=="uria" and r["revision"]==os.environ["PIN_CHECKPOINT"]
+          assert r["parameters"]==20871843 and r["cfg_scale"]==2
+          PY
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' --data '{"model":"uria","prompt":"красный круг слева","seed":701}' http://127.0.0.1:18796/v1/images/generate)" = 401
+          curl -fsS --max-time 90 -D "$RUNNER_TEMP/uria-headers.txt" -o "$RUNNER_TEMP/uria-result.png" -X POST -H "Authorization: Bearer $token" -H 'Content-Type: application/json' --data '{"model":"uria","prompt":"красный круг слева","seed":701}' http://127.0.0.1:18796/v1/images/generate
+          python - <<'PY'
+          import pathlib,hashlib,os,json
+          from PIL import Image
+          d=pathlib.Path(os.environ["RUNNER_TEMP"])
+          im=Image.open(d/"uria-result.png")
+          release=json.loads((d/"assembled/release.json").read_text())
+          assert im.size==(32,32) and im.mode=="RGB"
+          assert hashlib.sha256(im.tobytes()).hexdigest()==release["golden_seed701_red_circle_left_rgb_sha256"]
+          headers={}
+          for line in (d/"uria-headers.txt").read_text().splitlines():
+              if ":" in line:
+                  k,v=line.split(":",1);headers[k.lower()]=v.strip()
+          assert headers["x-uria-revision"]==os.environ["PIN_CHECKPOINT"] and headers["x-uria-model"]=="uria"
+          ms=float(headers["x-uria-generation-ms"]);assert 0<ms<75000
+          result={"generation_ms":ms,"genuine_png_bytes":(d/"uria-result.png").stat().st_size,"rgb_verified":True,"cpus":0.1,"memory_limit_mib":512}
+          (d/"docker-result.json").write_text(json.dumps(result))
+          print(json.dumps(result))
+          PY
+          docker stats --no-stream uria-v3-ci
+          test "$(docker inspect --format '{{.State.OOMKilled}}' uria-v3-ci)" = false
+          ! docker logs uria-v3-ci 2>&1 | grep -F "$token"
+          ! docker logs uria-v3-ci 2>&1 | grep -F "красный"
+      - name: Atomically publish verified V3 under existing Render root; no deployment
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = uria-serving-58m
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/uria-serving-58m | cut -f1)" = "$GITHUB_SHA"
+          # Replace only model/code under existing server root. Old deployed V1 remains in git for rollback.
+          git rm -r -- serveruria/model
+          cp -a "$RUNNER_TEMP/docker-context/model" serveruria/
+          cp "$RUNNER_TEMP/docker-context/"{server.py,sampler_v3.py,requirements.txt,Dockerfile,test_server.py,README.txt} serveruria/
+          git rm -- serveruria/graph.base64
+          python - <<'PY'
+          import pathlib,os,json,hashlib
+          root=pathlib.Path("serveruria");d=pathlib.Path(os.environ["RUNNER_TEMP"])
+          release=json.loads((root/"model/release.json").read_text())
+          report=dict(model="Synthesis Uria V3 trained compact",release=release,model_chunks=[dict(file=p.name,bytes=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in sorted((root/"model").glob("weights-*.bin"))],local_smoke=json.loads((d/"uria-v3-smoke.txt").read_text().splitlines()[0]),constrained_docker=json.loads((d/"docker-result.json").read_text()),rollback_commit="e7d6386a924909e23964494c10db89f35a9a3f95",render_deployed=False)
+          assert len(report["model_chunks"])==2 and report["constrained_docker"]["rgb_verified"]
+          (root/"publication.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n")
+          PY
+          git add -- serveruria
+          python - <<'PY'
+          import subprocess
+          paths=subprocess.check_output(["git","diff","--cached","--name-only","-z"]).decode().split("\0")
+          assert paths and all(not p or p.startswith("serveruria/") for p in paths)
+          PY
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Promote verified trained compact Uria V3 after constrained Docker gate"
+          git push origin HEAD:refs/heads/uria-serving-58m
