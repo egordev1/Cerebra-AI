@@ -1,0 +1,55 @@
+name: Synthesis Uria · V6 structural curriculum
+on:
+  push:
+    branches: [synthesis-uria-v6-structure]
+    paths: ['.github/workflows/uria-v6.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: uria-v6-structure
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51165051599
+          name: Uria-V5-native64-object-candidate-fp16
+          path: uria-v5
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51165051599
+          name: Uria-V5-native64-raw-samples
+          path: uria-v5-prior-images
+      - name: Verify own trained V5 input
+        run: echo 'fda7ee545b0a381bdc7548f23e67204b08f894b4025763bd972e1e8186796b43  uria-v5/uria-20m-v5-objects-fp16.pt' | sha256sum -c
+      - name: Install CPU-only framework
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6 pillow==11.3.0
+      - name: Optimize native64 object structure with hard-caption discrimination
+        run: python uria/structure_v6.py --v5 uria-v5/uria-20m-v5-objects-fp16.pt --prior-images uria-v5-prior-images --out uria-v6-output --steps 2800 --threads 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-V6-native64-raw-samples
+          path: |
+            uria-v6-output/*.png
+            uria-v6-output/report.json
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-V6-native64-structure-candidate-fp16
+          path: uria-v6-output/uria-20m-v6-structure-fp16.pt
+          retention-days: 1
+          if-no-files-found: error
