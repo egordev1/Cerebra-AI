@@ -1,0 +1,46 @@
+name: Synthesis Lexia V2 counterfactual code
+on:
+  push:
+    branches: [synthesis-lexia-v2]
+    paths: [lumina10m/start-lexia-v2.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: synthesis-lexia-v2
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51172226679
+          name: Synthesis-Lexia-20M-foundation-0.1
+          path: previous-lexia-v1
+      - name: Install CPU dependencies and inspect native compilers
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6
+          dotnet --list-sdks
+          g++ --version
+      - name: Continue exact Lexia V1 with stronger boundary tests and counterfactual training
+        run: |
+          python -m lumina10m.lexia_v2_train --previous previous-lexia-v1 --out lexia20-v2 --min-seconds 1200 --max-seconds 1500 --max-steps 10000 --eval-every 600
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Synthesis-Lexia-20M-counterfactual-0.2
+          path: lexia20-v2/
+          retention-days: 7
+          if-no-files-found: warn
