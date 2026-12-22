@@ -1,0 +1,40 @@
+name: Synthesis Uria · first own 58M pilot
+on:
+  push:
+    branches: [synthesis-uria-pilot]
+    paths: ['.github/workflows/uria-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: uria-first-pilot
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU-only framework
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6 pillow==11.3.0
+      - name: Train own random-initialized image model
+        run: python uria/train.py --out uria-output --steps 1000 --batch 4 --threads 2 --seed 47 --sample-steps 32
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-first-own-58M-images
+          path: |
+            uria-output/*.png
+            uria-output/report.json
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-first-own-58M-checkpoint-fp16
+          path: uria-output/uria-58m-32px-pilot-fp16.pt
+          retention-days: 1
+          if-no-files-found: error
