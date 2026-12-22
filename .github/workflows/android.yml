@@ -3,48 +3,39 @@ on:
   push:
     branches: [cerebra-android]
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
-  apk:
+  publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: cerebra-weights
-          path: snapshot
-          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 51080327218
-          name: Synthesis-2-lab
-          path: lab
-      - name: Verify model and build APK
-        run: |
-          set -eu
-          mkdir assets classes dex
-          cp snapshot/model.syn snapshot/data.tsv android/fixed.tsv assets/
-          python3 android/export.py
-          cat lab/*.pt.json
-          javac -encoding UTF-8 -d checks android/Guide.java android/Net.java android/Decoder.java android/Test.java android/Regression.java
-          java -cp checks dev.egor.cerebra.Regression
-          java -cp checks dev.egor.cerebra.Test
-          BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | grep -E '/[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
-          export PATH="$BT:$PATH"
-          API="$ANDROID_HOME/platforms/android-35/android.jar"
-          javac --release 8 -encoding UTF-8 -cp "$API" -d classes android/Guide.java android/Net.java android/Decoder.java android/Chat.java
-          d8 --min-api 26 --lib "$API" --output dex classes/dev/egor/cerebra/*.class
-          aapt package -f -M android/AndroidManifest.xml -I "$API" -S android/res -A assets -F base.apk
-          (cd dex && zip ../base.apk classes.dex)
-          zipalign -f 4 base.apk aligned.apk
-          sha256sum aligned.apk
-      - uses: actions/upload-artifact@v4
-        with:
+          run-id: 51080865442
           name: Android-unsigned
-          path: aligned.apk
-          retention-days: 1
+      - name: Apply offline APK signature and verify
+        run: |
+          python3 - <<'PY'
+          import json,hashlib,base64,pathlib
+          p=pathlib.Path
+          raw=p('aligned.apk').read_bytes()
+          meta=json.loads(p('android/signature.json').read_text())
+          assert hashlib.sha256(raw).hexdigest()==meta['base']
+          apk=b''.join(base64.b64decode(h)+raw[i:i+n] for h,i,n in meta['chunks'])
+          assert hashlib.sha256(apk).hexdigest()==meta['target']
+          p('Cerebra.apk').write_bytes(apk)
+          PY
+          BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | grep -E '/[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          unzip -j Cerebra.apk assets/core.bin assets/mini.bin
+          "$BT/apksigner" verify --print-certs Cerebra.apk | grep b272b5b1150d8591a4a2ca016b0d89d20249508165405e8cd5842a3bea805642
+          sha256sum Cerebra.apk > SHA256SUMS
+      - name: Publish Android 0.4
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create android-4 Cerebra.apk SHA256SUMS core.bin mini.bin --target "$GITHUB_SHA" --latest --title "Cerebra AI · Android 0.4" --notes "Новые диалоги, боковое меню, повторная проверка обновлений. Mini и Core обучены на 51 примере. Установите Cerebra.apk поверх 0.3. Источники https://github.com/egordev1/Cerebra-AI/blob/cerebra-weights/sources.txt"
