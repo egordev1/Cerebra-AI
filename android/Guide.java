@@ -14,11 +14,12 @@ public class Guide {
   String target=null,canonical=null;int count=0;
   for(String row:data.split("\n")){
    if(row.startsWith("@class "))continue;
-   String[] p=row.split("\t");if(p.length!=2)continue;
+   String[] p=row.split("\t",2);if(p.length!=2||p[0].trim().isEmpty()||p[1].trim().isEmpty())continue;
    count++;
    if(clean(p[0]).equals(key)||topic(p[0]).equals(topic(key))){canonical=p[0];target=p[1];}
-   String title=p[0].replaceFirst("(?iU)^что такое ","");
-   if(!title.equals(p[0])||Character.isUpperCase(title.charAt(0))&&!title.contains(" ")||title.startsWith("Основной язык"))topics.add(title);
+   String title=p[0],prefix="что такое ";
+   if(title.regionMatches(true,0,prefix,0,prefix.length()))title=title.substring(prefix.length()).trim();
+   if(!title.isEmpty()&&(!title.equals(p[0])||Character.isUpperCase(title.charAt(0))&&!title.contains(" ")||title.startsWith("Основной язык")))topics.add(title);
   }
   if(key.matches(".*(чему.*(учил|обуч|науч)|что.*(выуч|изуч|знаеш|узнал)|какие.*тем|сколько.*пример|что нового|база знаний).*")){
    Collections.reverse(topics);
@@ -30,8 +31,9 @@ public class Guide {
   if(key.matches("^(здравствуй(те)?|привет(ик)?|добрый (день|вечер)|доброе утро)( cerebra)?$")){canonical="привет";target="Привет! Я Cerebra AI.";}
   if(target==null)return "У меня пока нет проверенного ответа на этот вопрос. Можно выбрать тему в базе знаний или уточнить формулировку.";
   if(topic(canonical).equals("гравитация")&&target.endsWith("лат."))return "Гравитация — притяжение между телами, обладающими массой.\n\nИз справочника Cerebra";
-  String raw=infer.apply(canonical);
-  return raw.equals(target)?raw:target+"\n\nИз базы знаний";
+  String raw=null;
+  try{raw=infer.apply(canonical);}catch(RuntimeException ignored){/* A valid local answer remains available. */}
+  return target.equals(raw)?raw:target+"\n\nИз базы знаний";
  }
  static int tag(String tag){
   return tag.matches("android-[1-9][0-9]{0,8}")?Integer.parseInt(tag.substring(8)):0;
