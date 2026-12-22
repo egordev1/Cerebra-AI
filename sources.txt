@@ -1,2 +1,3 @@
 Гравитация https://ru.wikipedia.org/wiki/%D0%93%D1%80%D0%B0%D0%B2%D0%B8%D1%82%D0%B0%D1%86%D0%B8%D1%8F Авторы Википедии, CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
 Оптика https://ru.wikipedia.org/wiki/%D0%9E%D0%BF%D1%82%D0%B8%D0%BA%D0%B0 Авторы Википедии, CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+Основной язык проекта runtime https://github.com/dotnet/runtime GitHub Linguist 2026-12-22
