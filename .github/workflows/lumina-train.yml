@@ -1,0 +1,28 @@
+name: Synthesis Lumina scratch training
+on:
+  push:
+    branches: [lumina-training]
+    paths: [lumina/**, .github/workflows/lumina-train.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU training framework
+        run: pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+      - name: Train new Lumina from scratch
+        run: python -m lumina.train --pretrain-steps 240 --dialog-steps 300 --out lumina-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lumina-scratch-0.1
+          path: lumina-output/
+          retention-days: 30
