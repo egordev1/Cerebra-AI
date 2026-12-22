@@ -10,6 +10,6 @@
     "Python auxiliary"
   ],
   "production_deployment": false,
-  "retry": 1,
-  "reason": "Native reference harness runtime setup before optimizer fixed, no training occurred first run"
+  "retry": 2,
+  "reason": "Observed SIGXFSZ in trusted .NET runtime; sparse JIT mapping cap fixed. No optimizer in earlier runs."
 }
