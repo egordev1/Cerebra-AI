@@ -10,6 +10,6 @@
     "Python auxiliary"
   ],
   "production_deployment": false,
-  "retry": 3,
-  "reason": "SIGXFSZ persists with 4GiB; trusted .NET runtime uses inherited sparse-file limit, generated scalar grammar and CPU/heap bounds unaffected."
+  "retry": 4,
+  "reason": "Native reference C# and C++ 17/68 each verified; eliminate repeat restore via direct Roslyn, C++ mandatory, C# infra failure marked unavailable."
 }
