@@ -1,0 +1,49 @@
+name: Publish Lumina Online 0.6
+on:
+  push:
+    branches: [cerebra-lumina-online]
+    paths: [release-signatures/android-6.json]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51098431263
+          name: Lumina-Online-unsigned
+      - name: Reconstruct and verify signed APK
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import json,hashlib,base64,pathlib
+          p=pathlib.Path
+          raw=p('aligned.apk').read_bytes()
+          meta=json.loads(p('release-signatures/android-6.json').read_text())
+          assert hashlib.sha256(raw).hexdigest()==meta['base']
+          apk=b''.join(base64.b64decode(h)+raw[i:i+n] for h,i,n in meta['chunks'])
+          assert hashlib.sha256(apk).hexdigest()==meta['target']
+          p('Cerebra.apk').write_bytes(apk)
+          PY
+          BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | grep -E '/[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          "$BT/apksigner" verify --verbose --print-certs Cerebra.apk | tee verify.txt
+          grep b272b5b1150d8591a4a2ca016b0d89d20249508165405e8cd5842a3bea805642 verify.txt
+          sha256sum Cerebra.apk > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cerebra-Android-0.6
+          path: |
+            Cerebra.apk
+            SHA256SUMS
+      - name: Publish Android 0.6
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create android-6 Cerebra.apk SHA256SUMS --target "$GITHUB_SHA" --latest --title "Cerebra AI · Synthesis Lumina Online 0.6" --notes "Lumina на Cloudflare Workers AI, Qwen 3.8 27B. Введите Account ID и токен Workers AI в настройках приложения. Без загрузки весов. Nano / Mini / Core остаются экспериментальными моделями в проекте. Старая история сохраняется; подпись совместима с 0.5. Требуется собственный аккаунт Workers Free. Тесты клиента и сборка пройдены; реальный запрос требует пользовательского подключения."
