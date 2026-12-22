@@ -1,0 +1,10 @@
+{
+  "model": "Synthesis Lumina 10M V4",
+  "parameters": 10105920,
+  "base_run": 51115204096,
+  "safety_baseline_run": 51109033417,
+  "pretrain_additional_steps": 4500,
+  "sft_steps": 1300,
+  "maximum_additional_source_bytes": 20000000,
+  "own_weights_only": true
+}
