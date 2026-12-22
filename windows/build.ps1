@@ -32,6 +32,20 @@ $second = New-Item -ItemType Directory -Path (Join-Path $buildRoot 'second') -Fo
 try {
     $framework = Join-Path $buildRoot 'Framework.cs'
     $utf8 = [System.Text.UTF8Encoding]::new($false)
+    # Verify production v0.2 has the exact v0.1 credential/history schemas and
+    # storage implementation (normalize CRLF for Git checkout differences).
+    $sourceText = [IO.File]::ReadAllText($source,[Text.Encoding]::UTF8)
+    $sourceText = $sourceText.Replace([string][char]13+[string][char]10,[string][char]10).Replace([string][char]13,[string][char]10)
+    $start = $sourceText.IndexOf('    public sealed class Credential',[StringComparison]::Ordinal)
+    $end = $sourceText.IndexOf('    sealed class ModelReply',[StringComparison]::Ordinal)
+    if ($start -lt 0 -or $end -le $start) { throw 'Could not identify original persistence contract.' }
+    $contract = $sourceText.Substring($start,$end-$start)
+    $hasher = [Security.Cryptography.SHA256]::Create()
+    try { $contractHash = ([BitConverter]::ToString($hasher.ComputeHash($utf8.GetBytes($contract)))).Replace('-','').ToLowerInvariant() }
+    finally { $hasher.Dispose() }
+    if ($contractHash -ne 'bb9a70571e6a83b46d7891769e4e96b9ed5dd44f7e3f5a07168adf82de5864ca') {
+        throw 'Credential and history persistence implementation differs from v0.1; review explicitly.'
+    }
     [IO.File]::WriteAllText($framework,'[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName=".NET Framework 4.8")]', $utf8)
     function Compile-Cerebra([string]$folder) {
         $exe = Join-Path $folder 'Cerebra.exe'
@@ -80,7 +94,55 @@ try {
         if ($p.ExitCode -ne 0) { throw "Self-test failed: exit $($p.ExitCode)." }
         $selfTestStatus = 'passed'
     }
+    $migrationStatus = 'not-run'
+    $previewStatus = 'not-run'
     $dist = New-Item -ItemType Directory -Path $OutDir -Force
+    if ($SelfTest) {
+        # Build a separate CI-only harness against the actual source with
+        # ONLY Folder redirected to a unique disposable test directory.
+        $oldFolder = 'static readonly string Folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CerebraAI","Windows");'
+        $newFolder = 'static readonly string Folder=MigrationTest.TempFolder;'
+        if ([regex]::Matches($sourceText,[regex]::Escape($oldFolder)).Count -ne 1) {
+            throw 'Cannot isolate migration test safely; refusing profile writes.'
+        }
+        $testSource = Join-Path $buildRoot 'Cerebra-Migration.cs'
+        [IO.File]::WriteAllText($testSource,$sourceText.Replace($oldFolder,$newFolder),$utf8)
+        $fixture = Join-Path $PSScriptRoot 'MigrationTest.cs'
+        if (!(Test-Path -LiteralPath $fixture)) { throw 'Missing migration harness.' }
+        $migrationExe = Join-Path $buildRoot 'MigrationTest.exe'
+        $testArgs = @('/nologo','/noconfig','/nostdlib+','/target:exe','/platform:anycpu','/optimize+',
+                      '/langversion:5','/codepage:65001','/utf8output','/main:CerebraWindows.MigrationTest',
+                      "/out:$migrationExe")
+        $testArgs += @($refs | ForEach-Object { "/reference:$(Join-Path $ref ($_+'.dll'))" })
+        $testArgs += @($testSource,$fixture)
+        if ($sourceText -notmatch 'TargetFramework\s*\(') { $testArgs += $framework }
+        & $csc @testArgs
+        if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $migrationExe)) { throw 'Migration test compile failed.' }
+        $m = Start-Process -FilePath $migrationExe -PassThru -NoNewWindow
+        if (!$m.WaitForExit(20000)) {
+            Stop-Process -Id $m.Id -Force -ErrorAction SilentlyContinue
+            throw 'Migration test timed out.'
+        }
+        if ($m.ExitCode -ne 0) { throw "Migration test failed: exit $($m.ExitCode)." }
+        $migrationStatus = 'v0.1-current-user-dpapi-and-chats-preserved'
+        # Optional actual WinForms offscreen preview: no user chats or tokens,
+        # no production profile access, never substitute a fabricated image.
+        $previewPath = Join-Path $dist.FullName 'preview.png'
+        $previewArgs = @('--preview',('"'+$previewPath+'"'))
+        try {
+            $p = Start-Process -FilePath $migrationExe -ArgumentList $previewArgs -PassThru -NoNewWindow
+            if (!$p.WaitForExit(25000)) {
+                Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+                throw 'Preview timed out.'
+            }
+            if ($p.ExitCode -ne 0 -or !(Test-Path -LiteralPath $previewPath)) { throw 'Preview unavailable.' }
+            $previewStatus = 'actual-winforms-drawtobitmap-empty-state'
+        } catch {
+            $previewStatus = 'unavailable-on-runner'
+            Remove-Item -LiteralPath $previewPath -Force -ErrorAction SilentlyContinue
+            Write-Warning 'Windows offscreen preview could not be captured.'
+        }
+    }
     $out = Join-Path $dist.FullName 'Cerebra.exe'
     Copy-Item -LiteralPath $exe1 -Destination $out -Force
     if ((Get-FileHash -Algorithm SHA256 $out).Hash.ToLowerInvariant() -ne $sha) { throw 'Copied EXE checksum mismatch.' }
@@ -96,6 +158,9 @@ try {
         compiler=$compilerVersion
         deterministicRebuild=$true
         selfTest=$selfTestStatus
+        persistenceContractSha256=$contractHash
+        migrationTest=$migrationStatus
+        preview=$previewStatus
         signature=$sig
         references=$used
     }
