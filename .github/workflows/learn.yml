@@ -1,11 +1,11 @@
-name: Cerebra hourly
+name: Cerebra every 5 minutes
 on:
   push:
     branches: [cerebra-auto-learning]
     paths: [".github/workflows/learn.yml", "trainer/**"]
   workflow_dispatch:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '2-59/5 * * * *'
 permissions:
   contents: write
 concurrency: cerebra-learning
