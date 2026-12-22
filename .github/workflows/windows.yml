@@ -1,7 +1,7 @@
-name: Cerebra Windows portable
+name: Cerebra Windows v0.2 portable
 on:
   push:
-    branches: [cerebra-windows]
+    branches: [cerebra-windows-v2]
     paths:
       - 'windows/**'
       - '.github/workflows/windows.yml'
@@ -20,11 +20,12 @@ jobs:
       - name: Upload Windows portable artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: Cerebra-Windows-Portable
+          name: Cerebra-Windows-v0.2-Portable
           path: |
             windows-dist/Cerebra.exe
             windows-dist/Cerebra-Windows.zip
             windows-dist/SHA256SUMS.txt
             windows-dist/build-info.json
+            windows-dist/preview.png
           if-no-files-found: error
           retention-days: 14
