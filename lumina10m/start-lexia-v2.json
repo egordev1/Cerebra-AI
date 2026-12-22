@@ -1,0 +1,8 @@
+{
+  "name": "Synthesis Lexia V2",
+  "source_v1_run": 51172226679,
+  "parameters": 19969600,
+  "minimum_optimizer_seconds": 1200,
+  "method": "contrastive nearest constants and operation pairs; stronger prior heldout tests",
+  "production_deployment": false
+}
