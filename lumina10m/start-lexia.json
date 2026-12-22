@@ -10,6 +10,6 @@
     "Python auxiliary"
   ],
   "production_deployment": false,
-  "retry": 2,
-  "reason": "Observed SIGXFSZ in trusted .NET runtime; sparse JIT mapping cap fixed. No optimizer in earlier runs."
+  "retry": 3,
+  "reason": "SIGXFSZ persists with 4GiB; trusted .NET runtime uses inherited sparse-file limit, generated scalar grammar and CPU/heap bounds unaffected."
 }
