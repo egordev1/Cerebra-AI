@@ -149,12 +149,17 @@ def main():
     checkpoint(out/"lumina10-base.pt",m,opt,md)
     d_before=score(m,d_eval);train_before=score(m,d_train_eval)
     opt2=torch.optim.AdamW(m.parameters(),lr=1.5e-4);rng2=random.Random(814);mixed=random.Random(815)
-    dtokens=0;best_nll=float("inf");best_step=0
+    dtokens=0;best_nll=float("inf");best_step=0;intermediate=[]
     # Separate mixed supervised phase; choose best validation checkpoint and matching optimizer.
     for j in range(0,a.dialog_steps,100):
         n=min(100,a.dialog_steps-j)
         dtokens+=optimize(m,opt2,lambda i:text_batch(tr,mixed,a.block,a.batch) if (j+i)%4==3 else dialog_batch(train,rng2,a.batch),n,"dialog")
         ds=score(m,d_eval)
+        if (j+n)%300==0 or j+n==a.dialog_steps:
+            probe={q:generate(m,tokenizer,q,limit=64) for q in ['Привет','Можем пообщаться?','Что изучает оптика?']}
+            intermediate.append(dict(step=j+n,validation_nll=ds,answers=probe))
+            (out/'intermediate.json').write_text(json.dumps(intermediate,ensure_ascii=False,indent=2),encoding='utf-8')
+            print('INTERMEDIATE_CHAT',json.dumps(intermediate[-1],ensure_ascii=False),flush=True)
         if math.isfinite(ds) and ds<best_nll:
             best_nll=ds;best_step=j+n
             checkpoint(out/"lumina10-dialog.pt",m,opt2,dict(md,phase="dialog",steps=best_step,tokens=dtokens))
@@ -165,7 +170,7 @@ def main():
         x=torch.tensor([[USER,65,66,BOT]])
         torch.testing.assert_close(m(x),restored(x))
         torch.testing.assert_close(restored(x),restored(F.pad(x,(0,1),value=42))[:,:-1],atol=1e-4,rtol=1e-4)
-    prompts=["Привет","Как тебя зовут?","Добрый вечер","Кем ты являешься?","Что изучает физика света?","Сколько будет 17 умножить на 6?","Можем пообщаться?"]
+    prompts=["Привет","Как тебя зовут?","Добрый вечер","Кем ты являешься?","Что изучает физика света?","Сколько будет 17 умножить на 6?","Можем пообщаться?","Что такое протокол Квандер-527?","Какая столица на вымышленной планете Тарвикс?"]
     results={q:generate(restored,tokenizer,q) for q in prompts}
     results["Как моё имя? (контекст: Егор)"]=generate(restored,tokenizer,"Как моё имя?",[("Меня зовут Егор","Рад познакомиться, Егор.")])
     report=dict(model="Lumina 10M scratch",origin=origin,config=CONFIG,parameters=params,initial_random_weights_sha=initial,start_weights_sha=start,final_weights_sha=model_hash(restored),tokenizer_sha256=th,tokenizer_size=tokenizer.size,tokenizer_train_only=True,corpus_sha256=sha(a.corpus),train_documents=len(trdocs),validation_documents=len(vadocs),train_corpus_tokens=sum(map(len,tr)),validation_corpus_tokens=sum(map(len,va)),human_train=hc[0],human_validation=hc[1],dialog_train=len(train),dialog_validation=len(test),pretrain_steps=md["steps"],pretrain_tokens=md["tokens"],validation_nll_before=before,validation_nll_after=after,dialog_train_nll_before=train_before,dialog_train_nll_after=score(restored,d_train_eval),dialog_validation_nll_before=d_before,dialog_validation_nll_after=best_nll,dialog_best_step=best_step,dialog_mixed_tokens_processed=dtokens,dialog_best_tokens=ck["tokens"],checks="tokenizer roundtrip, finite update, save/reload and causality passed",generations=results,readiness="experimental; inspect heldout generations, not production quality")
