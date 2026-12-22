@@ -118,24 +118,16 @@ try {
         if ($sourceText -notmatch 'TargetFramework\s*\(') { $testArgs += $framework }
         & $csc @testArgs
         if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $migrationExe)) { throw 'Migration test compile failed.' }
-        $m = Start-Process -FilePath $migrationExe -PassThru -NoNewWindow
-        if (!$m.WaitForExit(20000)) {
-            Stop-Process -Id $m.Id -Force -ErrorAction SilentlyContinue
-            throw 'Migration test timed out.'
-        }
-        if ($m.ExitCode -ne 0) { throw "Migration test failed: exit $($m.ExitCode)." }
+        & $migrationExe
+        if ($LASTEXITCODE -ne 0) { throw "Migration test failed: exit $LASTEXITCODE." }
         $migrationStatus = 'v0.1-current-user-dpapi-and-chats-preserved'
         # Optional actual WinForms offscreen preview: no user chats or tokens,
         # no production profile access, never substitute a fabricated image.
         $previewPath = Join-Path $dist.FullName 'preview.png'
         $previewArgs = @('--preview',('"'+$previewPath+'"'))
         try {
-            $p = Start-Process -FilePath $migrationExe -ArgumentList $previewArgs -PassThru -NoNewWindow
-            if (!$p.WaitForExit(25000)) {
-                Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-                throw 'Preview timed out.'
-            }
-            if ($p.ExitCode -ne 0 -or !(Test-Path -LiteralPath $previewPath)) { throw 'Preview unavailable.' }
+            & $migrationExe '--preview' $previewPath
+            if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $previewPath)) { throw 'Preview unavailable.' }
             $previewStatus = 'actual-winforms-drawtobitmap-empty-state'
         } catch {
             $previewStatus = 'unavailable-on-runner'
