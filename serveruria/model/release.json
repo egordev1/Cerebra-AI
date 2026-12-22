@@ -1,0 +1,106 @@
+{
+  "mode": "APPROVED_TRAINED_V3",
+  "checkpoint_sha256": "ee036ef22d4c4aa63f4ea48fc4876eda5a5c4a847e73f1bab7631081754dfd89",
+  "training_steps": 2400,
+  "parameters": 20871843,
+  "prediction": "x0",
+  "resolution": 32,
+  "steps": 32,
+  "vocab": {
+    "красный": 1,
+    "зелёный": 2,
+    "синий": 3,
+    "жёлтый": 4,
+    "круг": 5,
+    "квадрат": 6,
+    "треугольник": 7,
+    "слева": 8,
+    "поцентру": 9,
+    "справа": 10
+  },
+  "graph_sha256": "8f9f0cda397cc48283da473d0f9af9593373e37a580f4f6aee07e16063867ff0",
+  "weights_sha256": "2642f1037106d68c3c1f75bcf07f3324019f286f6d23691742a35e080aab3f06",
+  "schedule_sha256": "226e4a43f539305930402dbddb898f96eeadd06f60c2c5b6d13ec0bbdfd4acd1",
+  "weights_bytes": 83436864,
+  "cfg_scale": 2,
+  "source_run": 51149688678,
+  "source_artifact": 17587403962,
+  "source_commit": "37a5251c316b8622e4bded159535fc75a32217ba",
+  "archive_sha256": "e7ad5757f09707dc02814f5217a9a8d418463451960b36dcb4b5a6f166d5771b",
+  "reloaded_weights_sha256": "7d3e424ab1768e58e1a8159592a48cc4e296bfb39f2fb5e6bf795067308d32ee",
+  "serving_pcg64": {
+    "v1": {
+      "all": {
+        "count": 16,
+        "color_ok": 4,
+        "position_ok": 6,
+        "shape_ok": 5,
+        "all_three": 1
+      },
+      "train-combo": {
+        "count": 8,
+        "color_ok": 2,
+        "position_ok": 3,
+        "shape_ok": 4,
+        "all_three": 1
+      },
+      "heldout-combo": {
+        "count": 8,
+        "color_ok": 2,
+        "position_ok": 3,
+        "shape_ok": 1,
+        "all_three": 0
+      },
+      "median_seconds": 1.880989662000502
+    },
+    "v3_1": {
+      "all": {
+        "count": 16,
+        "color_ok": 16,
+        "position_ok": 16,
+        "shape_ok": 8,
+        "all_three": 8
+      },
+      "train-combo": {
+        "count": 8,
+        "color_ok": 8,
+        "position_ok": 8,
+        "shape_ok": 5,
+        "all_three": 5
+      },
+      "heldout-combo": {
+        "count": 8,
+        "color_ok": 8,
+        "position_ok": 8,
+        "shape_ok": 3,
+        "all_three": 3
+      },
+      "median_seconds": 0.7688858865003567
+    },
+    "v3_2": {
+      "all": {
+        "count": 16,
+        "color_ok": 16,
+        "position_ok": 16,
+        "shape_ok": 15,
+        "all_three": 15
+      },
+      "train-combo": {
+        "count": 8,
+        "color_ok": 8,
+        "position_ok": 8,
+        "shape_ok": 7,
+        "all_three": 7
+      },
+      "heldout-combo": {
+        "count": 8,
+        "color_ok": 8,
+        "position_ok": 8,
+        "shape_ok": 8,
+        "all_three": 8
+      },
+      "median_seconds": 1.5497454664982797
+    }
+  },
+  "golden_seed701_red_circle_left_rgb_sha256": "a05ec6a9816837b1cee0a265026a6da3d64095e3511d80675c31e3129cf225e9"
+}

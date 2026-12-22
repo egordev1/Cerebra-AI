@@ -1,44 +1,137 @@
 {
-  "model": "Synthesis Uria V1 own 32px",
-  "source_run": 51137664621,
-  "source_artifact": 17580799666,
-  "source_commit": "61e1a04eed96b1cdac172e7c72b136c9eb501912",
-  "checkpoint_sha256": "726e3f1f1ded3b766d730e5529cf6b7f0c8c7a1c7f156fedf60d3d294cf3ad2c",
-  "graph_sha256": "d0ee464628411ba5c79aeec053c1ecc965ac42bb559d8293d76b5612f2575a59",
-  "weights_sha256": "938f1b23fbe51be4e35761f73968449508c6cce925208a5c9ac84ec0aea2419a",
-  "chunks": [
+  "model": "Synthesis Uria V3 trained compact",
+  "release": {
+    "mode": "APPROVED_TRAINED_V3",
+    "checkpoint_sha256": "ee036ef22d4c4aa63f4ea48fc4876eda5a5c4a847e73f1bab7631081754dfd89",
+    "training_steps": 2400,
+    "parameters": 20871843,
+    "prediction": "x0",
+    "resolution": 32,
+    "steps": 32,
+    "vocab": {
+      "красный": 1,
+      "зелёный": 2,
+      "синий": 3,
+      "жёлтый": 4,
+      "круг": 5,
+      "квадрат": 6,
+      "треугольник": 7,
+      "слева": 8,
+      "поцентру": 9,
+      "справа": 10
+    },
+    "graph_sha256": "8f9f0cda397cc48283da473d0f9af9593373e37a580f4f6aee07e16063867ff0",
+    "weights_sha256": "2642f1037106d68c3c1f75bcf07f3324019f286f6d23691742a35e080aab3f06",
+    "schedule_sha256": "226e4a43f539305930402dbddb898f96eeadd06f60c2c5b6d13ec0bbdfd4acd1",
+    "weights_bytes": 83436864,
+    "cfg_scale": 2,
+    "source_run": 51149688678,
+    "source_artifact": 17587403962,
+    "source_commit": "37a5251c316b8622e4bded159535fc75a32217ba",
+    "archive_sha256": "e7ad5757f09707dc02814f5217a9a8d418463451960b36dcb4b5a6f166d5771b",
+    "reloaded_weights_sha256": "7d3e424ab1768e58e1a8159592a48cc4e296bfb39f2fb5e6bf795067308d32ee",
+    "serving_pcg64": {
+      "v1": {
+        "all": {
+          "count": 16,
+          "color_ok": 4,
+          "position_ok": 6,
+          "shape_ok": 5,
+          "all_three": 1
+        },
+        "train-combo": {
+          "count": 8,
+          "color_ok": 2,
+          "position_ok": 3,
+          "shape_ok": 4,
+          "all_three": 1
+        },
+        "heldout-combo": {
+          "count": 8,
+          "color_ok": 2,
+          "position_ok": 3,
+          "shape_ok": 1,
+          "all_three": 0
+        },
+        "median_seconds": 1.880989662000502
+      },
+      "v3_1": {
+        "all": {
+          "count": 16,
+          "color_ok": 16,
+          "position_ok": 16,
+          "shape_ok": 8,
+          "all_three": 8
+        },
+        "train-combo": {
+          "count": 8,
+          "color_ok": 8,
+          "position_ok": 8,
+          "shape_ok": 5,
+          "all_three": 5
+        },
+        "heldout-combo": {
+          "count": 8,
+          "color_ok": 8,
+          "position_ok": 8,
+          "shape_ok": 3,
+          "all_three": 3
+        },
+        "median_seconds": 0.7688858865003567
+      },
+      "v3_2": {
+        "all": {
+          "count": 16,
+          "color_ok": 16,
+          "position_ok": 16,
+          "shape_ok": 15,
+          "all_three": 15
+        },
+        "train-combo": {
+          "count": 8,
+          "color_ok": 8,
+          "position_ok": 8,
+          "shape_ok": 7,
+          "all_three": 7
+        },
+        "heldout-combo": {
+          "count": 8,
+          "color_ok": 8,
+          "position_ok": 8,
+          "shape_ok": 8,
+          "all_three": 8
+        },
+        "median_seconds": 1.5497454664982797
+      }
+    },
+    "golden_seed701_red_circle_left_rgb_sha256": "a05ec6a9816837b1cee0a265026a6da3d64095e3511d80675c31e3129cf225e9"
+  },
+  "model_chunks": [
     {
       "file": "weights-00.bin",
       "bytes": 50331648,
-      "sha256": "18dd7074c82e8f8fa423687b9a3ee97ec431fb69ae75449d22b72944da6c26a3"
+      "sha256": "bc27294418aae89f7f57586c90a3db4498a2ac409b511c9b85cdf87279e14a45"
     },
     {
       "file": "weights-01.bin",
-      "bytes": 50331648,
-      "sha256": "8408527886288ba606a74ad15607c542fc239855ee18d32d0c9f413d18ae42c7"
-    },
-    {
-      "file": "weights-02.bin",
-      "bytes": 50331648,
-      "sha256": "fdecbc15a44f68e1afe74b37d256d85db4fe1a4c744c7b601f4e2fc29bf05b04"
-    },
-    {
-      "file": "weights-03.bin",
-      "bytes": 50331648,
-      "sha256": "12723381f4d1ceb8530e3f9eee4865c97a33eeef396942022a0f11aca57f630e"
-    },
-    {
-      "file": "weights-04.bin",
-      "bytes": 32946528,
-      "sha256": "c3bc604f933c6b5edd260f79c0f09de46ac4751bc8ae993c75cc7c6622b5f03a"
+      "bytes": 33105216,
+      "sha256": "54a52eecec1b3183aa9f206eeea5765fe18ad1372f567e348948c9f67569fcf7"
     }
   ],
-  "smoke": {
+  "local_smoke": {
     "tests": "authentication, grammar, wrong model, busy, health, inaccessible weights, actual PNG, determinism, seed difference PASS",
-    "generation_ms": "2333.01",
-    "peak_mib": 307.8984375,
-    "revision": "726e3f1f1ded3b766d730e5529cf6b7f0c8c7a1c7f156fedf60d3d294cf3ad2c",
-    "png_bytes": 2257
+    "generation_ms": "2227.22",
+    "peak_mib": 161.0234375,
+    "revision": "ee036ef22d4c4aa63f4ea48fc4876eda5a5c4a847e73f1bab7631081754dfd89",
+    "png_bytes": 1028
   },
+  "constrained_docker": {
+    "generation_ms": 23449.85,
+    "genuine_png_bytes": 1028,
+    "rgb_verified": true,
+    "cpus": 0.1,
+    "memory_limit_mib": 512
+  },
+  "rollback_commit": "e7d6386a924909e23964494c10db89f35a9a3f95",
   "render_deployed": false
 }

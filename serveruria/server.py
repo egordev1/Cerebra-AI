@@ -1,12 +1,13 @@
-"""Experimental Uria V1 own model, exact ONNX exporter output, offline inference."""
+"""Draft Uria V3 service. Cannot start before a reviewed trained release is pinned."""
 import hashlib,hmac,io,json,os,re,sys,threading,time
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import numpy as np
 import onnxruntime as ort
 from PIL import Image
-REVISION="726e3f1f1ded3b766d730e5529cf6b7f0c8c7a1c7f156fedf60d3d294cf3ad2c"
-FILES={"uria-external.onnx":"d0ee464628411ba5c79aeec053c1ecc965ac42bb559d8293d76b5612f2575a59","uria-weights.bin":"938f1b23fbe51be4e35761f73968449508c6cce925208a5c9ac84ec0aea2419a"}
+from sampler_v3 import sample
+# Replace only after trained V3 quality, parity, hash and Docker CPU gates pass.
+APPROVED_MANIFEST_SHA256="719eba095f7f3d2f23dc5e51e52071363d3f7c5ae650f54c8876352b4fb22288"
 VOCAB={word:i+1 for i,word in enumerate(("красный","зелёный","синий","жёлтый","круг","квадрат","треугольник","слева","поцентру","справа"))}
 GRAMMAR="Только цвет, фигура и положение, например: красный круг слева."
 SECRET=os.environ.get("URIA_API_TOKEN","")
@@ -18,16 +19,30 @@ def sha(path):
  with path.open("rb") as f:
   for b in iter(lambda:f.read(1024*1024),b""):h.update(b)
  return h.hexdigest()
+manifest_path=DIR/"release.json"
+if not re.fullmatch(r"[a-f0-9]{64}",APPROVED_MANIFEST_SHA256) or sha(manifest_path)!=APPROVED_MANIFEST_SHA256:
+ sys.exit("No reviewed trained V3 release pinned; not started.")
+manifest=json.loads(manifest_path.read_text())
+REVISION=manifest["checkpoint_sha256"]
+SCALE=manifest["cfg_scale"]
+if (manifest["mode"]!="APPROVED_TRAINED_V3" or manifest["parameters"]!=20871843 or
+    manifest["prediction"]!="x0" or manifest["training_steps"]!=2400 or
+    manifest["vocab"]!=VOCAB or SCALE not in (1,2) or manifest["resolution"]!=32 or manifest["steps"]!=32 or
+    not re.fullmatch(r"[a-f0-9]{64}",REVISION)):
+ sys.exit("Invalid V3 release; not started.")
+FILES={"uria-external.onnx":manifest["graph_sha256"],"uria-weights.bin":manifest["weights_sha256"],"schedule.npz":manifest["schedule_sha256"]}
 for name,expected in FILES.items():
- if sha(DIR/name)!=expected:sys.exit("Uria model integrity failed; not started.")
+ if sha(DIR/name)!=expected:sys.exit("Uria V3 model integrity failed; not started.")
 so=ort.SessionOptions();so.intra_op_num_threads=1;so.inter_op_num_threads=1
 so.enable_cpu_mem_arena=False;so.enable_mem_pattern=False
 so.graph_optimization_level=ort.GraphOptimizationLevel.ORT_ENABLE_BASIC
 so.add_session_config_entry("session.disable_prepacking","1")
 SESSION=ort.InferenceSession(str(DIR/"uria-external.onnx"),sess_options=so,providers=["CPUExecutionProvider"])
-# PyTorch's original schedule and sampler, FP32 tensors; initial Gaussian uses PCG64.
-ABAR=np.cumprod(1-np.linspace(.0001,.02,1000,dtype=np.float32),dtype=np.float32)
-TS=np.rint(np.linspace(999,0,32)).astype(np.int64)
+# Exact float32 schedule exported from the verified training code.
+with np.load(DIR/"schedule.npz",allow_pickle=False) as schedule:
+ ABAR=schedule["abar"];TS=schedule["ts"]
+if ABAR.shape!=(1000,) or ABAR.dtype!=np.float32 or TS.shape!=(32,) or TS.dtype!=np.int64 or TS[0]!=999 or TS[-1]!=0:
+ sys.exit("Invalid pinned schedule")
 def tokenize(prompt):
  if not isinstance(prompt,str) or len(prompt)>100 or SECRET in prompt:raise ValueError(GRAMMAR)
  parts=prompt.strip().lower().replace("зеленый","зелёный").replace("желтый","жёлтый").replace("по центру","поцентру").split()
@@ -36,14 +51,7 @@ def tokenize(prompt):
 def generate(tokens,seed):
  start=time.monotonic()
  x=np.random.default_rng(seed).standard_normal((1,3,32,32),dtype=np.float32)
- for i,t in enumerate(TS):
-  if time.monotonic()-start>75:raise TimeoutError("Generation deadline")
-  a=ABAR[t];prev=ABAR[TS[i+1]] if i+1<len(TS) else np.float32(1)
-  pred=SESSION.run(["pred"],{"x":x,"t":np.array([t],dtype=np.int64),"tokens":tokens})[0]
-  x0=np.clip((x-np.sqrt(1-a,dtype=np.float32)*pred)/np.sqrt(a),-1,1)
-  eps=(x-np.sqrt(a)*x0)/max(np.sqrt(1-a,dtype=np.float32),1e-8)
-  x=np.sqrt(prev)*x0+np.sqrt(1-prev,dtype=np.float32)*eps
- if not np.isfinite(x).all():raise ValueError("Nonfinite image")
+ x=sample(SESSION,x,tokens,ABAR,TS,SCALE,deadline=start+75)
  img=np.rint((np.clip(x[0].transpose(1,2,0),-1,1)+1)*127.5).clip(0,255).astype(np.uint8)
  buf=io.BytesIO();Image.fromarray(img).save(buf,format="PNG")
  return buf.getvalue(),(time.monotonic()-start)*1000
@@ -62,7 +70,7 @@ class Handler(BaseHTTPRequestHandler):
  def error_json(self,code,kind,message):self.result(code,{"error":{"code":kind,"message":message}})
  def do_GET(self):
   if self.path!="/health":return self.error_json(404,"not_found","Метод не найден")
-  self.result(200,{"status":"ready","model":"uria","revision":REVISION,"resolution":32,"steps":32,"busy":LOCK.locked(),"experimental":True})
+  self.result(200,{"status":"ready","model":"uria","revision":REVISION,"resolution":32,"steps":32,"busy":LOCK.locked(),"experimental":True,"parameters":20871843,"prediction":"x0","cfg_scale":SCALE})
  def do_POST(self):
   if self.path not in ("/v1/images/generate","/generate"):return self.error_json(404,"not_found","Метод не найден")
   auth=self.headers.get("Authorization","")

@@ -1,4 +1,4 @@
-import os,sys,subprocess,secrets,time,http.client,json,io,threading
+import os,sys,subprocess,secrets,time,http.client,json,io,threading,hashlib
 from PIL import Image
 token=secrets.token_hex(32)
 port=18796
@@ -21,7 +21,7 @@ try:
   if proc.poll() is not None:raise RuntimeError("Server exited")
   time.sleep(.1)
  else:raise RuntimeError("Not ready")
- assert json.loads(raw)["model"]=="uria"
+ assert json.loads(raw)["model"]=="uria" and json.loads(raw)["revision"]=="ee036ef22d4c4aa63f4ea48fc4876eda5a5c4a847e73f1bab7631081754dfd89" and json.loads(raw)["parameters"]==20871843
  q={"model":"uria","prompt":"красный круг слева","seed":701}
  assert request("POST","/v1/images/generate",q)[0]==401
  assert request("POST","/v1/images/generate",q,"wrong")[0]==401
@@ -38,7 +38,7 @@ try:
  t.join()
  status,headers,png=responses[0];assert status==200 and headers["Content-Type"]=="image/png"
  img=Image.open(io.BytesIO(png));assert img.size==(32,32) and img.mode=="RGB"
- img.save("http-generated.png")
+ release=json.load(open(os.path.join(os.environ.get("URIA_MODEL_DIR","."),"release.json")));assert hashlib.sha256(img.tobytes()).hexdigest()==release["golden_seed701_red_circle_left_rgb_sha256"];img.save("http-generated.png")
  s2,h2,p2=request("POST","/v1/images/generate",q,token);assert s2==200 and p2==png
  _,_,p3=request("POST","/v1/images/generate",dict(q,seed=702),token);assert p3!=png
  peak=next(x for x in open(f"/proc/{proc.pid}/status") if x.startswith("VmHWM:")).split()[1]

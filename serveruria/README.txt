@@ -1,38 +1,4 @@
-Cerebra / Synthesis Uria V1 • experimental own image model
-This is the original trained-from-random 58.6M parameter conditional pixel diffusion
-model from run 51137664621, 1000 updates on synthetic geometric shapes. No foreign
-weights, image APIs or procedural drawing used to generate outputs. Genuine 32x32
-images; no ability to generate arbitrary scenes yet. The FP16 storage checkpoint
-is cast to its exact FP32 values and exported to ONNX (external tensor data).
-The pinned ONNX and external tensor file are checked before readiness, including
-the reconstructed Docker file from <100MB chunks. CPU Runtime 1.20.1 one thread,
-no prepacking/arena. Local test: 32 steps 1.82s, 278MiB RSS; full HTTP daemon
-peak 289MiB. Free Render 512MB is plausible, not production-tested. Render
-0.1CPU can take much longer and may sleep when idle. Separate service may
-share the same 750 free instance-hours/month budget with Lumina, so monitor
-quota; use Free only, no paid plan/card, do not bypass sleep. No automatic
-deployment initially.
-
-API:
-GET /health: status, model:uria, revision (checkpoint SHA256), resolution:32,
-steps:32, busy, experimental. No credential required; no private data.
-POST /v1/images/generate (alias /generate): Authorization Bearer <URIA_API_TOKEN>
-Content-Type application/json
-{"model":"uria","prompt":"красный круг слева","seed":701}
-Seed optional uint32; same seed + prompt deterministic with this runtime/revision.
-Colors красный, зелёный, синий, жёлтый; figures круг, квадрат, треугольник;
-positions слева, по центру, справа. Other prompts rejected, not sent anywhere.
-200 image/png 32x32 RGB with X-Uria-Model, X-Uria-Revision, X-Uria-Seed,
-X-Uria-Generation-Ms, X-Uria-Width, X-Uria-Height, X-Uria-Steps.
-Errors JSON, 401 wrong token, 400 prompt/model/seed, 429 busy, 504 generation
-deadline (checked each denoising step), 500 generation failure. No retry.
-No prompts/credentials logged; no CORS, file serving, external inference,
-commands or URLs accepted. Max request 2048 bytes, 8 socket threads, one
-generation. Token separate from Lumina. Keep secret in Render Environment
-and encrypted Windows settings, never commit it. The model revision may
-change; client validates model and response but doesn't pin one revision.
-
-Local reproduction uses torch==2.8.0 CPU, onnx==1.17.0, numpy==2.3.5,
-onnxruntime==1.20.1. Same initial Gaussian and schedule reference gave final
-max error <1e-6 and pixel mean absolute error 0 vs PyTorch. Production requests
-use NumPy PCG64 Gaussian with provided seed. This need not equal torch's PRNG.
+Cerebra / Synthesis Uria V3 compact — actual trained model (20,871,843 parameters, 2400 updates). Own V2 partial high-SNR distillation, synthetic original shapes, clean x0 prediction, CFG2, 32 denoising steps. No foreign weights, no external inference. Current supported 32x32 grammar unchanged: color + shape + position. This is still experimental, not general image generation.
+Verified original checkpoint SHA ee036ef22d4c4aa63f4ea48fc4876eda5a5c4a847e73f1bab7631081754dfd89 from run 51149688678, exact local graph and 145 external tensors rebuilt and validated against original checkpoint. Same Torch noise & schedule final max error <1.8e-6; CFG2 RGB identical for two reference seeds. Serving PCG64 test (16 cases): V1 1/16 all criteria, V3 CFG2 15/16, heldout 8/8. Raw outputs.
+API unchanged: same HTTPS Render address, separate URIA_API_TOKEN, GET /health, POST /v1/images/generate (also /generate), model uria, prompt, optional seed uint32; returns PNG and same X-Uria headers, revision actual checkpoint sha. Health additionally reports parameters=20871843, prediction=x0, cfg_scale=2. Same Windows client; v0.5 cosmetic label may still say 58.6M. Bounded request, concurrency and generation deadline; no prompt or credential logs.
+Free separate Render service: 512MiB, 0.1CPU, wake delay after idleness; shared instance-hours quota. No deploy performed by publication. Root directory serveruria, runtime Docker, Dockerfile ./Dockerfile, context ., /health. Keep existing service and token, no new billing. Prior V1 rollback commit e7d6386a924909e23964494c10db89f35a9a3f95. Original V1 workflow marker must not be changed; V3 publication workflow only promotes after actual Docker smoke. 
