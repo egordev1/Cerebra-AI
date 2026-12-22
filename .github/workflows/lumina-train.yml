@@ -18,7 +18,9 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install CPU training framework
-        run: pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6
       - name: Train new Lumina from scratch
         run: python -m lumina.train --pretrain-steps 240 --dialog-steps 300 --out lumina-output
       - uses: actions/upload-artifact@v4
