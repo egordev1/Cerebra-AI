@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!server.js
+!model-worker.js
+!live-engine.js
+!live/
+!live/manifest.json
+!live/tokenizer.json
+!live/weights-*.bin
