@@ -1,0 +1,66 @@
+name: Synthesis Lumina 10M broader conditional continuation
+on:
+  push:
+    branches: [lumina-10m-v4]
+    paths: [lumina10m/start-v4.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: lumina-10m-continuation-v4
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51109033417
+          name: Lumina-10M-scratch-0.1
+          path: previous-v1
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51115204096
+          name: Lumina-10M-continued-0.2
+          path: previous-v2
+      - name: Verify own lineage and install CPU framework
+        run: |
+          set -eu
+          echo '42534fbbef1620b2c1ebc1e31608463c6315d3be192ab0bbb0ff65638481517a  previous-v1/tokenizer.json' | sha256sum -c
+          echo '43eaff574be6ccef79393ca047341c19891e542554579bcaf6f0e93811e2e91a  previous-v2/lumina10-base.pt' | sha256sum -c
+          echo 'ce3e67d3aed5b742fb668cc37decaa842c57cf55ed4c5ca629bd708677cb088a  previous-v2/corpus.jsonl' | sha256sum -c
+          test -f previous-v2/train-dialogues.json
+          test -f previous-v2/effective-corpus.jsonl
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6
+      - name: Add larger verified source corpus and human dialogue
+        run: |
+          set -eu
+          python -m lumina10m.extra_corpus --previous previous-v2/corpus.jsonl --out corpus-v4-extra.jsonl --max-docs 6000 --max-bytes 20000000 --mdn-seconds 0 --scan-seconds 480 --download-seconds 360
+          test -s corpus-v4-extra.jsonl
+          cat previous-v2/corpus.jsonl corpus-v4-extra.jsonl > corpus.jsonl
+          test "$(wc -c < corpus-v4-extra.jsonl)" -gt 1000000
+          curl -fL --retry 2 --max-time 300 'https://huggingface.co/datasets/OpenAssistant/oasst1/resolve/a4992e1595393714c9e6c567b1ed645bbf7d00ee/2023-04-12_oasst_ready.messages.jsonl.gz' -o human.jsonl.gz
+          echo '286a6e9a5a413b3272ae9c0b5a20d327983dea1c24342ae28cb244a6da65185c  human.jsonl.gz' | sha256sum -c
+          curl -fL --retry 2 --max-time 300 'https://huggingface.co/datasets/OpenAssistant/oasst2/resolve/179dd21fc55192153d94adb0e0ce8f69e222bf75/2023-11-05_oasst2_ready.messages.jsonl.gz' -o human2.jsonl.gz
+          echo 'a9f240c4c77aa1378364f70d37e753c07ba284e247b019d700e1947a0e5da751  human2.jsonl.gz' | sha256sum -c
+      - name: Mixed own pretraining and balanced dialogue fine-tuning
+        run: |
+          set -eu
+          python -m lumina10m.v4_train --corpus corpus.jsonl --human-data human.jsonl.gz --human2-data human2.jsonl.gz --previous previous-v1 --base-v2 previous-v2 --out lumina10-v4 --pretrain-steps 4500 --sft-steps 1300 --eval-every 200
+          cp corpus.jsonl lumina10-v4/corpus.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Lumina-10M-continued-0.4
+          path: lumina10-v4/
+          retention-days: 7
+          if-no-files-found: warn
