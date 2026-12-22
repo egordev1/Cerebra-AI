@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: cerebra-lumina
+    runtime: docker
+    plan: free
+    branch: lumina-serving
+    rootDir: server
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: LUMINA_WEIGHTS_SHA256
+        sync: false
+      - key: LUMINA_API_TOKEN
+        sync: false
