@@ -1,0 +1,9 @@
+{
+  "name": "Synthesis Lexia V5",
+  "source_v4_run": 51191677629,
+  "source_candidate_step": 2800,
+  "parameters": 19969600,
+  "minimum_optimizer_seconds": 1200,
+  "method": "actual model-owned plan then actual model-generated code; direct code separately; no external solver",
+  "production_deployment": false
+}
