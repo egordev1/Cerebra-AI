@@ -1,0 +1,6 @@
+OpenAssistant Conversations Dataset (OASST1), human-authored and human-annotated, Apache-2.0.
+Source: https://huggingface.co/datasets/OpenAssistant/oasst1
+Revision fdf72ae0827c1cda404aff25b6603abec9e3399b, original train file data/train-00000-of-00001-b42a775f407cee45.parquet SHA256 bbfadf5ed1278ba2208c837fdcad865adf65f5df55d80abadab2745db13fcb5e.
+Modifications: filtered Russian human-written reviewed messages, selected neutral short dialogues, whitespace stripped, one path per conversation tree; tree/message IDs retained, user IDs omitted; manual review and deterministic tree-separated train/dev/audit. This is data only, no external model or weights. Original license reproduced in OASST-LICENSE.txt.
+Also OASST2 https://huggingface.co/datasets/OpenAssistant/oasst2, Apache-2.0, pinned revision 179dd21fc55192153d94adb0e0ce8f69e222bf75, source train file data/train-00000-of-00001-88ba0162028a73fc.parquet SHA256 9638227b41b0a4fb69afa5d5c4b52e3fb6abfd56c9870d81bae32c9981e769b1. Deduplicated first by entire conversation tree then normalized prompt across datasets.
+Generic gratitude-only messages are grouped into train (max eight), not scored as held-out task understanding; substantive trees retain deterministic split.
