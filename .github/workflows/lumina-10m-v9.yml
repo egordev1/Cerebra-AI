@@ -1,0 +1,62 @@
+name: Synthesis Lumina 10M V9 task followthrough
+on:
+  push:
+    branches: [lumina-10m-v9]
+    paths: ['.github/workflows/lumina-10m-v9.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+concurrency: lumina-v9-training
+jobs:
+  train:
+    if: github.ref == 'refs/heads/lumina-10m-v9'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PIN_ARTIFACT: '17593335478'
+      PIN_RUN: '51159357964'
+      PIN_COMMIT: 'c473bca0b2118a7f1054736f2fcf20c8c11e4ad0'
+      PIN_ARCHIVE: '375573d5831dd4083ff7313843c869c2bb08723a7e40183af28ddb8cc6e47054'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Fetch exact archived V8 candidate and its V6 anchor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PIN_ARTIFACT" > "$RUNNER_TEMP/v8-meta.json"
+          python - <<'PY'
+          import json,os,pathlib
+          m=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"v8-meta.json").read_text())
+          assert m["id"]==int(os.environ["PIN_ARTIFACT"])
+          assert m["workflow_run"]["id"]==int(os.environ["PIN_RUN"])
+          assert m["workflow_run"]["head_sha"]==os.environ["PIN_COMMIT"]
+          assert m["digest"]=="sha256:"+os.environ["PIN_ARCHIVE"] and not m["expired"]
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PIN_ARTIFACT/zip" > "$RUNNER_TEMP/v8.zip"
+          echo "$PIN_ARCHIVE  $RUNNER_TEMP/v8.zip" | sha256sum -c
+          python - <<'PY'
+          import zipfile,pathlib,os
+          d=pathlib.Path(os.environ["RUNNER_TEMP"])
+          target=d/"previous";target.mkdir()
+          with zipfile.ZipFile(d/"v8.zip") as z:
+              for n in ("candidate-dialog.pt","lumina10-dialog-weights.pt","v1-rollback.pt","lumina10-base.pt","tokenizer.json","train-dialogues.json","train-counterfactuals.json","effective-corpus.jsonl"):
+                  z.extract(n,target)
+          PY
+      - name: Install CPU dependencies and run V9
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.3.5
+          python -m lumina10m.v9_train --previous "$RUNNER_TEMP/previous" --out lumina-v9-output --min-seconds 1200 --max-steps 22000 --eval-every 800 --threads 2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Lumina-10M-task-followthrough-0.9
+          path: lumina-v9-output/
+          retention-days: 7
+          if-no-files-found: error
