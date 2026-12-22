@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: cerebra-lumina10m
+    runtime: docker
+    branch: lumina-serving-10m
+    region: frankfurt
+    plan: free
+    rootDir: server10m
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    healthCheckPath: /health
+    envVars:
+      - key: LUMINA_API_TOKEN
+        sync: false
+      - key: LUMINA_MANIFEST_SHA256
+        value: dadab001e6af58c35c70ae55f942ec0b38812abd59ad522b89d5b04ba11edb99
+      - key: LUMINA_WEIGHTS_SHA256
+        value: 13ed2f96df62599adf4e86e4e0f7c15b673ffa716cadd8b7c991ddb257e0d572
