@@ -1,0 +1,51 @@
+name: Verify Uria production Docker image
+on:
+  push:
+    branches: [uria-serving-58m]
+    paths: ['.github/workflows/verify-uria-docker.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/uria-serving-58m'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build exact Render root Docker context
+        run: docker build --tag cerebra-uria:ci ./serveruria
+      - name: Real authenticated PNG on 512MiB and 0.1CPU
+        shell: bash
+        run: |
+          set -euo pipefail
+          token="$(openssl rand -hex 32)"
+          # Synthetic test credential; never a production token.
+          docker run -d --name uria-ci --memory=512m --memory-swap=512m --cpus=0.1 -p 127.0.0.1:18796:10000 -e URIA_API_TOKEN="$token" cerebra-uria:ci
+          trap 'docker logs uria-ci; docker rm -f uria-ci >/dev/null' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS --max-time 2 http://127.0.0.1:18796/health > /tmp/uria-health.json; then break; fi
+            sleep 2
+          done
+          python - <<'PY'
+          import json
+          r=json.load(open("/tmp/uria-health.json"))
+          assert r["status"]=="ready" and r["model"]=="uria"
+          assert r["revision"]=="726e3f1f1ded3b766d730e5529cf6b7f0c8c7a1c7f156fedf60d3d294cf3ad2c"
+          PY
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' --data '{"model":"uria","prompt":"красный круг слева","seed":701}' http://127.0.0.1:18796/v1/images/generate)" = 401
+          curl -fsS --max-time 90 -D /tmp/uria-headers.txt -o /tmp/uria-result.png -X POST -H "Authorization: Bearer $token" -H 'Content-Type: application/json' --data '{"model":"uria","prompt":"красный круг слева","seed":701}' http://127.0.0.1:18796/v1/images/generate
+          python - <<'PY'
+          import pathlib,struct
+          b=pathlib.Path("/tmp/uria-result.png").read_bytes()
+          assert b[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",b[16:24])==(32,32)
+          print("Actual authenticated PNG verified",len(b),"bytes")
+          print(pathlib.Path("/tmp/uria-headers.txt").read_text())
+          PY
+          docker stats --no-stream uria-ci
+          docker inspect --format 'OOMKilled={{.State.OOMKilled}} running={{.State.Running}}' uria-ci
+          test "$(docker inspect --format '{{.State.OOMKilled}}' uria-ci)" = false
+          ! docker logs uria-ci 2>&1 | grep -F "$token"
+          ! docker logs uria-ci 2>&1 | grep -F "красный"
