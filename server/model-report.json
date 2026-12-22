@@ -1,0 +1,83 @@
+{
+  "model": "Synthesis Lumina scratch 0.1",
+  "architecture": {
+    "width": 192,
+    "layers": 6,
+    "heads": 6,
+    "vocab": 260,
+    "context": 1024
+  },
+  "origin": "own_lumina_checkpoint",
+  "parameters": 2966016,
+  "initial_random_weights_sha": "4d556bfd9c3553144ba2b8247b72de368e8afb1e8d1743ad6ab7284add376817",
+  "start_weights_sha": "dc586612303c59fbb91cfda6982bd6cfeccaa4fb14bb565cf5f1649da7ea41d2",
+  "final_weights_sha": "df440158b6bf63db0cf89bdee1829d84993bb8c239823be636f47167312d5176",
+  "corpus_documents": 135,
+  "train_documents": 119,
+  "validation_documents": 16,
+  "external_docs": 119,
+  "corpus_sha256": "f63f614a398732a21a3ea0911d84a2993722fd62ed9c040c961e2876fe507ebc",
+  "pretrain_steps_total": 2240,
+  "pretraining_tokens_total": 1146880,
+  "validation_nll_before": 1.6998891135056813,
+  "validation_nll_after": 1.2168654749790828,
+  "dialog_examples": 343,
+  "heldout_dialogues": 7,
+  "dialog_steps": 1400,
+  "dialog_tokens": 405732,
+  "dialog_train_nll_before": 2.093611737092336,
+  "dialog_train_nll_after": 0.0776380995909373,
+  "heldout_dialog_nll_before": 2.0884950856367746,
+  "heldout_dialog_nll_after": 2.279601236184438,
+  "causal_and_reload_tests": "passed",
+  "heldout_generations": {
+    "Добрый вечер": {
+      "text": "Привет, задаёт! годороторость покты позадутывает мак тобябьуя нннииь�",
+      "valid_utf8": false,
+      "nonempty": true
+    },
+    "Кем ты являешься?": {
+      "text": "Я устроют�������но 10 равнор отдеѻья.",
+      "valid_utf8": false,
+      "nonempty": true
+    },
+    "Можем пообщаться?": {
+      "text": "Поватываем объекта инастроет назла.",
+      "valid_utf8": true,
+      "nonempty": true
+    },
+    "Что изучает физика света?": {
+      "text": "ОнаскасЂроем провет и надания.",
+      "valid_utf8": true,
+      "nonempty": true
+    },
+    "Сколько будет 17 умножить на 6?": {
+      "text": "10 которую по графолизовору.",
+      "valid_utf8": true,
+      "nonempty": true
+    },
+    "Как моё имя? (контекст: Егор)": {
+      "text": "Тебя зовут Алина.",
+      "valid_utf8": true,
+      "nonempty": true
+    }
+  },
+  "known_prompt_generations": {
+    "Привет": {
+      "text": "Привет! Я Lumina. Как дела?",
+      "valid_utf8": true,
+      "nonempty": true
+    },
+    "Как тебя зовут?": {
+      "text": "Меня зовут Lumina. Я экспериментальная нейросеть Cerebra AI.",
+      "valid_utf8": true,
+      "nonempty": true
+    },
+    "Что изучает оптика?": {
+      "text": "Оптика изучает свет и его взаимодействие светь верв�ти.",
+      "valid_utf8": false,
+      "nonempty": true
+    }
+  },
+  "readiness": "experimental; inspect heldout generations; not production-ready"
+}
