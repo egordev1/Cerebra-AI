@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Runtime.InteropServices;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -209,16 +211,118 @@ namespace CerebraWindows
 
     static class Ui
     {
-        public static readonly Color Bg=Color.FromArgb(21,22,24),Side=Color.FromArgb(26,27,30),Card=Color.FromArgb(39,42,45),Ink=Color.FromArgb(239,243,243),Muted=Color.FromArgb(162,175,179),Mint=Color.FromArgb(130,234,201);
-        public static Font Font(int size,bool bold=false){return new Font("Segoe UI",size,bold?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Point);}
-        public static Button Button(string text,bool primary=false){
-            var b=new Button{Text=text,FlatStyle=FlatStyle.Flat,BackColor=primary?Mint:Card,ForeColor=primary?Color.FromArgb(12,35,29):Ink,Font=Font(10,true),Height=40,Cursor=Cursors.Hand,UseVisualStyleBackColor=false};
-            b.FlatAppearance.BorderColor=Color.FromArgb(66,72,76);b.FlatAppearance.BorderSize=primary?0:1;return b;
+        public static readonly Color Bg=Color.FromArgb(22,24,27),Side=Color.FromArgb(17,19,21),Card=Color.FromArgb(35,39,42),Hover=Color.FromArgb(42,48,50),Border=Color.FromArgb(51,58,60),Ink=Color.FromArgb(236,241,241),Muted=Color.FromArgb(154,169,170),Mint=Color.FromArgb(130,234,201),UserBubble=Color.FromArgb(42,47,50);
+        static readonly Dictionary<string,Font> Fonts=new Dictionary<string,Font>();
+        public static Font Font(int size,bool bold=false){string key=size+":"+bold;Font f;if(!Fonts.TryGetValue(key,out f)){f=new Font("Segoe UI",size,bold?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Point);Fonts.Add(key,f);}return f;}
+        public static GraphicsPath Round(Rectangle rect,int radius){
+            int d=Math.Max(2,Math.Min(radius*2,Math.Min(rect.Width,rect.Height)));
+            var p=new GraphicsPath();p.AddArc(rect.Left,rect.Top,d,d,180,90);p.AddArc(rect.Right-d,rect.Top,d,d,270,90);p.AddArc(rect.Right-d,rect.Bottom-d,d,d,0,90);p.AddArc(rect.Left,rect.Bottom-d,d,d,90,90);p.CloseFigure();return p;
         }
+        public static Button Button(string text,bool primary=false){return new ModernButton(text,primary);}
         public static Label Label(string text,int size,bool bold=false,Color? color=null){return new Label{Text=text,Font=Font(size,bold),ForeColor=color??Ink,AutoSize=false,TextAlign=ContentAlignment.MiddleLeft,BackColor=Color.Transparent};}
     }
+    sealed class ModernButton:Button
+    {
+        readonly bool primary;
+        bool hover,pressed;
+        public bool Quiet {get;set;}
+        public bool AlignLeft {get;set;}
+        public int Radius {get;set;}
+        public ModernButton(string text,bool primaryStyle){
+            primary=primaryStyle;Text=text;FlatStyle=FlatStyle.Flat;FlatAppearance.BorderSize=0;UseVisualStyleBackColor=false;
+            BackColor=Ui.Card;ForeColor=primary?Color.FromArgb(14,32,28):Ui.Ink;Font=Ui.Font(10);Height=38;Cursor=Cursors.Hand;Radius=12;
+            SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer,true);
+        }
+        protected override void OnPaint(PaintEventArgs e){
+            var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;Color surface=Parent==null?Ui.Bg:Parent.BackColor;g.Clear(surface);
+            if(Width<3||Height<3)return;
+            Color fill=primary?(Enabled?(pressed?Color.FromArgb(98,197,166):hover?Color.FromArgb(164,246,218):Ui.Mint):Ui.Card):
+                (hover||pressed?Ui.Hover:Quiet?surface:Ui.Card);
+            using(var path=Ui.Round(new Rectangle(1,1,Width-2,Height-2),Radius))
+            using(var brush=new SolidBrush(fill)){
+                g.FillPath(brush,path);
+                if(Focused&&ShowFocusCues){using(var pen=new Pen(Ui.Mint)){pen.DashStyle=DashStyle.Dot;g.DrawPath(pen,path);}}
+            }
+            Color ink=Enabled?(primary?Color.FromArgb(14,32,28):ForeColor):Ui.Muted;
+            var flags=TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix|TextFormatFlags.SingleLine|(AlignLeft?TextFormatFlags.Left:TextFormatFlags.HorizontalCenter);
+            TextRenderer.DrawText(g,Text,Font,new Rectangle(AlignLeft?12:3,2,Math.Max(1,Width-(AlignLeft?20:6)),Math.Max(1,Height-4)),ink,flags);
+        }
+        protected override void OnMouseEnter(EventArgs e){hover=true;Invalidate();base.OnMouseEnter(e);}
+        protected override void OnMouseLeave(EventArgs e){hover=false;pressed=false;Invalidate();base.OnMouseLeave(e);}
+        protected override void OnMouseDown(MouseEventArgs e){pressed=true;Invalidate();base.OnMouseDown(e);}
+        protected override void OnMouseUp(MouseEventArgs e){pressed=false;Invalidate();base.OnMouseUp(e);}
+        protected override void OnEnabledChanged(EventArgs e){Invalidate();base.OnEnabledChanged(e);}
+        protected override void OnGotFocus(EventArgs e){Invalidate();base.OnGotFocus(e);}
+        protected override void OnLostFocus(EventArgs e){Invalidate();base.OnLostFocus(e);}
+    }
+    sealed class RoundedPanel:Panel
+    {
+        public int Radius=18;
+        public Color Outline=Color.Transparent;
+        public RoundedPanel(){DoubleBuffered=true;ResizeRedraw=true;}
+        protected override void OnPaintBackground(PaintEventArgs e){
+            var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;g.Clear(Parent==null?Ui.Bg:Parent.BackColor);
+            if(Width<3||Height<3)return;
+            using(var path=Ui.Round(new Rectangle(1,1,Width-2,Height-2),Radius))
+            using(var b=new SolidBrush(BackColor)){g.FillPath(b,path);if(Outline.A!=0)using(var pen=new Pen(Outline))g.DrawPath(pen,path);}
+        }
+    }
+    sealed class LogoMark:Control
+    {
+        public LogoMark(){SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer|ControlStyles.SupportsTransparentBackColor,true);BackColor=Color.Transparent;}
+        protected override void OnPaint(PaintEventArgs e){
+            base.OnPaint(e);var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;
+            int side=Math.Min(Width,Height)-5,x=(Width-side)/2,y=(Height-side)/2;if(side<12)return;
+            using(var pen=new Pen(Ui.Mint,Math.Max(2,side/9f))){pen.StartCap=LineCap.Round;pen.EndCap=LineCap.Round;
+                g.DrawArc(pen,x+3,y+3,side-6,side-6,45,272);
+                g.DrawLine(pen,x+side*0.52f,y+side*0.17f,x+side*0.77f,y+side*0.17f);
+            }
+            using(var brush=new SolidBrush(Ui.Mint)){float cx=x+side/2f,cy=y+side/2f,r=side*0.11f;g.FillPolygon(brush,new[]{new PointF(cx,cy-r),new PointF(cx+r,cy),new PointF(cx,cy+r),new PointF(cx-r,cy)});}
+        }
+    }
+    sealed class MessageRow:Panel
+    {
+        readonly bool user;
+        readonly string message;
+        readonly RoundedPanel bubble;
+        readonly RichTextBox text;
+        readonly Label author;
+        readonly LogoMark logo;
+        readonly ModernButton copyButton;
+        public event Action<string> CopyRequested;
+        public MessageRow(string value,bool isUser,bool waiting=false){
+            user=isUser;message=value??"";BackColor=Ui.Bg;Margin=new Padding(0,0,0,12);DoubleBuffered=true;
+            bubble=new RoundedPanel{BackColor=user?Ui.UserBubble:Ui.Bg,Radius=19};Controls.Add(bubble);
+            text=new RichTextBox{ReadOnly=true,BackColor=bubble.BackColor,ForeColor=waiting?Ui.Muted:Ui.Ink,Text=message,Font=Ui.Font(12),BorderStyle=BorderStyle.None,DetectUrls=false,ScrollBars=RichTextBoxScrollBars.None,WordWrap=true,TabStop=false};bubble.Controls.Add(text);
+            if(!user){
+                logo=new LogoMark();Controls.Add(logo);
+                author=Ui.Label("Lumina",11,true);Controls.Add(author);
+                if(!waiting){copyButton=new ModernButton("Копировать",false){Quiet=true,AlignLeft=true,Font=Ui.Font(9),ForeColor=Ui.Muted,Radius=8};copyButton.Click+=delegate{if(CopyRequested!=null)CopyRequested(message);};Controls.Add(copyButton);}
+            }
+        }
+        public void SetWidth(int available){
+            Width=Math.Max(100,available);
+            int header=user?0:34;
+            int maxBubble=user?Math.Max(128,(int)(Width*0.78)):Math.Max(100,Width-42);
+            int innerMax=Math.Max(64,maxBubble-(user?30:8));
+            var flags=TextFormatFlags.WordBreak|TextFormatFlags.TextBoxControl|TextFormatFlags.NoPrefix;
+            Size measured=TextRenderer.MeasureText(message.Length==0?" ":message,text.Font,new Size(innerMax,100000),flags);
+            int boxWidth=user?Math.Max(85,Math.Min(maxBubble,measured.Width+30)):maxBubble;
+            int innerWidth=Math.Max(40,boxWidth-(user?30:8));
+            measured=TextRenderer.MeasureText(message.Length==0?" ":message,text.Font,new Size(innerWidth,100000),flags);
+            int textHeight=Math.Max(text.Font.Height+7,measured.Height+10);
+            int boxHeight=textHeight+(user?22:0);
+            bubble.SetBounds(user?Width-boxWidth-2:40,header,boxWidth,boxHeight);
+            text.SetBounds(user?15:3,user?10:1,innerWidth,textHeight);
+            if(!user){logo.SetBounds(2,0,30,30);author.SetBounds(40,0,Width-40,33);if(copyButton!=null)copyButton.SetBounds(35,header+boxHeight+2,112,25);}
+            Height=header+boxHeight+(copyButton!=null?29:0);
+        }
+    }
+
     sealed class SettingsWindow:Form
     {
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd,int attr,ref int value,int size);
+        protected override void OnHandleCreated(EventArgs e){base.OnHandleCreated(e);try{int yes=1;if(DwmSetWindowAttribute(Handle,20,ref yes,4)!=0)DwmSetWindowAttribute(Handle,19,ref yes,4);}catch{}}
         TextBox endpoint,secret;
         public SettingsWindow()
         {
@@ -257,72 +361,114 @@ namespace CerebraWindows
         readonly List<Conversation> chats;
         Conversation current;
         ListBox sidebar;
-        RichTextBox transcript;
+        Panel body,scroll,composer,emptyWelcome;
+        FlowLayoutPanel stack;
         TextBox input;
-        Label status,chatTitle,tip;
-        Button send,stop,settings,newChat,deleteChat,copy;
+        Label status,tip,placeholder;
+        Button send,stop,settings,newChat,deleteChat;
         CancellationTokenSource pending;
-        bool busy,changingSidebar;
-        public ChatWindow()
-        {
-            Text="Cerebra AI · Synthesis Lumina";StartPosition=FormStartPosition.CenterScreen;Size=new Size(1120,760);MinimumSize=new Size(760,560);AutoScaleMode=AutoScaleMode.Dpi;
-            BackColor=Ui.Bg;ForeColor=Ui.Ink;Font=Ui.Font(10);
+        bool busy,changingSidebar,emptyMode=true,resizing;
+        string connectionStatus;
+                const int WmDwmDarkMode=20;
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd,int attr,ref int value,int size);
+        protected override void OnHandleCreated(EventArgs e){
+            base.OnHandleCreated(e);try{int yes=1;if(DwmSetWindowAttribute(Handle,WmDwmDarkMode,ref yes,4)!=0)DwmSetWindowAttribute(Handle,19,ref yes,4);}catch{}
+        }
+        public ChatWindow(){
+            Text="Cerebra AI · Synthesis Lumina";StartPosition=FormStartPosition.CenterScreen;Size=new Size(1110,760);MinimumSize=new Size(720,520);AutoScaleMode=AutoScaleMode.Dpi;BackColor=Ui.Bg;ForeColor=Ui.Ink;Font=Ui.Font(10);
             try{chats=Storage.LoadChats();}catch{chats=new List<Conversation>();}
             if(chats.Count==0)chats.Add(new Conversation());current=chats[0];
+            connectionStatus=Storage.Configured?"Настроено · готово к запросу":"Нет подключения · открой настройки";
             var layout=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,BackColor=Ui.Bg};
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,238));layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));Controls.Add(layout);
-            var left=new TableLayoutPanel{Dock=DockStyle.Fill,RowCount=6,ColumnCount=1,Padding=new Padding(14),BackColor=Ui.Side};
-            left.RowStyles.Add(new RowStyle(SizeType.Absolute,58));left.RowStyles.Add(new RowStyle(SizeType.Absolute,50));left.RowStyles.Add(new RowStyle(SizeType.Absolute,30));left.RowStyles.Add(new RowStyle(SizeType.Percent,100));left.RowStyles.Add(new RowStyle(SizeType.Absolute,45));left.RowStyles.Add(new RowStyle(SizeType.Absolute,49));
-            layout.Controls.Add(left,0,0);
-            var brand=Ui.Label("◈  CEREBRA AI",15,true,Ui.Mint);brand.Dock=DockStyle.Fill;left.Controls.Add(brand,0,0);
-            newChat=Ui.Button("＋  Новый чат");newChat.Dock=DockStyle.Fill;newChat.Margin=new Padding(0,0,0,8);newChat.Click+=delegate{CreateChat();};left.Controls.Add(newChat,0,1);
-            var listHeading=Ui.Label("ДИАЛОГИ",9,true,Ui.Muted);listHeading.Dock=DockStyle.Fill;left.Controls.Add(listHeading,0,2);
-            sidebar=new ListBox{Dock=DockStyle.Fill,BackColor=Ui.Side,ForeColor=Ui.Ink,BorderStyle=BorderStyle.None,Font=Ui.Font(10),IntegralHeight=false};
-            sidebar.SelectedIndexChanged+=delegate{if(!changingSidebar&&!busy&&sidebar.SelectedItem is Conversation){current=(Conversation)sidebar.SelectedItem;Render(null);}};left.Controls.Add(sidebar,0,3);
-            deleteChat=Ui.Button("Удалить текущий чат");deleteChat.Dock=DockStyle.Fill;deleteChat.Margin=new Padding(0,5,0,0);deleteChat.Click+=delegate{
-                if(busy)return;if(MessageBox.Show(this,"Удалить текущий локальный диалог?","Удалить чат",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
-                chats.Remove(current);if(chats.Count==0)chats.Add(new Conversation());current=chats[0];Save();RefreshSidebar();Render(null);
-            };left.Controls.Add(deleteChat,0,4);
-            settings=Ui.Button("⚙  Подключение сервера");settings.Dock=DockStyle.Fill;settings.Click+=delegate{OpenSettings();};left.Controls.Add(settings,0,5);
-            var main=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=4,Padding=new Padding(24,16,24,16),BackColor=Ui.Bg};
-            main.RowStyles.Add(new RowStyle(SizeType.Absolute,76));main.RowStyles.Add(new RowStyle(SizeType.Percent,100));main.RowStyles.Add(new RowStyle(SizeType.Absolute,118));main.RowStyles.Add(new RowStyle(SizeType.Absolute,30));
-            var host=new Panel{Dock=DockStyle.Fill,BackColor=Ui.Bg};layout.Controls.Add(host,1,0);main.Dock=DockStyle.None;host.Controls.Add(main);
-            Action center=delegate{int width=Math.Min(host.ClientSize.Width,1000);main.SetBounds((host.ClientSize.Width-width)/2,0,width,host.ClientSize.Height);};
-            host.Resize+=delegate{center();};center();
-            var head=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=2};head.RowStyles.Add(new RowStyle(SizeType.Absolute,37));head.RowStyles.Add(new RowStyle(SizeType.Absolute,35));
-            chatTitle=Ui.Label("Synthesis Lumina",18,true);chatTitle.Dock=DockStyle.Fill;head.Controls.Add(chatTitle,0,0);
-            tip=Ui.Label("Собственная экспериментальная модель · онлайн · ответы могут быть ошибочными",10,false,Ui.Muted);tip.Dock=DockStyle.Fill;head.Controls.Add(tip,0,1);main.Controls.Add(head,0,0);
-            transcript=new RichTextBox{Dock=DockStyle.Fill,BackColor=Ui.Bg,ForeColor=Ui.Ink,BorderStyle=BorderStyle.None,ReadOnly=true,Font=Ui.Font(12),DetectUrls=false,HideSelection=false,WordWrap=true,ScrollBars=RichTextBoxScrollBars.Vertical};main.Controls.Add(transcript,0,1);
-            var compose=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=2,BackColor=Ui.Card,Padding=new Padding(9)};compose.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));compose.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,112));compose.RowStyles.Add(new RowStyle(SizeType.Percent,100));compose.RowStyles.Add(new RowStyle(SizeType.Absolute,30));compose.Margin=new Padding(0,8,0,0);main.Controls.Add(compose,0,2);
-            input=new TextBox{Dock=DockStyle.Fill,Multiline=true,MaxLength=400,Font=Ui.Font(12),BackColor=Ui.Card,ForeColor=Ui.Ink,BorderStyle=BorderStyle.None,ScrollBars=ScrollBars.Vertical};input.AccessibleName="Вопрос для Lumina";input.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter&&(e.Control||!e.Shift)){e.SuppressKeyPress=true;e.Handled=true;SendQuestion();}};compose.Controls.Add(input,0,0);
-            send=Ui.Button("Отправить ↑",true);send.Dock=DockStyle.Fill;send.Click+=delegate{SendQuestion();};compose.Controls.Add(send,1,0);
-            copy=Ui.Button("Копировать последний ответ");copy.Dock=DockStyle.Left;copy.Width=228;copy.Font=Ui.Font(9);copy.Click+=delegate{if(current.Turns.Count>0)try{Clipboard.SetText(current.Turns.Last().Answer);status.Text="Ответ скопирован.";}catch{status.Text="Не удалось скопировать.";} };compose.Controls.Add(copy,0,1);
-            stop=Ui.Button("Стоп");stop.Dock=DockStyle.Fill;stop.Font=Ui.Font(9);stop.Click+=delegate{if(pending!=null){pending.Cancel();status.Text="Останавливаю запрос…";}};compose.Controls.Add(stop,1,1);
-            status=Ui.Label("",9,false,Ui.Muted);status.Dock=DockStyle.Fill;main.Controls.Add(status,0,3);
-            RefreshSidebar();Render(null);UpdateState();Shown+=delegate{input.Focus();};
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,229));layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));Controls.Add(layout);
+            var left=new TableLayoutPanel{Dock=DockStyle.Fill,RowCount=6,ColumnCount=1,Padding=new Padding(13,10,13,10),BackColor=Ui.Side};
+            left.RowStyles.Add(new RowStyle(SizeType.Absolute,53));left.RowStyles.Add(new RowStyle(SizeType.Absolute,42));left.RowStyles.Add(new RowStyle(SizeType.Absolute,38));left.RowStyles.Add(new RowStyle(SizeType.Percent,100));left.RowStyles.Add(new RowStyle(SizeType.Absolute,34));left.RowStyles.Add(new RowStyle(SizeType.Absolute,43));layout.Controls.Add(left,0,0);
+            var brand=new Panel{Dock=DockStyle.Fill,BackColor=Ui.Side};
+            var mark=new LogoMark();mark.SetBounds(2,8,35,35);brand.Controls.Add(mark);var brandLabel=Ui.Label("CEREBRA",15,true);brandLabel.SetBounds(45,5,148,27);brand.Controls.Add(brandLabel);var subbrand=Ui.Label("STUDIO AI",8,false,Ui.Mint);subbrand.SetBounds(46,27,135,17);brand.Controls.Add(subbrand);left.Controls.Add(brand,0,0);
+            newChat=new ModernButton("＋   Новый чат",false){Quiet=true,AlignLeft=true,Font=Ui.Font(11,true),Radius=10};newChat.Dock=DockStyle.Fill;newChat.Margin=new Padding(0,0,0,2);newChat.Click+=delegate{CreateChat();};left.Controls.Add(newChat,0,1);
+            var listHeading=Ui.Label("История",10,true,Ui.Muted);listHeading.Padding=new Padding(11,0,0,0);listHeading.Dock=DockStyle.Fill;left.Controls.Add(listHeading,0,2);
+            sidebar=new ListBox{Dock=DockStyle.Fill,BackColor=Ui.Side,ForeColor=Ui.Ink,BorderStyle=BorderStyle.None,Font=Ui.Font(10),IntegralHeight=false,DrawMode=DrawMode.OwnerDrawFixed,ItemHeight=38};
+            sidebar.DrawItem+=DrawChat;
+            sidebar.SelectedIndexChanged+=delegate{if(!changingSidebar&&!busy&&sidebar.SelectedItem is Conversation){current=(Conversation)sidebar.SelectedItem;Render(null);input.Clear();UpdateState();}};
+            left.Controls.Add(sidebar,0,3);
+            deleteChat=new ModernButton("Удалить текущий чат",false){Quiet=true,AlignLeft=true,Font=Ui.Font(9),ForeColor=Ui.Muted,Radius=9};deleteChat.Dock=DockStyle.Fill;
+            deleteChat.Click+=delegate{if(busy)return;if(MessageBox.Show(this,"Удалить текущий локальный диалог?","Удалить чат",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+                chats.Remove(current);if(chats.Count==0)chats.Add(new Conversation());current=chats[0];Save();RefreshSidebar();Render(null);UpdateState();};left.Controls.Add(deleteChat,0,4);
+            settings=new ModernButton("⚙   Подключение сервера",false){Quiet=true,AlignLeft=true,Font=Ui.Font(10),Radius=9};settings.Dock=DockStyle.Fill;settings.Click+=delegate{OpenSettings();};left.Controls.Add(settings,0,5);
+            var right=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=2,BackColor=Ui.Bg};
+            right.RowStyles.Add(new RowStyle(SizeType.Absolute,67));right.RowStyles.Add(new RowStyle(SizeType.Percent,100));layout.Controls.Add(right,1,0);
+            var header=new Panel{Dock=DockStyle.Fill,BackColor=Ui.Bg,Padding=new Padding(26,9,26,2)};
+            var title=Ui.Label("Synthesis Lumina",16,true);title.SetBounds(26,8,320,31);header.Controls.Add(title);
+            tip=Ui.Label("Экспериментальная модель · онлайн",9,false,Ui.Muted);tip.SetBounds(27,39,650,21);tip.Anchor=AnchorStyles.Left|AnchorStyles.Right|AnchorStyles.Top;header.Controls.Add(tip);right.Controls.Add(header,0,0);
+            body=new Panel{Dock=DockStyle.Fill,BackColor=Ui.Bg};right.Controls.Add(body,0,1);
+            scroll=new Panel{BackColor=Ui.Bg,AutoScroll=true,TabStop=false};body.Controls.Add(scroll);
+            stack=new FlowLayoutPanel{BackColor=Ui.Bg,FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Location=new Point(4,4),Margin=new Padding(0),Padding=new Padding(0)};scroll.Controls.Add(stack);
+            emptyWelcome=new Panel{BackColor=Ui.Bg};body.Controls.Add(emptyWelcome);
+            var bigMark=new LogoMark();bigMark.SetBounds(0,0,58,58);emptyWelcome.Controls.Add(bigMark);
+            var welcome=Ui.Label("Чем могу помочь?",25,true);welcome.TextAlign=ContentAlignment.MiddleCenter;emptyWelcome.Controls.Add(welcome);
+            var intro=Ui.Label("Собственная модель Cerebra. Давай поговорим.",11,false,Ui.Muted);intro.TextAlign=ContentAlignment.MiddleCenter;emptyWelcome.Controls.Add(intro);
+            emptyWelcome.Resize+=delegate{bigMark.Left=(emptyWelcome.Width-bigMark.Width)/2;welcome.SetBounds(0,65,emptyWelcome.Width,50);intro.SetBounds(0,116,emptyWelcome.Width,30);};
+            composer=new RoundedPanel{BackColor=Ui.Card,Radius=24,Outline=Ui.Border};body.Controls.Add(composer);
+            input=new TextBox{Multiline=true,MaxLength=400,Font=Ui.Font(12),BackColor=Ui.Card,ForeColor=Ui.Ink,BorderStyle=BorderStyle.None,ScrollBars=ScrollBars.Vertical,AcceptsReturn=true};
+            input.AccessibleName="Вопрос для Lumina";composer.Controls.Add(input);
+            placeholder=Ui.Label("Спроси Lumina…",12,false,Ui.Muted);placeholder.BackColor=Ui.Card;placeholder.Cursor=Cursors.IBeam;placeholder.Click+=delegate{input.Focus();};composer.Controls.Add(placeholder);
+            input.TextChanged+=delegate{placeholder.Visible=input.TextLength==0&&!input.Focused;};input.GotFocus+=delegate{placeholder.Visible=false;};input.LostFocus+=delegate{placeholder.Visible=input.TextLength==0;};
+            input.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter&&(e.Control||!e.Shift)){e.SuppressKeyPress=true;e.Handled=true;SendQuestion();}};
+            send=new ModernButton("↑",true){Font=Ui.Font(17,true),Radius=20};send.AccessibleName="Отправить";send.Click+=delegate{SendQuestion();};composer.Controls.Add(send);
+            stop=new ModernButton("■",false){Font=Ui.Font(12,true),Radius=20};stop.AccessibleName="Остановить запрос";stop.Click+=delegate{if(pending!=null){pending.Cancel();status.Text="Останавливаю запрос…";}};composer.Controls.Add(stop);
+            composer.Resize+=delegate{input.SetBounds(17,15,Math.Max(40,composer.Width-86),Math.Max(32,composer.Height-26));placeholder.SetBounds(18,15,Math.Max(40,composer.Width-86),31);send.SetBounds(composer.Width-53,composer.Height-51,40,40);stop.Bounds=send.Bounds;};
+            status=Ui.Label("",9,false,Ui.Muted);status.TextAlign=ContentAlignment.MiddleCenter;body.Controls.Add(status);
+            body.Resize+=delegate{LayoutBody();};scroll.Resize+=delegate{ResizeRows();};
+            RefreshSidebar();Render(null);UpdateState();Shown+=delegate{LayoutBody();};
             FormClosing+=delegate{if(pending!=null)pending.Cancel();};
+        }
+        void DrawChat(object sender,DrawItemEventArgs e){
+            if(e.Index<0||e.Index>=sidebar.Items.Count)return;var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;using(var background=new SolidBrush(Ui.Side))g.FillRectangle(background,e.Bounds);
+            bool selected=(e.State&DrawItemState.Selected)!=0;
+            if(selected){using(var p=Ui.Round(new Rectangle(e.Bounds.X+1,e.Bounds.Y+3,e.Bounds.Width-3,e.Bounds.Height-6),10))using(var b=new SolidBrush(Ui.Card)){g.FillPath(b,p);}
+                using(var b=new SolidBrush(Ui.Mint))g.FillRectangle(b,e.Bounds.X+5,e.Bounds.Y+11,3,e.Bounds.Height-22);}
+            TextRenderer.DrawText(g,sidebar.Items[e.Index].ToString(),Ui.Font(10),new Rectangle(e.Bounds.X+14,e.Bounds.Y,e.Bounds.Width-23,e.Bounds.Height),selected?Ui.Ink:Ui.Muted,TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|TextFormatFlags.SingleLine|TextFormatFlags.NoPrefix);
+        }
+        void LayoutBody(){
+            if(body==null||body.Width<10||body.Height<10)return;
+            int width=Math.Max(120,Math.Min(800,body.ClientSize.Width-56));
+            int x=(body.ClientSize.Width-width)/2;
+            int composerHeight=emptyMode?82:82;
+            int composerY=emptyMode?Math.Min(body.ClientSize.Height-112,Math.Max(158,(body.ClientSize.Height-146)/2+62)):Math.Max(0,body.ClientSize.Height-112);
+            composer.SetBounds(x,composerY,width,composerHeight);composer.BringToFront();
+            status.SetBounds(x,composerY+composerHeight+6,width,23);status.BringToFront();
+            emptyWelcome.SetBounds(x,Math.Max(0,composerY-164),width,150);emptyWelcome.Visible=emptyMode;
+            scroll.SetBounds(x,0,width,Math.Max(0,composerY-13));scroll.Visible=!emptyMode;ResizeRows();
+        }
+        void ResizeRows(){
+            if(resizing||scroll==null||stack==null||scroll.ClientSize.Width<30)return;
+            resizing=true;try{
+                int width=Math.Max(100,scroll.ClientSize.Width-SystemInformation.VerticalScrollBarWidth-12);
+                stack.SuspendLayout();foreach(Control c in stack.Controls){var row=c as MessageRow;if(row!=null)row.SetWidth(width);}stack.ResumeLayout(true);
+            }finally{resizing=false;}
+        }
+        void CopyAnswer(string answer){try{Clipboard.SetText(answer);status.Text="Ответ скопирован.";}catch{status.Text="Не удалось скопировать.";} }
+        void AddRow(string text,bool user,bool waiting=false){
+            var row=new MessageRow(text,user,waiting);row.CopyRequested+=CopyAnswer;
+            row.SetWidth(Math.Max(100,scroll.ClientSize.Width-SystemInformation.VerticalScrollBarWidth-12));stack.Controls.Add(row);
         }
         void Save(){try{Storage.SaveChats(chats);}catch{status.Text="Не удалось сохранить историю на диске.";}}
         void RefreshSidebar(){changingSidebar=true;sidebar.Items.Clear();foreach(var c in chats)sidebar.Items.Add(c);sidebar.SelectedItem=current;changingSidebar=false;}
-        void CreateChat(){if(busy)return;if(current.Turns.Count==0){input.Clear();input.Focus();return;}if(chats.Count>=100){status.Text="Удалите один из старых диалогов.";return;}current=new Conversation();chats.Insert(0,current);Save();RefreshSidebar();Render(null);input.Clear();input.Focus();}
-        void OpenSettings(){if(busy)return;using(var d=new SettingsWindow()){if(d.ShowDialog(this)==DialogResult.OK){UpdateState();input.Focus();}}}
+        void CreateChat(){if(busy)return;if(current.Turns.Count==0){input.Clear();input.Focus();return;}if(chats.Count>=100){status.Text="Удалите один из старых диалогов.";return;}current=new Conversation();chats.Insert(0,current);Save();RefreshSidebar();Render(null);input.Clear();UpdateState();input.Focus();}
+        void OpenSettings(){if(busy)return;using(var d=new SettingsWindow()){if(d.ShowDialog(this)==DialogResult.OK){connectionStatus=Storage.Configured?"Настройка сохранена · готово к запросу":"Нет подключения · открой настройки";tip.Text="Экспериментальная модель · онлайн";UpdateState();input.Focus();}}}
         void UpdateState(){
-            send.Enabled=!busy;stop.Enabled=busy;settings.Enabled=!busy;newChat.Enabled=!busy;deleteChat.Enabled=!busy;sidebar.Enabled=!busy;copy.Enabled=!busy&&current.Turns.Count>0;input.ReadOnly=busy;
-            status.Text=busy?"Ожидаю ответ собственной Lumina…":Storage.Configured?"Настройки сохранены · сервер не проверен до первого запроса":"Нет подключения · открой настройки Lumina";
-        }
-        void TextLine(string text,Color color,int indent,int size,bool bold=false){
-            transcript.SelectionStart=transcript.TextLength;transcript.SelectionLength=0;transcript.SelectionColor=color;
-            using(Font style=Ui.Font(size,bold)){transcript.SelectionFont=style;transcript.SelectionIndent=indent;transcript.AppendText(text+"\n");}
+            send.Enabled=!busy;send.Visible=!busy;stop.Enabled=busy;stop.Visible=busy;settings.Enabled=!busy;newChat.Enabled=!busy;deleteChat.Enabled=!busy;sidebar.Enabled=!busy;input.ReadOnly=busy;
+            status.Text=busy?"Ожидаю ответ собственной Lumina…":connectionStatus;
         }
         void Render(string outgoing){
-            transcript.Clear();
-            if(current.Turns.Count==0&&outgoing==null){TextLine("\n\nЧем могу помочь?",Ui.Mint,16,21,true);TextLine("Напиши сообщение собственной Lumina.\nМодель работает на подключённом сервере.",Ui.Muted,16,12);return;}
-            foreach(Turn t in current.Turns){
-                TextLine("Вы",Ui.Muted,26,10,true);TextLine(t.Question+"\n",Ui.Ink,26,12);
-                TextLine("◈  Lumina",Ui.Mint,7,10,true);TextLine(t.Answer+"\n",Ui.Ink,7,12);
+            emptyMode=current.Turns.Count==0&&outgoing==null;
+            stack.SuspendLayout();while(stack.Controls.Count>0)stack.Controls[0].Dispose();
+            if(!emptyMode){
+                foreach(Turn t in current.Turns){AddRow(t.Question,true);AddRow(t.Answer,false);}
+                if(outgoing!=null){AddRow(outgoing,true);AddRow("Генерация…",false,true);}
             }
-            if(outgoing!=null){TextLine("Вы",Ui.Muted,26,10,true);TextLine(outgoing+"\n",Ui.Ink,26,12);TextLine("◈  Lumina · ожидаю ответ…",Ui.Mint,7,10,true);}
-            transcript.SelectionStart=transcript.TextLength;transcript.ScrollToCaret();
+            stack.ResumeLayout(true);LayoutBody();
+            if(!emptyMode&&stack.Controls.Count>0){scroll.ScrollControlIntoView(stack.Controls[stack.Controls.Count-1]);}
         }
         async void SendQuestion(){
             string q=input.Text.Trim();if(busy||q.Length==0)return;
@@ -331,22 +477,25 @@ namespace CerebraWindows
             if(q.Contains(c.Token)){status.Text="Ключ доступа нельзя отправлять в чат.";return;}
             var previous=current.Turns.ToList();busy=true;pending=new CancellationTokenSource(TimeSpan.FromSeconds(110));input.Clear();UpdateState();Render(q);
             string failure=null;
-            try {
+            try{
                 ModelReply reply=await OwnClient.Ask(c,q,previous,pending.Token);
                 if(IsDisposed)return;
-                if(current.Turns.Count>=100){current.Turns.RemoveAt(0);}
+                if(current.Turns.Count>=100)current.Turns.RemoveAt(0);
                 current.Turns.Add(new Turn{Question=q,Answer=reply.Text,ConnectionId=c.ConnectionId,Revision=reply.Revision});
                 if(current.Title=="Новый чат"){current.Title=q.Replace("\n"," ").Replace("\r"," ");if(current.Title.Length>36)current.Title=current.Title.Substring(0,36)+"…";}
-                RefreshSidebar();Save();tip.Text="Собственная экспериментальная Lumina · checkpoint "+reply.Revision.Substring(0,12)+(reply.Finish=="length"?" · лимит длины":"");
+                RefreshSidebar();Save();
+                tip.Text="Экспериментальная модель · checkpoint "+reply.Revision.Substring(0,12)+(reply.Finish=="length"?" · лимит длины":"");
+                connectionStatus="Подключено · ответ получен";
             }catch(FriendlyException e){failure=e.Message;}
              catch(OperationCanceledException){failure="Ожидание остановлено или истекло. Запрос автоматически не повторяется.";}
              catch{failure="Не удалось получить ответ Lumina.";}
             finally{
                 if(pending!=null){pending.Dispose();pending=null;}busy=false;
-                if(!IsDisposed){if(failure!=null)input.Text=q;Render(null);UpdateState();if(failure!=null)status.Text=failure;input.Focus();}
+                if(!IsDisposed){if(failure!=null)input.Text=q;Render(null);UpdateState();if(failure!=null){connectionStatus=failure;status.Text=failure;}input.Focus();}
             }
         }
     }
+
     static class SelfTest
     {
         public static int Run()
