@@ -34,6 +34,17 @@ jobs:
           pip install numpy==2.2.6
           dotnet --list-sdks
           g++ --version
+      - name: Preflight actual constrained Csharp and Cpp reference functions
+        run: |
+          python - <<'PY'
+          from lumina10m.lexia_native import build_native,native_eval,LANGS
+          train,dev,audit=build_native()
+          for lang in LANGS:
+              rows=[r for r in dev+audit if r["lang"]==lang]
+              result=native_eval([(r["answer"],r) for r in rows],lang)
+              assert all(x["passed"] for x in result), (lang,result)
+              print("LEXIA_NATIVE_PREFLIGHT",lang,"functions",len(result),"tests",sum(x["tests_passed"] for x in result),flush=True)
+          PY
       - name: Train own coding foundation with restricted native heldout tests
         run: |
           python -m lumina10m.lexia_train --previous previous-v6 --out lexia20-foundation --min-seconds 1200 --max-seconds 1500 --max-steps 16000 --eval-every 800
