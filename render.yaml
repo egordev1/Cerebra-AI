@@ -14,6 +14,6 @@ services:
       - key: LUMINA_API_TOKEN
         sync: false
       - key: LUMINA_MANIFEST_SHA256
-        value: dadab001e6af58c35c70ae55f942ec0b38812abd59ad522b89d5b04ba11edb99
+        value: 3aaec33fcc8c100009980b4515b2044c1426468e25db8f1e1d7b5d844320c7a7
       - key: LUMINA_WEIGHTS_SHA256
-        value: 13ed2f96df62599adf4e86e4e0f7c15b673ffa716cadd8b7c991ddb257e0d572
+        value: efc8838c876c380999a34ca2bfb74dbcd587029eb2cb3578578800c85440075c

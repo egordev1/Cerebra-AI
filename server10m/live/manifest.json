@@ -1,7 +1,7 @@
 {
   "format": "lumina10m-live-f32-v1",
   "model": "Own Lumina 10M",
-  "source_run": 51109033417,
+  "source_run": 51137926758,
   "config": {
     "width": 320,
     "layers": 7,
@@ -12,9 +12,9 @@
   "parameters": 10105920,
   "dtype": "float32-le",
   "weights_bytes": 40423680,
-  "weights_sha256": "13ed2f96df62599adf4e86e4e0f7c15b673ffa716cadd8b7c991ddb257e0d572",
-  "binary_sha256": "88998a19c7277384d5a93f55af8bedcd4c807b3736dd2ff1073ada70b809d372",
-  "checkpoint_file_sha256": "691ddaf275c18b58102a4ea022353d8788e62b567e79d8a7c7be919d227edeb8",
+  "weights_sha256": "efc8838c876c380999a34ca2bfb74dbcd587029eb2cb3578578800c85440075c",
+  "binary_sha256": "0cc40e2a7df5eb31291bf519115957413c5933d432546b70f9baab4e9e88a962",
+  "checkpoint_file_sha256": "79c6d8b41aca5a0f764a4cdb3952898c6e56fa4d672925c5c802b8f6376ee80b",
   "tokenizer": {
     "file": "tokenizer.json",
     "bytes": 17982,
@@ -681,61 +681,61 @@
       "file": "weights-00.bin",
       "bytes": 4194304,
       "offset": 0,
-      "sha256": "0715b0a3c34b7537fe1b88bbe34dec5b187f7b22efd5a6a19678ac27f43aba22"
+      "sha256": "9f65ce444c7a36123b63bde3c7c04ceea960dfedfff36bcd28fd3c5db949d21a"
     },
     {
       "file": "weights-01.bin",
       "bytes": 4194304,
       "offset": 4194304,
-      "sha256": "4cc6338ad786b2ea37b2af06c550f4687a232f5c45d6c16de9569b983952840b"
+      "sha256": "dee9fc6cfcadf30185e429c6e3e9da4c0c1c93b380fff2d366b67cc9c698ff5b"
     },
     {
       "file": "weights-02.bin",
       "bytes": 4194304,
       "offset": 8388608,
-      "sha256": "65756cffc7742c24e0a81245ac72c3cb28076ce8f633d768e9a85789f5d67b80"
+      "sha256": "e5f0fe844755dcb8d737ad1ed333f321dc9e81541fb89187a3f7f9f5e3bf42cc"
     },
     {
       "file": "weights-03.bin",
       "bytes": 4194304,
       "offset": 12582912,
-      "sha256": "33d7bbffbb92cf450cea072aea8fafcf6185bfc8e8a04e40d782ac637ef5c55b"
+      "sha256": "afd2c800781a46910af1879745fcb1e117cc1902203095c1f7f563db50173b94"
     },
     {
       "file": "weights-04.bin",
       "bytes": 4194304,
       "offset": 16777216,
-      "sha256": "63a77fbc0b73bd8b157e158347d3fe71fb5c5be724a36e9eb587702f2d43d4a8"
+      "sha256": "5b382d5aab382e7b67adaaf663aabcb144ddffb3ca5595b05eb16d1cbf7e9392"
     },
     {
       "file": "weights-05.bin",
       "bytes": 4194304,
       "offset": 20971520,
-      "sha256": "593e4e1cd9e2bf93721226c29b7222bbdc9b16b2d7212a19c72b214e726d09fd"
+      "sha256": "624a9403a1380b3c5338613b3b6cf29dd5a7f09f241e20f018d97ead5e1db77c"
     },
     {
       "file": "weights-06.bin",
       "bytes": 4194304,
       "offset": 25165824,
-      "sha256": "f2952dcc5f32a88d2393b44af3e26a796fb2f617af0b3f5de9e562d818be6a54"
+      "sha256": "1571a1bf73cb7f0e985f22de40aa18ee76c1a1b9a889a30ea28400abab6b94a5"
     },
     {
       "file": "weights-07.bin",
       "bytes": 4194304,
       "offset": 29360128,
-      "sha256": "5f2080d404934bde10d5499741fb28790843746d5d68a1e21636471e7f546e28"
+      "sha256": "882ec3c6f246873d9b18d874024dbb99c8b6b890793a032931b459c7d470ccc8"
     },
     {
       "file": "weights-08.bin",
       "bytes": 4194304,
       "offset": 33554432,
-      "sha256": "6c64d630352bfd8d1c188756830c83e36611b3bc6acbdff3be4340e261bd7cb9"
+      "sha256": "fbddd80cb84f1eaefa7c438a9440c250e4701153a842fc2958c709bb3c188f66"
     },
     {
       "file": "weights-09.bin",
       "bytes": 2674944,
       "offset": 37748736,
-      "sha256": "3c5457581521615f5b55e0d43f3617e181a1cd003df45cce15d1006b1a8d0876"
+      "sha256": "4323a22150f1e77edfd5dd8c7b5dfbdafeb88fc9fb6e8f0e1ecbd71d0475bb00"
     }
   ]
 }

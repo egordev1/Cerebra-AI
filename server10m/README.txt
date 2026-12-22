@@ -22,7 +22,7 @@ Response:
 {"model":"lumina","revision":"<weights SHA256>","choices":[{"index":0,"message":{"role":"assistant","content":"..."},"finish_reason":"stop"}]}
 One active generation, no queue. Prior up to three complete user/assistant pairs plus new user turn. Case-preserving byte-BPE training prompt format, bounded 512 context, trim oldest history pairs, question maximum 384 tokens; max_tokens integer 1–128. Body max 16 KB, each turn ≤4096 UTF8 bytes, no tool/system roles, model must be lumina. Errors use safe Russian message and code: 400 invalid/context, 401 wrong token, 413 too large, 422 empty/invalid UTF8, 429 busy, 503 model loading, 504 generation budget. Worker 70s soft deadline, 85s hard restart; cancelled on client disconnect. No automatic retries of user requests. HTTP ingress TLS via Render; use HTTPS in Android.
 
-Smoke test: node test_server.js /absolute/path/to/verified/live (disposable credentials, local HTTP only). Actual first checkpoint output should be «Привет! Как дела?». Device/network/cold start Render latency untested. No deployment, no card, no billing changes.
+Smoke test: node test_server.js /absolute/path/to/verified/live (disposable credentials, local HTTP only). Actual owner-approved V6 candidate checkpoint (run 51137926758, step 450) output should be «Привет! О чём хочешь поговорить?». Old frozen audit 2/20 versus V1 3/20; fresh audit 5/15 versus V1 0/15. Release approved despite regression; no automated Render deploy. Device/network/cold start Render latency untested. No deployment, no card, no billing changes.
 
 Telemetry (new optional fields on successful nonstreaming responses):
 "usage":{"prompt_tokens":12,"completion_tokens":7,"total_tokens":19}
