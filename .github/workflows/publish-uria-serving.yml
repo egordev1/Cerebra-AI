@@ -1,0 +1,114 @@
+name: Publish verified Uria V1 serving weights
+on:
+  push:
+    branches: [uria-serving-58m]
+    paths: ['serveruria/PUBLISH.txt']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency: uria-serving-58m-verified
+jobs:
+  publish_verified:
+    if: github.ref == 'refs/heads/uria-serving-58m'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PIN_RUN: '51137664621'
+      PIN_ARTIFACT: '17580799666'
+      PIN_COMMIT: '61e1a04eed96b1cdac172e7c72b136c9eb501912'
+      PIN_ARCHIVE: '2d2f52b90b9c41982d53408632a24fca1a6280fa74569f80711b7872813d94e0'
+      PIN_CHECKPOINT: '726e3f1f1ded3b766d730e5529cf6b7f0c8c7a1c7f156fedf60d3d294cf3ad2c'
+      PIN_GRAPH: 'd0ee464628411ba5c79aeec053c1ecc965ac42bb559d8293d76b5612f2575a59'
+      PIN_WEIGHTS: '938f1b23fbe51be4e35761f73968449508c6cce925208a5c9ac84ec0aea2419a'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: uria-serving-58m
+          persist-credentials: true
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Fetch and verify exact original public training artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = egordev1/Cerebra-AI
+          test "$(git branch --show-current)" = uria-serving-58m
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PIN_ARTIFACT" > "$RUNNER_TEMP/uria-meta.json"
+          python - <<'PY'
+          import json,os,pathlib
+          m=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"uria-meta.json").read_text())
+          assert m["id"]==int(os.environ["PIN_ARTIFACT"])
+          assert m["workflow_run"]["id"]==int(os.environ["PIN_RUN"])
+          assert m["workflow_run"]["head_sha"]==os.environ["PIN_COMMIT"]
+          assert m["name"]=="Uria-first-own-58M-checkpoint-fp16" and not m["expired"]
+          assert m["digest"]=="sha256:"+os.environ["PIN_ARCHIVE"]
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PIN_ARTIFACT/zip" > "$RUNNER_TEMP/uria.zip"
+          echo "$PIN_ARCHIVE  $RUNNER_TEMP/uria.zip" | sha256sum -c
+          python - <<'PY'
+          import hashlib,os,pathlib,zipfile
+          d=pathlib.Path(os.environ["RUNNER_TEMP"])
+          name="uria-58m-32px-pilot-fp16.pt"
+          with zipfile.ZipFile(d/"uria.zip") as z:
+              i=z.getinfo(name)
+              assert i.file_size==117232874
+              raw=z.read(i)
+              assert hashlib.sha256(raw).hexdigest()==os.environ["PIN_CHECKPOINT"]
+              (d/name).write_bytes(raw)
+          PY
+      - name: Export verified original FP16 checkpoint to exact float32 ONNX
+        run: |
+          set -euo pipefail
+          pip install --disable-pip-version-check torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install --disable-pip-version-check -r serveruria/requirements.txt onnx==1.17.0 protobuf==5.29.2
+          mkdir -p "$RUNNER_TEMP/export"
+          PYTHONPATH="$PWD/uria" python serveruria/export.py "$RUNNER_TEMP/uria-58m-32px-pilot-fp16.pt" "$RUNNER_TEMP/export/uria-f32.onnx"
+          cd "$RUNNER_TEMP/export"
+          python - <<'PY'
+          import onnx
+          m=onnx.load("uria-f32.onnx")
+          onnx.save_model(m,"uria-external.onnx",save_as_external_data=True,all_tensors_to_one_file=True,location="uria-weights.bin",size_threshold=1024,convert_attribute=False)
+          PY
+          echo "$PIN_GRAPH  uria-external.onnx" | sha256sum -c
+          echo "$PIN_WEIGHTS  uria-weights.bin" | sha256sum -c
+      - name: Test real authenticated inference and memory
+        run: |
+          set -euo pipefail
+          cp serveruria/{server.py,test_server.py} "$RUNNER_TEMP/export/"
+          cd "$RUNNER_TEMP/export"
+          python test_server.py | tee "$RUNNER_TEMP/uria-smoke.txt"
+          python - <<'PY'
+          import json,os,pathlib
+          r=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"uria-smoke.txt").read_text().splitlines()[0])
+          assert r["revision"]==os.environ["PIN_CHECKPOINT"]
+          assert r["peak_mib"]<450 and r["png_bytes"]>0
+          PY
+      - name: Commit only pinned serving assets under dedicated branch
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = uria-serving-58m
+          test ! -e serveruria/model
+          mkdir -p serveruria/model
+          cp "$RUNNER_TEMP/export/uria-external.onnx" serveruria/model/
+          split -b 48M -d -a 2 --additional-suffix=.bin "$RUNNER_TEMP/export/uria-weights.bin" serveruria/model/weights-
+          cat serveruria/model/weights-*.bin | sha256sum | grep -q "^$PIN_WEIGHTS "
+          python - <<'PY'
+          import hashlib,json,os,pathlib
+          d=pathlib.Path("serveruria/model")
+          chunks=[dict(file=p.name,bytes=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in sorted(d.glob("weights-*.bin"))]
+          assert len(chunks)==5
+          smoke=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"uria-smoke.txt").read_text().splitlines()[0])
+          report=dict(model="Synthesis Uria V1 own 32px",source_run=int(os.environ["PIN_RUN"]),source_artifact=int(os.environ["PIN_ARTIFACT"]),source_commit=os.environ["PIN_COMMIT"],checkpoint_sha256=os.environ["PIN_CHECKPOINT"],graph_sha256=os.environ["PIN_GRAPH"],weights_sha256=os.environ["PIN_WEIGHTS"],chunks=chunks,smoke=smoke,render_deployed=False)
+          pathlib.Path("serveruria/publication.json").write_text(json.dumps(report,indent=2)+"\n")
+          PY
+          git add -- serveruria/model serveruria/publication.json
+          python - <<'PY'
+          import subprocess
+          paths=subprocess.check_output(["git","diff","--cached","--name-only","-z"]).decode().split("\0")
+          assert all(not p or p.startswith("serveruria/model/") or p=="serveruria/publication.json" for p in paths)
+          PY
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish pinned Uria V1 verified ONNX serving assets"
+          git push origin HEAD:refs/heads/uria-serving-58m

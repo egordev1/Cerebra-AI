@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: cerebra-uria58m
+    runtime: docker
+    branch: uria-serving-58m
+    region: frankfurt
+    plan: free
+    rootDir: serveruria
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    healthCheckPath: /health
+    envVars:
+      - key: URIA_API_TOKEN
+        sync: false
