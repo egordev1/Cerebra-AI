@@ -2,7 +2,7 @@ name: Cerebra Android
 on:
   push:
     branches: [cerebra-android]
-    paths: [android/AndroidManifest.xml]
+    paths: [android/AndroidManifest.xml, .github/workflows/android.yml]
 permissions:
   contents: write
   actions: read
@@ -54,6 +54,11 @@ jobs:
           aapt package -f -M android/AndroidManifest.xml -I "$API" -S android/res -A assets -F base.apk
           (cd dex && zip ../base.apk classes.dex)
           zipalign -f 4 base.apk aligned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-unsigned
+          path: aligned.apk
+          retention-days: 7
       - name: Sign release
         env:
           KEY: ${{ secrets.CEREBRA_SIGNING }}
