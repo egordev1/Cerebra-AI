@@ -1,0 +1,46 @@
+name: Own Lumina Android 0.7 preview
+on:
+  push:
+    branches: [cerebra-lumina-own]
+    paths: [android/Chat.java, android/OwnLumina.java, android/OwnCredentials.java, android/OwnTest.java, android/AndroidManifest.xml, .github/workflows/build-own-lumina.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Own service client tests
+        run: |
+          set -eu
+          curl -fL --retry 2 https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar -o json-test.jar
+          echo "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed  json-test.jar" | sha256sum -c
+          mkdir checks
+          javac -encoding UTF-8 -cp json-test.jar -d checks android/OwnLumina.java android/OwnTest.java
+          java -cp checks:json-test.jar dev.egor.cerebra.OwnTest
+          if grep -Ei 'api.cloudflare.com|@cf/qwen|CloudLumina' android/Chat.java android/OwnLumina.java android/OwnCredentials.java; then exit 1; fi
+      - name: Assemble own-service-only APK
+        run: |
+          set -eu
+          mkdir classes dex
+          BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | grep -E '/[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          export PATH="$BT:$PATH"
+          API="$ANDROID_HOME/platforms/android-35/android.jar"
+          javac --release 8 -encoding UTF-8 -cp "$API" -d classes android/Guide.java android/OwnLumina.java android/OwnCredentials.java android/Chat.java
+          d8 --min-api 26 --lib "$API" --output dex classes/dev/egor/cerebra/*.class
+          aapt package -f -M android/AndroidManifest.xml -I "$API" -S android/res -F base.apk
+          (cd dex && zip ../base.apk classes.dex)
+          zipalign -f 4 base.apk aligned.apk
+          zipalign -c -v 4 aligned.apk
+          sha256sum aligned.apk > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Own-Lumina-Android-unsigned
+          path: |
+            aligned.apk
+            SHA256SUMS
+          retention-days: 7
