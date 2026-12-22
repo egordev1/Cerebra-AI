@@ -1,0 +1,158 @@
+name: Prepare verified Lumina 10M serving weights
+on:
+  push:
+    branches: [lumina-serving-10m]
+    paths:
+      - 'server10m/PUBLISH_10M.txt'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: lumina-serving-10m-artifact-publication
+  cancel-in-progress: false
+jobs:
+  publish_verified:
+    if: github.ref == 'refs/heads/lumina-serving-10m'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      PIN_RUN: '51109033417'
+      PIN_ARTIFACT: '17568644176'
+      PIN_ARTIFACT_NAME: 'Lumina-10M-scratch-0.1'
+      PIN_TRAINING_COMMIT: '5340c77d27ce61eea47e1702aac6e03f739046e9'
+      PIN_ARCHIVE_SHA: 'bde946576402a74717d15e133ee5b0fed9e14ed64e214c4747664f95615742b1'
+      PIN_CHECKPOINT_SHA: '691ddaf275c18b58102a4ea022353d8788e62b567e79d8a7c7be919d227edeb8'
+      PIN_TOKENIZER_SHA: '42534fbbef1620b2c1ebc1e31608463c6315d3be192ab0bbb0ff65638481517a'
+      PIN_WEIGHTS_SHA: '13ed2f96df62599adf4e86e4e0f7c15b673ffa716cadd8b7c991ddb257e0d572'
+      PIN_MANIFEST_SHA: 'dadab001e6af58c35c70ae55f942ec0b38812abd59ad522b89d5b04ba11edb99'
+      PIN_BINARY_SHA: '88998a19c7277384d5a93f55af8bedcd4c807b3736dd2ff1073ada70b809d372'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: lumina-serving-10m
+          persist-credentials: true
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Fetch and verify exact training artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = egordev1/Cerebra-AI
+          test "$(git branch --show-current)" = lumina-serving-10m
+          # The raw archive is checked byte-for-byte, not only its extracted names.
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PIN_ARTIFACT" > "$RUNNER_TEMP/lumina-artifact.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          m=json.loads((Path(os.environ["RUNNER_TEMP"])/"lumina-artifact.json").read_text())
+          assert m["id"]==int(os.environ["PIN_ARTIFACT"])
+          assert m["workflow_run"]["id"]==int(os.environ["PIN_RUN"])
+          assert m["workflow_run"]["head_sha"]==os.environ["PIN_TRAINING_COMMIT"]
+          assert m["name"]==os.environ["PIN_ARTIFACT_NAME"] and not m["expired"]
+          assert m["digest"]=="sha256:"+os.environ["PIN_ARCHIVE_SHA"]
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PIN_ARTIFACT/zip" > "$RUNNER_TEMP/lumina.zip"
+          echo "$PIN_ARCHIVE_SHA  $RUNNER_TEMP/lumina.zip" | sha256sum --check
+          # Never extract the corpus or optimizer: only the two expected inputs.
+          python - <<'PY'
+          import hashlib, os, zipfile
+          from pathlib import Path
+          d=Path(os.environ["RUNNER_TEMP"])
+          expected={"lumina10-dialog-weights.pt":(40454920,os.environ["PIN_CHECKPOINT_SHA"]),
+                    "tokenizer.json":(17982,os.environ["PIN_TOKENIZER_SHA"])}
+          with zipfile.ZipFile(d/"lumina.zip") as z:
+              for name,(size,sha) in expected.items():
+                  item=z.getinfo(name)
+                  assert item.file_size==size
+                  raw=z.read(item)
+                  assert len(raw)==size and hashlib.sha256(raw).hexdigest()==sha
+                  (d/name).write_bytes(raw)
+          PY
+      - name: Export pinned float32 model
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check numpy==2.3.5
+          python -m pip install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          python server10m/export_live.py             --checkpoint "$RUNNER_TEMP/lumina10-dialog-weights.pt"             --tokenizer "$RUNNER_TEMP/tokenizer.json"             --out "$RUNNER_TEMP/live-output"             --checkpoint-sha256 "$PIN_CHECKPOINT_SHA"             --weights-sha256 "$PIN_WEIGHTS_SHA"             --source-run "$PIN_RUN"
+          echo "$PIN_MANIFEST_SHA  $RUNNER_TEMP/live-output/manifest.json" | sha256sum --check
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          d=Path(os.environ["RUNNER_TEMP"])/"live-output"
+          m=json.loads((d/"manifest.json").read_text())
+          assert m["model"]=="Own Lumina 10M" and m["source_run"]==int(os.environ["PIN_RUN"])
+          assert m["weights_sha256"]==os.environ["PIN_WEIGHTS_SHA"]
+          assert m["tokenizer"]["sha256"]==os.environ["PIN_TOKENIZER_SHA"]
+          assert m["binary_sha256"]==os.environ["PIN_BINARY_SHA"] and m["weights_bytes"]==40423680
+          h=hashlib.sha256();pos=0
+          for i,c in enumerate(m["chunks"]):
+              assert c["file"]==f"weights-{i:02d}.bin" and c["offset"]==pos
+              raw=(d/c["file"]).read_bytes()
+              assert len(raw)==c["bytes"] and hashlib.sha256(raw).hexdigest()==c["sha256"]
+              h.update(raw);pos+=len(raw)
+          assert len(m["chunks"])==10 and pos==40423680 and h.hexdigest()==os.environ["PIN_BINARY_SHA"]
+          expected={"manifest.json","tokenizer.json",*(c["file"] for c in m["chunks"])}
+          assert {p.name for p in d.iterdir()}==expected
+          PY
+      - name: Real local HTTP smoke against original checkpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          node server10m/test_server.js "$RUNNER_TEMP/live-output" | tee "$RUNNER_TEMP/lumina-smoke.json"
+      - name: Commit only verified serving assets to dedicated branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = lumina-serving-10m
+          mkdir -p server10m/live
+          # Existing assets, if any, must match the pinned release; never delete unrelated files.
+          python - <<'PY'
+          import hashlib,json,os,shutil
+          from pathlib import Path
+          d=Path(os.environ["RUNNER_TEMP"])/"live-output"
+          target=Path("server10m/live")
+          expected={p.name for p in d.iterdir()}
+          existing={p.name for p in target.iterdir()}
+          assert existing.issubset(expected),"Unexpected existing file; refusing to overwrite"
+          for name in sorted(expected):
+              source=d/name; dest=target/name
+              if dest.exists():
+                  assert dest.is_file() and not dest.is_symlink() and dest.read_bytes()==source.read_bytes(),"Existing asset differs; refusing overwrite"
+              else: shutil.copyfile(source,dest)
+          smoke=json.loads((Path(os.environ["RUNNER_TEMP"])/"lumina-smoke.json").read_text())
+          assert smoke["revision"]==os.environ["PIN_WEIGHTS_SHA"] and smoke["answer"]=="Привет! Как дела?"
+          report={"model":"Own Lumina 10M original dialogue checkpoint, experimental",
+                  "source_run":int(os.environ["PIN_RUN"]),"source_artifact":int(os.environ["PIN_ARTIFACT"]),
+                  "source_training_commit":os.environ["PIN_TRAINING_COMMIT"],
+                  "archive_sha256":os.environ["PIN_ARCHIVE_SHA"],"checkpoint_sha256":os.environ["PIN_CHECKPOINT_SHA"],
+                  "tokenizer_sha256":os.environ["PIN_TOKENIZER_SHA"],"weights_sha256":os.environ["PIN_WEIGHTS_SHA"],
+                  "manifest_sha256":os.environ["PIN_MANIFEST_SHA"],"binary_sha256":os.environ["PIN_BINARY_SHA"],
+                  "weights_bytes":40423680,"chunk_count":10,
+                  "local_http_smoke":"passed (actual original checkpoint, authenticated API and limits)",
+                  "render_deployed":False,"note":"No v2/v3 replacement, no Render deployment or billing activity."}
+          out=Path("server10m/publication.json")
+          contents=json.dumps(report,ensure_ascii=False,indent=2)+"\n"
+          if out.exists(): assert out.read_text()==contents,"Different publication report"
+          else:out.write_text(contents,encoding="utf-8")
+          PY
+          git add -- server10m/live server10m/publication.json
+          python - <<'PY'
+          import subprocess
+          paths=subprocess.check_output(["git","diff","--cached","--name-only","-z"]).decode().split("\0")
+          for p in paths:
+              if p: assert p.startswith("server10m/live/") or p=="server10m/publication.json",p
+          PY
+          if git diff --cached --quiet; then
+            echo "Verified original checkpoint assets already published."
+          else
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish verified original Lumina 10M serving assets'
+            git push origin HEAD:refs/heads/lumina-serving-10m
+          fi
