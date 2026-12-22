@@ -1,0 +1,49 @@
+name: Synthesis Uria · V2 conditioning continuation
+on:
+  push:
+    branches: [synthesis-uria-v2]
+    paths: ['.github/workflows/uria-v2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: uria-v2-conditioning
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51137664621
+          name: Uria-first-own-58M-checkpoint-fp16
+          path: uria-v1
+      - name: Verify own V1 input checkpoint
+        run: echo '726e3f1f1ded3b766d730e5529cf6b7f0c8c7a1c7f156fedf60d3d294cf3ad2c  uria-v1/uria-58m-32px-pilot-fp16.pt' | sha256sum -c
+      - name: Install CPU-only framework
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6 pillow==11.3.0
+      - name: Continue own verified model and compare V1/V2
+        run: python uria/conditional_v2.py --v1 uria-v1/uria-58m-32px-pilot-fp16.pt --out uria-v2-output --steps 1500 --threads 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-V2-raw-comparison
+          path: |
+            uria-v2-output/*.png
+            uria-v2-output/report.json
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-V2-candidate-checkpoint-fp16
+          path: uria-v2-output/uria-58m-v2-candidate-fp16.pt
+          retention-days: 1
+          if-no-files-found: error
