@@ -1,11 +1,11 @@
-name: Cerebra daily
+name: Cerebra hourly
 on:
   push:
     branches: [cerebra-auto-learning]
     paths: [".github/workflows/learn.yml", "trainer/**"]
   workflow_dispatch:
   schedule:
-    - cron: '17 6 * * *'
+    - cron: '17 * * * *'
 permissions:
   contents: write
 concurrency: cerebra-learning
@@ -31,7 +31,7 @@ jobs:
           python3 trainer/fetch.py
           if [ ! -s incoming.tsv ]; then echo "No eligible topic"; exit 0; fi
           g++ -std=c++17 -O2 trainer/run.cpp -o train
-          ./train
+          timeout 210 ./train
           cp sources.txt out/
           git -C out add -f data.tsv sources.txt model.syn
           git -C out -c user.name=cerebra -c user.email=cerebra@users.noreply.github.com commit -m "Update verified Synthesis weights"
