@@ -1,0 +1,44 @@
+{
+  "model": "Synthesis Uria V1 own 32px",
+  "source_run": 51137664621,
+  "source_artifact": 17580799666,
+  "source_commit": "61e1a04eed96b1cdac172e7c72b136c9eb501912",
+  "checkpoint_sha256": "726e3f1f1ded3b766d730e5529cf6b7f0c8c7a1c7f156fedf60d3d294cf3ad2c",
+  "graph_sha256": "d0ee464628411ba5c79aeec053c1ecc965ac42bb559d8293d76b5612f2575a59",
+  "weights_sha256": "938f1b23fbe51be4e35761f73968449508c6cce925208a5c9ac84ec0aea2419a",
+  "chunks": [
+    {
+      "file": "weights-00.bin",
+      "bytes": 50331648,
+      "sha256": "18dd7074c82e8f8fa423687b9a3ee97ec431fb69ae75449d22b72944da6c26a3"
+    },
+    {
+      "file": "weights-01.bin",
+      "bytes": 50331648,
+      "sha256": "8408527886288ba606a74ad15607c542fc239855ee18d32d0c9f413d18ae42c7"
+    },
+    {
+      "file": "weights-02.bin",
+      "bytes": 50331648,
+      "sha256": "fdecbc15a44f68e1afe74b37d256d85db4fe1a4c744c7b601f4e2fc29bf05b04"
+    },
+    {
+      "file": "weights-03.bin",
+      "bytes": 50331648,
+      "sha256": "12723381f4d1ceb8530e3f9eee4865c97a33eeef396942022a0f11aca57f630e"
+    },
+    {
+      "file": "weights-04.bin",
+      "bytes": 32946528,
+      "sha256": "c3bc604f933c6b5edd260f79c0f09de46ac4751bc8ae993c75cc7c6622b5f03a"
+    }
+  ],
+  "smoke": {
+    "tests": "authentication, grammar, wrong model, busy, health, inaccessible weights, actual PNG, determinism, seed difference PASS",
+    "generation_ms": "2333.01",
+    "peak_mib": 307.8984375,
+    "revision": "726e3f1f1ded3b766d730e5529cf6b7f0c8c7a1c7f156fedf60d3d294cf3ad2c",
+    "png_bytes": 2257
+  },
+  "render_deployed": false
+}
