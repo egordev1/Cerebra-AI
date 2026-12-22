@@ -206,12 +206,12 @@ def native_eval(items,language,allow_missing=False):
             # its only possible behavior is arithmetic over scalar arguments.
             cpu=5 if language=="csharp" else 2
             resource.setrlimit(resource.RLIMIT_CPU,(cpu,cpu))
-            # .NET reserves a large sparse memfd for executable JIT mappings.
-            # SIGXFSZ (-25) on the reference preflight demonstrated that a small
-            # RLIMIT_FSIZE kills trusted runtime initialization, not model code.
-            # Actual managed heap is separately hard-limited to 256MiB.
-            scratch=4*1024*1024*1024 if language=="csharp" else 0
-            resource.setrlimit(resource.RLIMIT_FSIZE,(scratch,scratch))
+            # .NET code heap uses sparse anonymous executable mappings; the
+            # 4GiB file-size cap still caused SIGXFSZ on a trusted reference.
+            # Do not impose that incompatible runtime cap. Scalar expression
+            # grammar prohibits ALL calls/I/O, and trusted wrapper writes only
+            # a statically bounded number of short result lines.
+            if language=="cpp":resource.setrlimit(resource.RLIMIT_FSIZE,(0,0))
             if language=="cpp":resource.setrlimit(resource.RLIMIT_AS,(192*1024*1024,192*1024*1024))
             resource.setrlimit(resource.RLIMIT_CORE,(0,0))
         proc=subprocess.run(run,cwd=p,env=env,capture_output=True,timeout=12 if language=="csharp" else 5,preexec_fn=limits)
