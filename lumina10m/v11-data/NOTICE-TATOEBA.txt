@@ -1,0 +1,7 @@
+Tatoeba contributors (https://tatoeba.org), textual sentences released CC BY 2.0 France.
+License: https://creativecommons.org/licenses/by/2.0/fr/
+Source terms: https://tatoeba.org/en/terms_of_use and https://en.wiki.tatoeba.org/articles/show/using-the-tatoeba-corpus
+Rewrapped source: https://huggingface.co/datasets/vpermilp/tatoeba-sentences, version d55076aef5d04c4fc007b87bdc37a52a0b57ee50, original export dated 2026-08-08.
+Source file SHA256 135fd7b994f03b8a624e04331b75333365cacde8a1172bc38e0ce753657b7086. Original sentence IDs preserved; per-sentence contributor attribution is accessible from each source_url in the generated JSONL.
+Modifications: selected short Russian topical sentences using conservative automatic filter; dropped digits, URLs, sensitive keywords, noninitial uppercase and common names; deduplicated normalized exact text, grouped first four words for split, capped prefix family. Filter cannot guarantee all sentences are neutral or all near-duplicates excluded. The dataset contains community-contributed example/translation sentences, not necessarily conversations. No proprietary user history or external model weights. Text used only for own model next-token language training; no inference-time canned answers.
+Prepared JSONL SHA256 139733b9ff578032cd0f92bb4b4833d85c8cc47de03c77a573da45bae1726484. Counts 24000 train, 800 dev, 800 audit. Source mirror license and attribution preserved in manifest and artifact.
