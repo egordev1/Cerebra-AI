@@ -1,0 +1,7 @@
+{
+  "experiment": "Counterfactual context + own V6 anchor",
+  "source_v6_run": 51137926758,
+  "minimum_optimizer_seconds": 1200,
+  "parameters": 10105920,
+  "production_deployment": false
+}
