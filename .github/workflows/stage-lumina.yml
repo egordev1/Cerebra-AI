@@ -41,6 +41,9 @@ jobs:
           shutil.copyfile(report,"server/model-report.json")
           shutil.copyfile(next(p("trained").rglob("corpus.jsonl")),"server/model-corpus.jsonl")
           p("server/model-sha256.txt").write_text(digest+"\n")
+          for manifest in p("trained").rglob("human-sources.json"):
+              shutil.copyfile(manifest,"server/model-human-sources.json")
+              break
           PY
           python3 -m pip install --target /tmp/lumina-deps -r server/requirements.txt
           PYTHONPATH="/tmp/lumina-deps:server" OPENBLAS_NUM_THREADS=1 python3 server/test_model.py
@@ -51,5 +54,6 @@ jobs:
           print("Actual own Lumina inference:",repr(s.reply("Привет",[],128)))
           PY
           git add server/lumina.npz server/model-report.json server/model-corpus.jsonl server/model-sha256.txt
+          if [ -f server/model-human-sources.json ]; then git add server/model-human-sources.json; fi
           git -c user.name="Cerebra AI" -c user.email="cerebra@users.noreply.github.com" commit -m "Stage verified own Lumina model for experimental serving"
           git push origin HEAD:lumina-serving
