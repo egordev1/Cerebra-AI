@@ -1,5 +1,5 @@
 {
-  "run_id": 51102022774,
-  "stage": "experimental",
-  "quality_gate": "Not approved for general chat; internal serving test only"
+  "run_id": 51103531557,
+  "stage": "experimental-third",
+  "quality_gate": "Not approved for general chat; owner-requested preview only; further training paused"
 }
