@@ -1,0 +1,55 @@
+name: Synthesis Uria · V9 two-object scenes
+on:
+  push:
+    branches: [synthesis-uria-v9-multi]
+    paths: ['.github/workflows/uria-v9.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: uria-v9-multi
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51187561041
+          name: Uria-V8-native64-equivariance-candidate-fp16
+          path: uria-v8
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51187561041
+          name: Uria-V8-native64-raw-samples
+          path: uria-v8-prior-images
+      - name: Verify own trained V8 input
+        run: echo '01906019d9fd31cccce89d496926383379ad5e9b3474f582d35c255992ebfab4  uria-v8/uria-20m-v8-equivariance-fp16.pt' | sha256sum -c
+      - name: Install CPU-only framework
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6 pillow==11.3.0
+      - name: Train ordered text two-object native64 compositions
+        run: python uria/multiscene_v9.py --v8 uria-v8/uria-20m-v8-equivariance-fp16.pt --prior-images uria-v8-prior-images --out uria-v9-output --steps 2400 --threads 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-V9-native64-raw-samples
+          path: |
+            uria-v9-output/*.png
+            uria-v9-output/report.json
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-V9-native64-multi-candidate-fp16
+          path: uria-v9-output/uria-21m-v9-multi-fp16.pt
+          retention-days: 1
+          if-no-files-found: error
