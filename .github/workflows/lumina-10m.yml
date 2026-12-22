@@ -35,10 +35,10 @@ jobs:
           PREV=$(find previous -name corpus.jsonl -type f | head -1)
           test -n "$PREV"
           python -m lumina10m.corpus --previous "$PREV" --out corpus-base.jsonl
-          if [ -f lumina10m/extra_corpus.py ]; then
-            python -m lumina10m.extra_corpus --previous corpus-base.jsonl --out corpus-extra.jsonl
+          if python -m lumina10m.extra_corpus --previous corpus-base.jsonl --out corpus-extra.jsonl; then
             cat corpus-base.jsonl corpus-extra.jsonl > corpus.jsonl
           else
+            echo 'Optional pinned archive not usable; training only on verified expanded Wikipedia corpus.'
             cp corpus-base.jsonl corpus.jsonl
           fi
           curl -fL --retry 2 'https://huggingface.co/datasets/OpenAssistant/oasst1/resolve/a4992e1595393714c9e6c567b1ed645bbf7d00ee/2023-04-12_oasst_ready.messages.jsonl.gz' -o human.jsonl.gz
@@ -63,6 +63,7 @@ jobs:
             lumina10-output/lumina10-dialog-weights.pt
             lumina10-output/tokenizer.json
             lumina10-output/report.json
+            lumina10-output/intermediate.json
             lumina10-output/corpus.jsonl
             lumina10-output/human-sources.json
           retention-days: 7
