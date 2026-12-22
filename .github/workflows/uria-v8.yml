@@ -1,0 +1,55 @@
+name: Synthesis Uria · V8 shift equivariance
+on:
+  push:
+    branches: [synthesis-uria-v8-equivariance]
+    paths: ['.github/workflows/uria-v8.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: uria-v8-equivariance
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51177960779
+          name: Uria-V7-native64-composition-candidate-fp16
+          path: uria-v7
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51177960779
+          name: Uria-V7-native64-raw-samples
+          path: uria-v7-prior-images
+      - name: Verify own trained V7 input
+        run: echo '8dbc203108840f12fbe378e80b3abbe528f2286d03a21af9cfa182a33d4eff03  uria-v7/uria-20m-v7-composition-fp16.pt' | sha256sum -c
+      - name: Install CPU-only framework
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6 pillow==11.3.0
+      - name: Train paired shifted-object consistency with free text
+        run: python uria/equivariance_v8.py --v7 uria-v7/uria-20m-v7-composition-fp16.pt --prior-images uria-v7-prior-images --out uria-v8-output --steps 2400 --threads 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-V8-native64-raw-samples
+          path: |
+            uria-v8-output/*.png
+            uria-v8-output/report.json
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-V8-native64-equivariance-candidate-fp16
+          path: uria-v8-output/uria-20m-v8-equivariance-fp16.pt
+          retention-days: 1
+          if-no-files-found: error
