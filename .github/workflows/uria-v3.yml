@@ -1,0 +1,49 @@
+name: Synthesis Uria · V3 compact 20.9M
+on:
+  push:
+    branches: [synthesis-uria-v3-20m]
+    paths: ['.github/workflows/uria-v3.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: uria-v3-compact
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51142927993
+          name: Uria-V2-candidate-checkpoint-fp16
+          path: uria-v2
+      - name: Verify own V2 teacher
+        run: echo '51689249b97e30f32093db1f9f98e3760a3b97226929525255b4e5547182a088  uria-v2/uria-58m-v2-candidate-fp16.pt' | sha256sum -c
+      - name: Install CPU-only framework
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6 pillow==11.3.0
+      - name: Train independent compact student and compare same seeds
+        run: python uria/compact_v3.py --v2 uria-v2/uria-58m-v2-candidate-fp16.pt --out uria-v3-output --steps 2400 --threads 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-V3-raw-comparison
+          path: |
+            uria-v3-output/*.png
+            uria-v3-output/report.json
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-V3-candidate-checkpoint-fp16
+          path: uria-v3-output/uria-20m-v3-candidate-fp16.pt
+          retention-days: 1
+          if-no-files-found: error
