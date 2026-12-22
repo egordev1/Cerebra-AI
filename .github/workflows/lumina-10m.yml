@@ -1,0 +1,68 @@
+name: Synthesis Lumina 10M scratch
+on:
+  push:
+    branches: [lumina-10m]
+    paths: [lumina10m/start.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: lumina-10m-scratch
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51103531557
+          name: Lumina-scratch-continued
+          path: previous
+      - name: Install CPU training framework
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6
+      - name: Prepare attributed text and public human dialogue corpus
+        run: |
+          set -eu
+          PREV=$(find previous -name corpus.jsonl -type f | head -1)
+          test -n "$PREV"
+          python -m lumina10m.corpus --previous "$PREV" --out corpus-base.jsonl
+          if [ -f lumina10m/extra_corpus.py ]; then
+            python -m lumina10m.extra_corpus --previous corpus-base.jsonl --out corpus-extra.jsonl
+            cat corpus-base.jsonl corpus-extra.jsonl > corpus.jsonl
+          else
+            cp corpus-base.jsonl corpus.jsonl
+          fi
+          curl -fL --retry 2 'https://huggingface.co/datasets/OpenAssistant/oasst1/resolve/a4992e1595393714c9e6c567b1ed645bbf7d00ee/2023-04-12_oasst_ready.messages.jsonl.gz' -o human.jsonl.gz
+          echo '286a6e9a5a413b3272ae9c0b5a20d327983dea1c24342ae28cb244a6da65185c  human.jsonl.gz' | sha256sum -c
+      - name: Train new own 10.1M Lumina model from scratch
+        run: |
+          python -m lumina10m.train --corpus corpus.jsonl --human-data human.jsonl.gz --out lumina10-output --pretrain-steps 2000 --dialog-steps 900 --block 128 --batch 4 --threads 2
+          cp corpus.jsonl lumina10-output/corpus.jsonl
+          python - <<'PY'
+          import torch
+          from pathlib import Path
+          p=Path("lumina10-output/lumina10-dialog.pt")
+          v=torch.load(p,map_location="cpu",weights_only=True)
+          v.pop("optimizer",None)
+          torch.save(v,p.with_name("lumina10-dialog-weights.pt"))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lumina-10M-scratch-0.1
+          path: |
+            lumina10-output/lumina10-base.pt
+            lumina10-output/lumina10-dialog-weights.pt
+            lumina10-output/tokenizer.json
+            lumina10-output/report.json
+            lumina10-output/corpus.jsonl
+            lumina10-output/human-sources.json
+          retention-days: 7
