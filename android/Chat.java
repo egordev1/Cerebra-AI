@@ -22,68 +22,167 @@ public class Chat extends Activity {
   TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setPadding(dp(10),dp(10),dp(10),dp(10));return t;
  }
  void bg(View v,int c){GradientDrawable g=new GradientDrawable();g.setColor(c);g.setCornerRadius(dp(18));v.setBackground(g);}
- void add(String q,String a){
-  TextView u=label(q,17,0xffffffff);bg(u,0xff463d72);
-  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);lp.gravity=Gravity.END;thread.addView(u,lp);
-  thread.addView(label("CEREBRA",12,0xffbcafff));
-  TextView t=label(a,17,0xfff0effa);t.setTextIsSelectable(true);thread.addView(t);
+ final int mint=0xff87eed4,white=0xfff0f3f4,gray=0xff9aa7ad;
+ final String[] names={"Nano","Mini","Core"};
+ final String repo="https://github.com/egordev1/Cerebra-AI/";
+ int selected,loaded=-1;
+ boolean busy;
+ Decoder decoder;
+ TextView picker,go;
+ String examples="",fixed="",state="Загрузка…";
+ int icon;
+ ImageView avatar(int size){
+  ImageView i=new ImageView(this);i.setImageResource(icon);
+  i.setLayoutParams(new LinearLayout.LayoutParams(dp(size),dp(size)));
+  return i;
+ }
+ void add(String q,String a,String name){
+  TextView u=label(q,16,white);bg(u,0xff293334);u.setMaxWidth((int)(getResources().getDisplayMetrics().widthPixels*.8));
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);lp.gravity=Gravity.END;lp.setMargins(0,dp(14),0,dp(10));thread.addView(u,lp);
+  LinearLayout by=box(0);by.addView(avatar(32));by.addView(label("Cerebra  /  "+name,13,mint));thread.addView(by);
+  TextView t=label(a,17,white);t.setLineSpacing(dp(3),1f);t.setTextIsSelectable(true);thread.addView(t);
   scroll.post(()->scroll.fullScroll(View.FOCUS_DOWN));
  }
  void render(){
   thread.removeAllViews();
   if(history.length()==0){
-   thread.addView(label("Привет! Я Cerebra.",26,0xfff3efff));
-   thread.addView(label("Я учусь на коротких примерах. Выбери тему или напиши вопрос.",16,0xffc7c4d6));
-   for(String q:new String[]{"Гравитация","Что такое Unity?","Как тебя зовут?"}){
-    TextView t=label(q,16,0xffc9bcff);t.setOnClickListener(v->send(q));thread.addView(t);
+   LinearLayout empty=box(1);empty.setGravity(Gravity.CENTER_HORIZONTAL);empty.setPadding(0,dp(44),0,dp(12));thread.addView(empty);
+   empty.addView(avatar(94));
+   TextView hello=label("О чём поговорим?",25,white);hello.setTypeface(null,1);empty.addView(hello);
+   empty.addView(label("Попробуй знакомые мне вопросы",14,gray));
+   for(String q:new String[]{"Что такое Unity?","Как тебя зовут?","Что такое Collider?"}){
+    TextView t=label(q+"   ↗",15,white);bg(t,0xff1d2426);
+    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);lp.topMargin=dp(9);empty.addView(t,lp);
+    t.setOnClickListener(v->send(q));
    }
   }
-  for(int i=0;i<history.length();i++){JSONArray p=history.optJSONArray(i);if(p!=null)add(p.optString(0),p.optString(1));}
+  for(int i=0;i<history.length();i++){JSONArray p=history.optJSONArray(i);if(p!=null)add(p.optString(0),p.optString(1),p.optString(2));}
  }
- void send(String q){
-  if(model==null||q.trim().isEmpty())return;
-  String a=model.answer(q);
-  if(history.length()==0)thread.removeAllViews();
-  history.put(new JSONArray().put(q).put(a));input.setText("");
-  if(history.length()>80){history.remove(0);render();}else add(q,a);
-  prefs.edit().putString("chat",history.toString()).apply();
+ void refresh(){
+  picker.setText("Synthesis "+names[selected]+"  ⌄");
+  status.setText(busy?"Генерация…":selected==0?state:"Встроенная модель · 14 примеров");
+  go.setEnabled(!busy);go.setAlpha(busy?.45f:1f);
+ }
+ void send(String raw){
+  String q=raw.trim();if(busy||q.isEmpty())return;
+  int id=selected;Net nano=model;if(id==0&&nano==null){status.setText("Подожди загрузку Nano");return;}
+  busy=true;refresh();input.setText("");
+  exec.execute(()->{
+   String a;
+   try{
+    if(id==0)a=nano.answer(q);
+    else{
+     if(loaded!=id){
+      loaded=-1;decoder=null;
+      decoder=new Decoder(getAssets().open(id==1?"mini.bin":"core.bin"),id==1?128:256,id==1?5:6);loaded=id;
+     }
+     a=decoder.answer(q);
+    }
+   }catch(Exception e){a="Не удалось выполнить запрос. Попробуй другую модель.";}
+   final String answer=a.isEmpty()?"Нет ответа. Попробуй другую формулировку.":a;
+   runOnUiThread(()->{
+    if(isDestroyed())return;busy=false;refresh();
+    if(history.length()==0)thread.removeAllViews();
+    history.put(new JSONArray().put(q).put(answer).put(names[id]));
+    if(history.length()>80){history.remove(0);render();}else add(q,answer,names[id]);
+    prefs.edit().putString("chat",history.toString()).apply();
+   });
+  });
+ }
+ void link(String path){
+  try{startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(repo+path)));}
+  catch(Exception e){Toast.makeText(this,"Нет браузера",Toast.LENGTH_SHORT).show();}
+ }
+ void knowledge(){
+  final String source=selected==0?examples:fixed;
+  if(source.isEmpty()){Toast.makeText(this,"Загружаю примеры",Toast.LENGTH_SHORT).show();return;}
+  Dialog d=new Dialog(this,android.R.style.Theme_Material_NoActionBar);
+  LinearLayout page=box(1);page.setBackgroundColor(0xff101416);page.setPadding(dp(10),dp(10),dp(10),dp(10));d.setContentView(page);
+  TextView back=label("‹   Данные обучения   /   "+names[selected],19,mint);back.setOnClickListener(v->d.dismiss());page.addView(back);
+  ArrayList<String> all=new ArrayList<>();int classes=0;
+  for(String row:source.split("\n")){
+   if(!row.contains("\t"))continue;
+   if(row.startsWith("@class ")){classes++;all.add("Тип фразы · "+row.substring(7).replace("\t","  →  "));}
+   else all.add(0,row.replace("\t","\n"));
+  }
+  page.addView(label((all.size()-classes)+" ответов · "+classes+" примеров классификации",14,white));
+  EditText search=new EditText(this);search.setHint("Поиск по вопросам и ответам");search.setSingleLine();page.addView(search);
+  ListView list=new ListView(this);ArrayList<String> shown=new ArrayList<>(all);
+  ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,shown);list.setAdapter(adapter);
+  search.addTextChangedListener(new android.text.TextWatcher(){
+   public void beforeTextChanged(CharSequence s,int a,int b,int c){}
+   public void onTextChanged(CharSequence s,int a,int b,int c){}
+   public void afterTextChanged(android.text.Editable s){
+    shown.clear();for(String r:all)if(r.toLowerCase(java.util.Locale.ROOT).contains(s.toString().toLowerCase(java.util.Locale.ROOT)))shown.add(r);adapter.notifyDataSetChanged();
+   }
+  });
+  list.setOnItemClickListener((parent,v,i,j)->{String item=shown.get(i);if(item.contains("\n")){input.setText(item.split("\n")[0]);d.dismiss();}});
+  page.addView(list,new LinearLayout.LayoutParams(-1,0,1));
+  TextView src=label("Источники Википедии на GitHub  ↗",15,mint);src.setOnClickListener(v->link("blob/cerebra-weights/sources.txt"));page.addView(src);
+  d.show();
  }
  byte[] read(InputStream src)throws IOException{
   try(InputStream in=src;ByteArrayOutputStream o=new ByteArrayOutputStream()){
    byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){if(o.size()+n>8000000)throw new IOException();o.write(b,0,n);}return o.toByteArray();
   }
  }
- void use(Net n,String msg){runOnUiThread(()->{if(!isDestroyed()){model=n;status.setText(msg+" · "+n.n+" токенов в словаре");}});}
+ byte[] download(String path)throws Exception{
+  URLConnection c=new URL("https://raw.githubusercontent.com/egordev1/Cerebra-AI/cerebra-weights/"+path).openConnection();
+  c.setConnectTimeout(6000);c.setReadTimeout(10000);c.setUseCaches(false);
+  return read(c.getInputStream());
+ }
+ boolean syncing;
  void update(){
-  status.setText("Проверяю веса…");
+  if(syncing)return;syncing=true;state="Синхронизация Nano…";refresh();
   exec.execute(()->{
    try{
-    URLConnection c=new URL("https://raw.githubusercontent.com/egordev1/Cerebra-AI/cerebra-weights/model.syn").openConnection();
-    c.setConnectTimeout(8000);c.setReadTimeout(12000);c.setUseCaches(false);
-    byte[] bytes=read(c.getInputStream());Net n=new Net(bytes);
-    if(!n.answer("привет").contains("Cerebra"))throw new IOException();
+    byte[] bytes=download("model.syn");Net n=new Net(bytes);
+    String data=new String(download("data.tsv"),"UTF-8");
+    if(!n.answer("привет").contains("Cerebra")||!data.contains("\t"))throw new IOException();
+    for(String line:data.split("\n")){
+     String[] pair=line.split("\t");if(pair.length!=2||!n.answer(pair[0]).equals(pair[1].trim()))throw new IOException();
+    }
     android.util.AtomicFile f=new android.util.AtomicFile(new File(getFilesDir(),"chat.syn"));
     FileOutputStream out=f.startWrite();try{out.write(bytes);f.finishWrite(out);}catch(IOException e){f.failWrite(out);throw e;}
-    use(n,"Синхронизировано");
-   }catch(Exception e){runOnUiThread(()->status.setText("Локальная копия · GitHub недоступен"));}
+    prefs.edit().putString("data",data).apply();
+    runOnUiThread(()->{syncing=false;model=n;examples=data;state="Nano обновлена · GitHub";refresh();});
+   }catch(Exception e){runOnUiThread(()->{syncing=false;state="Nano · локальная копия";refresh();});}
   });
  }
+ void menu(){
+  new AlertDialog.Builder(this).setTitle("Cerebra AI").setItems(new String[]{"Данные обучения","Обновить Nano","Журнал GitHub Actions","Очистить чат"},(d,i)->{
+   if(i==0)knowledge();if(i==1)update();if(i==2)link("actions");
+   if(i==3&&!busy)new AlertDialog.Builder(this).setMessage("Удалить переписку?").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(a,b)->{history=new JSONArray();prefs.edit().remove("chat").apply();render();}).show();
+  }).show();
+ }
  public void onCreate(Bundle b){
-  super.onCreate(b);prefs=getSharedPreferences("private",0);
+  super.onCreate(b);prefs=getSharedPreferences("private",0);selected=prefs.getInt("model",0);
+  getWindow().setStatusBarColor(0xff0c1011);getWindow().setNavigationBarColor(0xff0c1011);
+  icon=getApplicationInfo().icon;
   try{history=new JSONArray(prefs.getString("chat","[]"));}catch(Exception e){history=new JSONArray();}
-  root=box(1);root.setPadding(dp(14),dp(10),dp(14),dp(12));root.setBackgroundColor(0xff111219);setContentView(root);
+  root=box(1);root.setPadding(dp(13),dp(10),dp(13),dp(8));root.setBackgroundColor(0xff0c1011);setContentView(root);
   LinearLayout top=box(0);root.addView(top);
-  top.addView(label("Cerebra AI",23,0xffffffff),new LinearLayout.LayoutParams(0,-2,1));
-  TextView sync=label("Обновить",14,0xffc2b5ff);sync.setOnClickListener(v->update());top.addView(sync);
-  TextView clear=label("Очистить",14,0xffc2b5ff);top.addView(clear);
-  clear.setOnClickListener(v->new AlertDialog.Builder(this).setMessage("Удалить переписку на телефоне?").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(d,i)->{prefs.edit().remove("chat").apply();history=new JSONArray();render();}).show());
-  status=label("Synthesis",13,0xff96dfc5);root.addView(status);
+  TextView more=label("☰",22,white);more.setContentDescription("Меню");more.setOnClickListener(v->menu());top.addView(more);
+  picker=label("",17,white);picker.setTypeface(null,1);picker.setGravity(Gravity.CENTER);
+  top.addView(picker,new LinearLayout.LayoutParams(0,-2,1));
+  picker.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Выбери модель").setSingleChoiceItems(new String[]{"1 Nano · обновляется с GitHub","2 Mini · 1,19 млн параметров","2 Core · 5,13 млн параметров"},selected,(d,i)->{selected=i;prefs.edit().putInt("model",i).apply();refresh();d.dismiss();}).show());
+  TextView info=label("База",14,mint);info.setOnClickListener(v->knowledge());top.addView(info);
+  status=label("",12,gray);status.setPadding(0,0,0,dp(6));status.setGravity(Gravity.CENTER);root.addView(status);
   scroll=new ScrollView(this);thread=box(1);scroll.addView(thread);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-  LinearLayout bottom=box(0);bg(bottom,0xff222333);root.addView(bottom);
-  input=new EditText(this);input.setHint("Сообщение…");input.setSingleLine();input.setBackground(null);input.setPadding(dp(14),dp(10),dp(8),dp(10));input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(400)});
-  bottom.addView(input,new LinearLayout.LayoutParams(0,-2,1));TextView go=label("Отправить",15,0xff171328);bg(go,0xffc2b5ff);bottom.addView(go);
+  LinearLayout bottom=box(0);bg(bottom,0xff22292b);bottom.setPadding(dp(6),dp(6),dp(6),dp(6));root.addView(bottom);
+  input=new EditText(this);input.setHint("Сообщение Cerebra");input.setTextSize(16);input.setSingleLine();input.setBackground(null);input.setPadding(dp(10),dp(8),dp(6),dp(8));input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(400)});
+  bottom.addView(input,new LinearLayout.LayoutParams(0,-2,1));go=label("↑",20,0xff102120);go.setGravity(Gravity.CENTER);go.setPadding(0,0,0,0);go.setContentDescription("Отправить");bg(go,mint);bottom.addView(go,dp(42),dp(42));
   go.setOnClickListener(v->send(input.getText().toString()));input.setImeOptions(4);input.setOnEditorActionListener((v,i,e)->{send(input.getText().toString());return true;});
-  render();exec.execute(()->{try{Net n;try{n=new Net(read(openFileInput("chat.syn")));}catch(Exception e){n=new Net(read(getAssets().open("model.syn")));}use(n,"Локальная копия");}catch(Exception e){runOnUiThread(()->status.setText("Ошибка загрузки модели"));}});update();
+  TextView note=label("Локальный чат  ·  Ответы могут быть неточными",11,gray);note.setGravity(Gravity.CENTER);root.addView(note);
+  render();refresh();
+  exec.execute(()->{try{
+   fixed=new String(read(getAssets().open("fixed.tsv")),"UTF-8");
+   String data=new String(read(getAssets().open("data.tsv")),"UTF-8");
+   Net n;
+   try{n=new Net(read(openFileInput("chat.syn")));data=prefs.getString("data",data);}catch(Exception e){n=new Net(read(getAssets().open("model.syn")));}
+   final Net local=n;final String rows=data;
+   runOnUiThread(()->{model=local;examples=rows;update();});
+  }catch(Exception e){runOnUiThread(()->status.setText("Ошибка загрузки модели"));}});
  }
  protected void onDestroy(){exec.shutdownNow();super.onDestroy();}
 }

@@ -4,6 +4,7 @@ on:
     branches: [cerebra-android]
 permissions:
   contents: read
+  actions: read
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -17,19 +18,26 @@ jobs:
           ref: cerebra-weights
           path: snapshot
           persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51074367432
+          name: Synthesis-2-lab
+          path: lab
       - name: Verify model and build APK
         run: |
           set -eu
           mkdir assets classes dex
-          cp snapshot/model.syn assets/
-          javac -encoding UTF-8 -d checks android/Net.java android/Test.java
+          cp snapshot/model.syn snapshot/data.tsv android/fixed.tsv assets/
+          python3 android/export.py
+          javac -encoding UTF-8 -d checks android/Net.java android/Decoder.java android/Test.java
           java -cp checks dev.egor.cerebra.Test
           BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | grep -E '/[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
           export PATH="$BT:$PATH"
           API="$ANDROID_HOME/platforms/android-35/android.jar"
-          javac --release 8 -encoding UTF-8 -cp "$API" -d classes android/Net.java android/Chat.java
+          javac --release 8 -encoding UTF-8 -cp "$API" -d classes android/Net.java android/Decoder.java android/Chat.java
           d8 --min-api 26 --lib "$API" --output dex classes/dev/egor/cerebra/*.class
-          aapt package -f -M android/AndroidManifest.xml -I "$API" -A assets -F base.apk
+          aapt package -f -M android/AndroidManifest.xml -I "$API" -S android/res -A assets -F base.apk
           (cd dex && zip ../base.apk classes.dex)
           zipalign -f 4 base.apk aligned.apk
           PASS=$(openssl rand -hex 24)
