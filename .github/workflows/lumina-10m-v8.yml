@@ -1,0 +1,41 @@
+name: Synthesis Lumina 10M V8 counterfactual context
+on:
+  push:
+    branches: [lumina-10m-v8]
+    paths: [lumina10m/start-v8.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: lumina-10m-v8-context
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51137926758
+          name: Lumina-10M-language-0.6
+          path: previous-v6
+      - name: Install CPU dependencies
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6
+      - name: Counterfactual context training and own V6 anchor
+        run: |
+          python -m lumina10m.v8_train --previous previous-v6 --out lumina10-v8 --min-seconds 1200 --max-seconds 1500 --max-steps 18000 --eval-every 600
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Lumina-10M-context-0.8
+          path: lumina10-v8/
+          retention-days: 7
+          if-no-files-found: warn
