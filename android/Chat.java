@@ -15,6 +15,7 @@ public class Chat extends Activity {
  static final int BUILD=6;
  boolean checking;long checked;String releaseState="Проверить обновления";
  int latest=0;TextView banner;
+ static int releaseTag(String tag){return tag!=null&&tag.matches("android-[1-9][0-9]{0,8}")?Integer.parseInt(tag.substring(8)):0;}
  int latestCode()throws Exception{
   try{
    HttpURLConnection c=(HttpURLConnection)new URL(repo+"releases/latest").openConnection();
@@ -22,7 +23,7 @@ public class Chat extends Activity {
    c.setRequestProperty("User-Agent","CerebraAndroid/0.6");
    int rc=c.getResponseCode();String loc=c.getHeaderField("Location");c.disconnect();
    if(rc>=300&&rc<400&&loc!=null){
-    int code=Guide.tag(loc.substring(loc.lastIndexOf('/')+1));
+    int code=releaseTag(loc.substring(loc.lastIndexOf('/')+1));
     if(code>0)return code;
    }
   }catch(Exception ignored){}
@@ -31,7 +32,7 @@ public class Chat extends Activity {
   try{
    JSONObject r=new JSONObject(new String(read(api.getInputStream()),"UTF-8"));
    JSONArray files=r.getJSONArray("assets");
-   for(int i=0;i<files.length();i++)if(files.getJSONObject(i).getString("name").equals("Cerebra.apk"))return Guide.tag(r.getString("tag_name"));
+   for(int i=0;i<files.length();i++)if(files.getJSONObject(i).getString("name").equals("Cerebra.apk"))return releaseTag(r.getString("tag_name"));
    throw new IOException();
   }finally{api.disconnect();}
  }
@@ -105,14 +106,14 @@ public class Chat extends Activity {
    new AlertDialog.Builder(this).setMessage("Удалить только этот диалог?").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(a,b)->{history=new JSONArray();save();render();}).show();
   });
   heading(list,"Lumina");
-  action(d,list,"Файлы модели · 1,12 ГБ",this::luminaSettings);
-  heading(list,"Приложение  ·  0.6");
+  action(d,list,"Подключение Cloudflare",this::luminaSettings);
+  heading(list,"Приложение  ·  "+BUILD);
   action(d,list,latest>BUILD?releaseState:"Проверить обновления",()->checkRelease(true));
   action(d,list,"Все выпуски  ↗",()->link("releases"));
  }
  final ExecutorService exec=Executors.newSingleThreadExecutor();
  LinearLayout root,thread; ScrollView scroll; TextView status;EditText input;
- Net model; JSONArray history; SharedPreferences prefs;
+ JSONArray history; SharedPreferences prefs; CloudCredentials cloud;
  int dp(int a){return Math.round(a*getResources().getDisplayMetrics().density);}
  LinearLayout box(int direction){
   LinearLayout b=new LinearLayout(this);b.setOrientation(direction);b.setGravity(Gravity.CENTER_VERTICAL);return b;
@@ -122,70 +123,49 @@ public class Chat extends Activity {
  }
  void bg(View v,int c){GradientDrawable g=new GradientDrawable();g.setColor(c);g.setCornerRadius(dp(22));v.setBackground(g);}
  final int mint=0xff87eed4,white=0xfff0f3f4,gray=0xff9aa7ad;
- final String[] names={"Nano","Mini","Core","Lumina"};
  final String repo="https://github.com/egordev1/Cerebra-AI/";
- int selected,loaded=-1;
  boolean busy;
- // Access native handle only from the serial inference executor.
- long luminaHandle;
- final ExecutorService luminaNetwork=Executors.newSingleThreadExecutor();
- volatile boolean luminaCancel;
- boolean luminaDownloading;
- int luminaPercent;
- File luminaFile(){return Lumina.model(getFilesDir());}
- String luminaStatus(){
-  if(!Lumina.AVAILABLE)return "Lumina · не поддерживается этой сборкой";
-  if(luminaDownloading)return "Lumina · загрузка "+luminaPercent+"%";
-  return Lumina.ready(luminaFile())?"Lumina · локальная модель":"Lumina · требуется загрузка 1,12 ГБ";
- }
- void closeLumina(){
-  if(luminaHandle!=0){long h=luminaHandle;luminaHandle=0;try{Lumina.close(h);}catch(RuntimeException|LinkageError e){android.util.Log.w("Cerebra","Lumina close failed",e);}}
- }
+ TextView picker,go;
+ String luminaStatus(){return cloud.configured()?"Lumina · Cloudflare · настроено":"Lumina · подключи Cloudflare";}
  void luminaSettings(){
-  if(!Lumina.AVAILABLE){toast("Lumina недоступна на этой сборке или архитектуре телефона");return;}
-  if(luminaDownloading){
-   new AlertDialog.Builder(this).setTitle("Загрузка Lumina").setMessage(luminaPercent+"%").setNegativeButton("Продолжить",null)
-    .setPositiveButton("Отменить загрузку",(d,w)->{luminaCancel=true;toast("Останавливаю загрузку…");}).show();return;
-  }
-  if(Lumina.ready(luminaFile())){
-   new AlertDialog.Builder(this).setTitle("Synthesis Lumina")
-    .setMessage("Qwen2.5-1.5B-Instruct (Apache 2.0), локальные ответы. Размер модели 1,12 ГБ. Весовая модель независима от экспериментальных систем обучения.")
-    .setNegativeButton("Закрыть",null)
-    .setPositiveButton("Удалить модель",(d,w)->{
-     if(busy){toast("Дождись завершения ответа");return;}
-     busy=true;refresh();exec.execute(()->{closeLumina();boolean deleted=luminaFile().delete();
-      runOnUiThread(()->{if(isDestroyed())return;busy=false;refresh();toast(deleted?"Модель удалена":"Не удалось удалить файл модели");});});
-    }).show();return;
-  }
-  new AlertDialog.Builder(this).setTitle("Загрузить Synthesis Lumina?")
-   .setMessage("Скачается 1,12 ГБ из Hugging Face на телефон. Рекомендуется Wi-Fi; мобильный интернет может расходовать тариф. Для загрузки нужно не менее 1,2 ГБ свободного места; для генерации нужна оперативная память. После загрузки ответы формируются локально, история не передаётся на сервер.")
-   .setNegativeButton("Не сейчас",null).setPositiveButton("Загрузить",(d,w)->startLuminaDownload()).show();
- }
- void startLuminaDownload(){
-  if(luminaDownloading||!Lumina.AVAILABLE||Lumina.ready(luminaFile()))return;
-  luminaDownloading=true;luminaCancel=false;luminaPercent=0;refresh();
-  luminaNetwork.execute(()->{
-   String result="Модель Lumina готова";
-   try{Lumina.download(luminaFile(),p->runOnUiThread(()->{if(!isDestroyed()){luminaPercent=p;refresh();}}),()->luminaCancel);}
-   catch(Exception e){android.util.Log.w("Cerebra","Lumina download failed",e);result=luminaCancel?"Загрузка отменена":"Не удалось загрузить Lumina. Проверь интернет и свободное место.";}
-   final String message=result;
-   runOnUiThread(()->{if(isDestroyed())return;luminaDownloading=false;refresh();toast(message);});
+  if(busy){toast("Дождись завершения запроса");return;}
+  LinearLayout fields=box(1);fields.setPadding(dp(20),dp(8),dp(20),dp(12));
+  TextView info=label("Synthesis Lumina · Qwen 3.8 27B\n\nОтветы формируются на Cloudflare Workers AI. Каждый запрос отправляет текущий вопрос и до трёх последних успешных пар сообщений Lumina в этом чате. Это облачная генерация, а не локальное обучение.\n\nИспользуй аккаунт Workers AI Free и отдельный токен только с доступом Workers AI. Бесплатный лимит конечен; на платном аккаунте возможны расходы. Не вводи Global API Key.",14,white);
+  fields.addView(info);
+  EditText account=new EditText(this);account.setHint("Account ID (32 символа)");account.setSingleLine(true);account.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);account.setFilters(new InputFilter[]{new InputFilter.LengthFilter(64)});
+  EditText token=new EditText(this);token.setHint("Workers AI API token");token.setSingleLine(true);token.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);token.setFilters(new InputFilter[]{new InputFilter.LengthFilter(512)});
+  for(EditText f:new EditText[]{account,token}){f.setSaveEnabled(false);f.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);f.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);fields.addView(f);}
+  ScrollView sc=new ScrollView(this);sc.addView(fields);
+  AlertDialog d=new AlertDialog.Builder(this).setTitle("Настройки Lumina").setView(sc)
+   .setNegativeButton("Отмена",null).setNeutralButton("Забыть токен",(dialog,w)->forgetCloud())
+   .setPositiveButton("Сохранить и подключить",null).create();
+  d.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+  d.setOnDismissListener(dialog->{account.getText().clear();token.getText().clear();});
+  d.show();
+  d.getButton(AlertDialog.BUTTON_NEUTRAL).setVisibility(cloud.configured()?View.VISIBLE:View.GONE);
+  d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+   final String a=account.getText().toString().trim(),t=token.getText().toString().trim();
+   if(!CloudCredentials.validAccount(a)){account.setError("Нужен Account ID из Cloudflare");return;}
+   if(!CloudCredentials.validToken(t)){token.setError("Проверь API token");return;}
+   d.dismiss();busy=true;refresh();
+   exec.execute(()->{
+    String message;try{cloud.save(a,t);message="Настройки сохранены. Отправь первый запрос для проверки.";}
+    catch(Exception ignored){message="Не удалось безопасно сохранить настройки. Попробуй снова.";}
+    final String result=message;
+    runOnUiThread(()->{if(isDestroyed())return;busy=false;refresh();toast(result);});
+   });
   });
  }
- String askLumina(String prompt){
-  try{
-   if(luminaHandle==0)luminaHandle=Lumina.open(luminaFile().getAbsolutePath(),Lumina.CONTEXT,Math.max(1,Math.min(4,Runtime.getRuntime().availableProcessors())));
-   if(luminaHandle==0)throw new IllegalStateException("Model load failed");
-   String answer=Lumina.reply(luminaHandle,prompt,Lumina.MAX_TOKENS);
-   if(answer==null||answer.trim().isEmpty())throw new IllegalStateException("Empty model output");
-   return answer.trim();
-  }catch(RuntimeException|LinkageError e){
-   android.util.Log.w("Cerebra","Lumina inference failed",e);closeLumina();return "Не удалось выполнить запрос Lumina. Возможно, не хватает оперативной памяти.";
-  }
+ void forgetCloud(){
+  if(busy)return;
+  new AlertDialog.Builder(this).setTitle("Забыть данные подключения?").setMessage("Токен будет удалён с телефона. Диалоги сохранятся.")
+   .setNegativeButton("Отмена",null).setPositiveButton("Удалить",(dialog,w)->{
+    busy=true;refresh();exec.execute(()->{
+     String message;try{cloud.clear();message="Данные подключения удалены";}catch(Exception ignored){message="Не удалось полностью очистить настройки. Повтори попытку.";}
+     final String result=message;runOnUiThread(()->{if(isDestroyed())return;busy=false;refresh();toast(result);});
+    });
+   }).show();
  }
- Decoder decoder;
- TextView picker,go;
- String examples="",fixed="",state="Загрузка…";
  int icon;
  ImageView avatar(int size){
   ImageView i=new ImageView(this);i.setImageResource(icon);
@@ -220,50 +200,41 @@ public class Chat extends Activity {
  }
  void refresh(){
   picker.setText("Cerebra  Lumina");picker.setEnabled(!busy);
-  status.setVisibility(busy||selected==3?View.VISIBLE:View.GONE);status.setText(busy?"Генерация…":selected==3?luminaStatus():selected==0?state:"Встроенная модель · 51 пример");
+  status.setVisibility(View.VISIBLE);status.setText(busy?"Обрабатываю…":luminaStatus());
   go.setEnabled(!busy);go.setAlpha(busy?.45f:1f);
  }
  void send(String raw){
   String q=raw.trim();if(busy||q.isEmpty())return;
-  int id=selected;Net nano=model;
-  if(id==3&&(!Lumina.AVAILABLE||!Lumina.ready(luminaFile()))){luminaSettings();return;}
-  if(id!=3&&nano==null){status.setVisibility(View.VISIBLE);status.setText("Подожди загрузку Nano");return;}
-  String rows=id==0?examples:fixed;
-  final String prompt;
-  if(id==3){
-   ArrayList<String[]> prior=new ArrayList<>();
-   for(int i=Math.max(0,history.length()-3);i<history.length();i++){
-    JSONArray prev=history.optJSONArray(i);
-    if(prev!=null&&"Lumina".equals(prev.optString(2)))prior.add(new String[]{prev.optString(0),prev.optString(1)});
-   }
-   try{prompt=Lumina.prompt(q,prior);}catch(IllegalArgumentException ex){toast(ex.getMessage());return;}
-  }else prompt=null;
+  if(!cloud.configured()){luminaSettings();return;}
+  ArrayList<String[]> prior=new ArrayList<>();
+  // Older on-device Lumina chats and errors are deliberately not transmitted.
+  for(int i=Math.max(0,history.length()-3);i<history.length();i++){
+   JSONArray prev=history.optJSONArray(i);
+   if(prev!=null&&"cloudflare".equals(prev.optString(3)))prior.add(new String[]{prev.optString(0),prev.optString(1)});
+  }
   busy=true;refresh();input.setText("");
   if(history.length()==0)thread.removeAllViews();
   TextView pending=label(q,16,white);bg(pending,0xff2b2b2e);
   LinearLayout.LayoutParams right=new LinearLayout.LayoutParams(-2,-2);right.gravity=Gravity.END;thread.addView(pending,right);
   scroll.post(()->scroll.scrollTo(0,thread.getHeight()));
   exec.execute(()->{
-   String a;
-   try{
-    if(id==3){decoder=null;loaded=-1;a=askLumina(prompt);}
-    else if(id==0){closeLumina();a=Guide.reply(q,names[id],rows,nano::answer);}
-    else{
-     closeLumina();
-     a=Guide.reply(q,names[id],rows,k->{
-       try{
-        if(loaded!=id){loaded=-1;decoder=null;decoder=new Decoder(getAssets().open(id==1?"mini.bin":"core.bin"),id==1?128:256,id==1?5:6);loaded=id;}
-        return decoder.answer(k);
-       }catch(IOException|RuntimeException e){android.util.Log.w("Cerebra","Model inference unavailable",e);return null;}
-      });
-    }
-   }catch(Exception e){android.util.Log.e("Cerebra","Chat request failed",e);a="Не удалось обработать запрос. Попробуй повторить."; }
-   final String answer=a.isEmpty()?"Нет ответа. Попробуй другую формулировку.":a;
+   String a=null,error=null;
+   CloudCredentials.Credentials credential=null;
+   try{credential=cloud.load();}
+   catch(Exception ignored){error="Не удалось прочитать подключение. Открой настройки Lumina и введи токен снова.";}
+   if(credential!=null){
+    try{a=CloudLumina.reply(credential.accountId,credential.apiToken,q,prior);}
+    catch(CloudLumina.Failure failed){error=failed.getMessage();}
+    catch(Exception ignored){error="Не удалось получить ответ от Cloudflare. Проверь интернет и подключение.";}
+   }
+   if(error==null&&(a==null||a.trim().isEmpty()))error="Cloudflare не вернул ответ. Попробуй снова.";
+   final String answer=a,failure=error;
    runOnUiThread(()->{
     if(isDestroyed())return;thread.removeView(pending);busy=false;refresh();
+    if(failure!=null){input.setText(q);input.setSelection(input.length());render();toast(failure);return;}
     if(history.length()==0)thread.removeAllViews();
-    history.put(new JSONArray().put(q).put(answer).put(names[id]));
-    if(history.length()>80){history.remove(0);render();}else add(q,answer,names[id]);
+    history.put(new JSONArray().put(q).put(answer).put("Lumina").put("cloudflare"));
+    if(history.length()>80){history.remove(0);render();}else add(q,answer,"Lumina");
     save();
    });
   });
@@ -272,66 +243,13 @@ public class Chat extends Activity {
   try{startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(repo+path)));}
   catch(Exception e){Toast.makeText(this,"Нет браузера",Toast.LENGTH_SHORT).show();}
  }
- void knowledge(){
-  if(selected==3){luminaSettings();return;}
-  final String source=selected==0?examples:fixed;
-  if(source.isEmpty()){Toast.makeText(this,"Загружаю примеры",Toast.LENGTH_SHORT).show();return;}
-  Dialog d=new Dialog(this,android.R.style.Theme_Material_NoActionBar);
-  LinearLayout page=box(1);page.setBackgroundColor(0xff101416);page.setPadding(dp(10),dp(10),dp(10),dp(10));d.setContentView(page);
-  TextView back=label("‹   Данные обучения   /   "+names[selected],19,mint);back.setOnClickListener(v->d.dismiss());page.addView(back);
-  ArrayList<String> all=new ArrayList<>();int classes=0;
-  for(String row:source.split("\n")){
-   if(!row.contains("\t"))continue;
-   if(row.startsWith("@class ")){classes++;all.add("Тип фразы · "+row.substring(7).replace("\t","  →  "));}
-   else all.add(0,row.replace("\t","\n"));
-  }
-  page.addView(label((all.size()-classes)+" ответов · "+classes+" примеров классификации",14,white));
-  EditText search=new EditText(this);search.setHint("Поиск по вопросам и ответам");search.setSingleLine();page.addView(search);
-  ListView list=new ListView(this);ArrayList<String> shown=new ArrayList<>(all);
-  ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,shown);list.setAdapter(adapter);
-  search.addTextChangedListener(new android.text.TextWatcher(){
-   public void beforeTextChanged(CharSequence s,int a,int b,int c){}
-   public void onTextChanged(CharSequence s,int a,int b,int c){}
-   public void afterTextChanged(android.text.Editable s){
-    shown.clear();for(String r:all)if(r.toLowerCase(java.util.Locale.ROOT).contains(s.toString().toLowerCase(java.util.Locale.ROOT)))shown.add(r);adapter.notifyDataSetChanged();
-   }
-  });
-  list.setOnItemClickListener((parent,v,i,j)->{String item=shown.get(i);if(item.contains("\n")){input.setText(item.split("\n")[0]);d.dismiss();}});
-  page.addView(list,new LinearLayout.LayoutParams(-1,0,1));
-  TextView src=label("Источники Nano на GitHub  ↗",15,mint);src.setOnClickListener(v->link("blob/cerebra-weights/sources.txt"));page.addView(src);
-  d.show();
- }
  byte[] read(InputStream src)throws IOException{
   try(InputStream in=src;ByteArrayOutputStream o=new ByteArrayOutputStream()){
    byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){if(o.size()+n>8000000)throw new IOException();o.write(b,0,n);}return o.toByteArray();
   }
  }
- byte[] download(String path)throws Exception{
-  URLConnection c=new URL("https://raw.githubusercontent.com/egordev1/Cerebra-AI/cerebra-weights/"+path).openConnection();
-  c.setConnectTimeout(6000);c.setReadTimeout(10000);c.setUseCaches(false);
-  return read(c.getInputStream());
- }
- final ExecutorService network=Executors.newSingleThreadExecutor();
- boolean syncing;
- void update(){
-  if(syncing)return;syncing=true;state="Синхронизация Nano…";refresh();
-  network.execute(()->{
-   try{
-    byte[] bytes=download("model.syn");Net n=new Net(bytes);
-    String data=new String(download("data.tsv"),"UTF-8");
-    if(data.length()>500000||data.split("\n").length>5000||!n.answer("привет").contains("Cerebra")||!data.contains("\t"))throw new IOException();
-    long deadline=System.nanoTime()+12000000000L;for(String line:data.split("\n")){
-     if(System.nanoTime()>deadline||line.length()>8192)throw new IOException();String[] pair=line.split("\t");if(pair.length!=2||!n.answer(pair[0]).equals(pair[1].trim()))throw new IOException();
-    }
-    android.util.AtomicFile f=new android.util.AtomicFile(new File(getFilesDir(),"chat.syn"));
-    FileOutputStream out=f.startWrite();try{out.write(bytes);f.finishWrite(out);}catch(IOException e){f.failWrite(out);throw e;}
-    prefs.edit().putString("data",data).apply();
-    runOnUiThread(()->{syncing=false;model=n;examples=data;state="Nano обновлена · GitHub";refresh();});
-   }catch(Exception e){runOnUiThread(()->{syncing=false;state="Nano · локальная копия";refresh();});}
-  });
- }
  public void onCreate(Bundle b){
-  super.onCreate(b);prefs=getSharedPreferences("private",0);selected=3;prefs.edit().putInt("model",3).apply();
+  super.onCreate(b);prefs=getSharedPreferences("private",0);cloud=new CloudCredentials(this);
   getWindow().setStatusBarColor(0xff141415);getWindow().setNavigationBarColor(0xff141415);
   icon=getApplicationInfo().icon;
   try{history=new JSONArray(prefs.getString("chat","[]"));}catch(Exception e){history=new JSONArray();}
@@ -347,13 +265,14 @@ public class Chat extends Activity {
   status=label("",12,gray);status.setPadding(0,0,0,dp(6));status.setGravity(Gravity.CENTER);root.addView(status);
   scroll=new ScrollView(this);thread=box(1);scroll.addView(thread);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
   LinearLayout bottom=box(0);bg(bottom,0xff272729);bottom.setPadding(dp(6),dp(6),dp(6),dp(6));root.addView(bottom);
-  input=new EditText(this);input.setHint("Спросить Lumina");input.setTextSize(16);input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);input.setMaxLines(5);input.setBackground(null);input.setPadding(dp(10),dp(8),dp(6),dp(8));input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(400)});
-  TextView plus=label("≡",21,gray);plus.setContentDescription("Файлы модели");plus.setOnClickListener(v->luminaSettings());bottom.addView(plus);bottom.addView(input,new LinearLayout.LayoutParams(0,-2,1));go=label("↑",20,0xff102120);go.setGravity(Gravity.CENTER);go.setPadding(0,0,0,0);go.setContentDescription("Отправить");bg(go,white);((GradientDrawable)go.getBackground()).setShape(GradientDrawable.OVAL);bottom.addView(go,dp(44),dp(44));
+  input=new EditText(this);input.setHint("Спросить Lumina");input.setTextSize(16);input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);input.setMaxLines(5);input.setBackground(null);input.setPadding(dp(10),dp(8),dp(6),dp(8));input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(2000)});
+  TextView plus=label("≡",21,gray);plus.setContentDescription("Подключение Cloudflare");plus.setOnClickListener(v->luminaSettings());bottom.addView(plus);bottom.addView(input,new LinearLayout.LayoutParams(0,-2,1));go=label("↑",20,0xff102120);go.setGravity(Gravity.CENTER);go.setPadding(0,0,0,0);go.setContentDescription("Отправить");bg(go,white);((GradientDrawable)go.getBackground()).setShape(GradientDrawable.OVAL);bottom.addView(go,dp(44),dp(44));
   go.setOnClickListener(v->send(input.getText().toString()));
 
   render();refresh();
 
  }
- protected void onDestroy(){luminaCancel=true;luminaNetwork.shutdownNow();exec.execute(this::closeLumina);exec.shutdown();network.shutdownNow();super.onDestroy();}
+ protected void onDestroy(){exec.shutdownNow();super.onDestroy();}
 }
+
 
