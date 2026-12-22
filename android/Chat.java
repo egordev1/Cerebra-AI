@@ -12,7 +12,7 @@ import java.net.*;
 import java.util.concurrent.*;
 import org.json.*;
 public class Chat extends Activity {
- static final int BUILD=6;
+ static final int BUILD=7;
  boolean checking;long checked;String releaseState="Проверить обновления";
  int latest=0;TextView banner;
  static int releaseTag(String tag){return tag!=null&&tag.matches("android-[1-9][0-9]{0,8}")?Integer.parseInt(tag.substring(8)):0;}
@@ -20,7 +20,7 @@ public class Chat extends Activity {
   try{
    HttpURLConnection c=(HttpURLConnection)new URL(repo+"releases/latest").openConnection();
    c.setInstanceFollowRedirects(false);c.setConnectTimeout(5000);c.setReadTimeout(6000);c.setUseCaches(false);
-   c.setRequestProperty("User-Agent","CerebraAndroid/0.6");
+   c.setRequestProperty("User-Agent","CerebraAndroid/0.7");
    int rc=c.getResponseCode();String loc=c.getHeaderField("Location");c.disconnect();
    if(rc>=300&&rc<400&&loc!=null){
     int code=releaseTag(loc.substring(loc.lastIndexOf('/')+1));
@@ -28,7 +28,7 @@ public class Chat extends Activity {
    }
   }catch(Exception ignored){}
   HttpURLConnection api=(HttpURLConnection)new URL("https://api.github.com/repos/egordev1/Cerebra-AI/releases/latest").openConnection();
-  api.setConnectTimeout(5000);api.setReadTimeout(6000);api.setUseCaches(false);api.setRequestProperty("User-Agent","CerebraAndroid/0.6");
+  api.setConnectTimeout(5000);api.setReadTimeout(6000);api.setUseCaches(false);api.setRequestProperty("User-Agent","CerebraAndroid/0.7");
   try{
    JSONObject r=new JSONObject(new String(read(api.getInputStream()),"UTF-8"));
    JSONArray files=r.getJSONArray("assets");
@@ -106,14 +106,14 @@ public class Chat extends Activity {
    new AlertDialog.Builder(this).setMessage("Удалить только этот диалог?").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(a,b)->{history=new JSONArray();save();render();}).show();
   });
   heading(list,"Lumina");
-  action(d,list,"Подключение Cloudflare",this::luminaSettings);
+  action(d,list,"Подключение сервера Lumina",this::luminaSettings);
   heading(list,"Приложение  ·  "+BUILD);
   action(d,list,latest>BUILD?releaseState:"Проверить обновления",()->checkRelease(true));
   action(d,list,"Все выпуски  ↗",()->link("releases"));
  }
  final ExecutorService exec=Executors.newSingleThreadExecutor();
  LinearLayout root,thread; ScrollView scroll; TextView status;EditText input;
- JSONArray history; SharedPreferences prefs; CloudCredentials cloud;
+ JSONArray history; SharedPreferences prefs; OwnCredentials server;
  int dp(int a){return Math.round(a*getResources().getDisplayMetrics().density);}
  LinearLayout box(int direction){
   LinearLayout b=new LinearLayout(this);b.setOrientation(direction);b.setGravity(Gravity.CENTER_VERTICAL);return b;
@@ -126,42 +126,42 @@ public class Chat extends Activity {
  final String repo="https://github.com/egordev1/Cerebra-AI/";
  boolean busy;
  TextView picker,go;
- String luminaStatus(){return cloud.configured()?"Lumina · Cloudflare · настроено":"Lumina · подключи Cloudflare";}
+ String luminaStatus(){return server.configured()?"Lumina · экспериментальная · сервер настроен":"Lumina · экспериментальная · нужен сервер";}
  void luminaSettings(){
   if(busy){toast("Дождись завершения запроса");return;}
   LinearLayout fields=box(1);fields.setPadding(dp(20),dp(8),dp(20),dp(12));
-  TextView info=label("Synthesis Lumina · Qwen 3.8 27B\n\nОтветы формируются на Cloudflare Workers AI. Каждый запрос отправляет текущий вопрос и до трёх последних успешных пар сообщений Lumina в этом чате. Это облачная генерация, а не локальное обучение.\n\nИспользуй аккаунт Workers AI Free и отдельный токен только с доступом Workers AI. Бесплатный лимит конечен; на платном аккаунте возможны расходы. Не вводи Global API Key.",14,white);
+  TextView info=label("Synthesis Lumina · собственная экспериментальная модель\n\nУкажи адрес своего сервера Render и выданный им отдельный ключ доступа. Ответ формируется на этом сервере, не в сторонней модели. Каждому запросу передаётся текущий вопрос и до трёх последних успешных облачных пар из этого чата, относящихся к тому же подключению. Старые локальные и чужие облачные диалоги не отправляются.\n\nЭто ранний прототип: может не знать ответов и ошибаться. Нужен интернет и работающий сервер. Бесплатный Render может отключаться или долго запускаться.",14,white);
   fields.addView(info);
-  EditText account=new EditText(this);account.setHint("Account ID (32 символа)");account.setSingleLine(true);account.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);account.setFilters(new InputFilter[]{new InputFilter.LengthFilter(64)});
-  EditText token=new EditText(this);token.setHint("Workers AI API token");token.setSingleLine(true);token.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);token.setFilters(new InputFilter[]{new InputFilter.LengthFilter(512)});
+  EditText account=new EditText(this);account.setHint("https://имя-сервера.onrender.com");account.setSingleLine(true);account.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);account.setFilters(new InputFilter[]{new InputFilter.LengthFilter(150)});
+  EditText token=new EditText(this);token.setHint("Ключ доступа сервера");token.setSingleLine(true);token.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);token.setFilters(new InputFilter[]{new InputFilter.LengthFilter(512)});
   for(EditText f:new EditText[]{account,token}){f.setSaveEnabled(false);f.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);f.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);fields.addView(f);}
   ScrollView sc=new ScrollView(this);sc.addView(fields);
   AlertDialog d=new AlertDialog.Builder(this).setTitle("Настройки Lumina").setView(sc)
-   .setNegativeButton("Отмена",null).setNeutralButton("Забыть токен",(dialog,w)->forgetCloud())
+   .setNegativeButton("Отмена",null).setNeutralButton("Забыть токен",(dialog,w)->forgetServer())
    .setPositiveButton("Сохранить и подключить",null).create();
   d.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
   d.setOnDismissListener(dialog->{account.getText().clear();token.getText().clear();});
   d.show();
-  d.getButton(AlertDialog.BUTTON_NEUTRAL).setVisibility(cloud.configured()?View.VISIBLE:View.GONE);
+  d.getButton(AlertDialog.BUTTON_NEUTRAL).setVisibility(server.configured()?View.VISIBLE:View.GONE);
   d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
    final String a=account.getText().toString().trim(),t=token.getText().toString().trim();
-   if(!CloudCredentials.validAccount(a)){account.setError("Нужен Account ID из Cloudflare");return;}
-   if(!CloudCredentials.validToken(t)){token.setError("Проверь API token");return;}
+   if(!OwnCredentials.validEndpoint(a)){account.setError("Нужен HTTPS-адрес *.onrender.com");return;}
+   if(!OwnCredentials.validToken(t)){token.setError("Проверь ключ доступа (20–512 символов)");return;}
    d.dismiss();busy=true;refresh();
    exec.execute(()->{
-    String message;try{cloud.save(a,t);message="Настройки сохранены. Отправь первый запрос для проверки.";}
+    String message;try{server.save(a,t);message="Настройки сохранены. Отправь первый запрос для проверки.";}
     catch(Exception ignored){message="Не удалось безопасно сохранить настройки. Попробуй снова.";}
     final String result=message;
     runOnUiThread(()->{if(isDestroyed())return;busy=false;refresh();toast(result);});
    });
   });
  }
- void forgetCloud(){
+ void forgetServer(){
   if(busy)return;
   new AlertDialog.Builder(this).setTitle("Забыть данные подключения?").setMessage("Токен будет удалён с телефона. Диалоги сохранятся.")
    .setNegativeButton("Отмена",null).setPositiveButton("Удалить",(dialog,w)->{
     busy=true;refresh();exec.execute(()->{
-     String message;try{cloud.clear();message="Данные подключения удалены";}catch(Exception ignored){message="Не удалось полностью очистить настройки. Повтори попытку.";}
+     String message;try{server.clear();message="Данные подключения удалены";}catch(Exception ignored){message="Не удалось полностью очистить настройки. Повтори попытку.";}
      final String result=message;runOnUiThread(()->{if(isDestroyed())return;busy=false;refresh();toast(result);});
     });
    }).show();
@@ -205,12 +205,12 @@ public class Chat extends Activity {
  }
  void send(String raw){
   String q=raw.trim();if(busy||q.isEmpty())return;
-  if(!cloud.configured()){luminaSettings();return;}
+  if(!server.configured()){luminaSettings();return;}
   ArrayList<String[]> prior=new ArrayList<>();
   // Older on-device Lumina chats and errors are deliberately not transmitted.
   for(int i=Math.max(0,history.length()-3);i<history.length();i++){
    JSONArray prev=history.optJSONArray(i);
-   if(prev!=null&&"cloudflare".equals(prev.optString(3)))prior.add(new String[]{prev.optString(0),prev.optString(1)});
+   if(prev!=null&&"own-render".equals(prev.optString(3)))prior.add(new String[]{prev.optString(0),prev.optString(1),prev.optString(4)});
   }
   busy=true;refresh();input.setText("");
   if(history.length()==0)thread.removeAllViews();
@@ -218,22 +218,25 @@ public class Chat extends Activity {
   LinearLayout.LayoutParams right=new LinearLayout.LayoutParams(-2,-2);right.gravity=Gravity.END;thread.addView(pending,right);
   scroll.post(()->scroll.scrollTo(0,thread.getHeight()));
   exec.execute(()->{
-   String a=null,error=null;
-   CloudCredentials.Credentials credential=null;
-   try{credential=cloud.load();}
-   catch(Exception ignored){error="Не удалось прочитать подключение. Открой настройки Lumina и введи токен снова.";}
+   String a=null,error=null,connection=null;
+   OwnCredentials.Credentials credential=null;
+   try{credential=server.load();}
+   catch(Exception ignored){error="Не удалось прочитать подключение. Открой настройки Lumina и введи ключ снова.";}
    if(credential!=null){
-    try{a=CloudLumina.reply(credential.accountId,credential.apiToken,q,prior);}
-    catch(CloudLumina.Failure failed){error=failed.getMessage();}
-    catch(Exception ignored){error="Не удалось получить ответ от Cloudflare. Проверь интернет и подключение.";}
+    connection=credential.revision;
+    ArrayList<String[]> allowed=new ArrayList<>();
+    for(String[] pair:prior)if(connection.equals(pair[2]))allowed.add(new String[]{pair[0],pair[1]});
+    try{a=OwnLumina.reply(credential.endpoint,credential.apiToken,q,allowed);}
+    catch(OwnLumina.Failure failed){error=failed.getMessage();}
+    catch(Exception ignored){error="Не удалось получить ответ от сервера Lumina. Проверь интернет и подключение.";}
    }
-   if(error==null&&(a==null||a.trim().isEmpty()))error="Cloudflare не вернул ответ. Попробуй снова.";
-   final String answer=a,failure=error;
+   if(error==null&&(a==null||a.trim().isEmpty()))error="Сервер не вернул ответ. Попробуй снова.";
+   final String answer=a,failure=error,connectionRevision=connection;
    runOnUiThread(()->{
     if(isDestroyed())return;thread.removeView(pending);busy=false;refresh();
     if(failure!=null){input.setText(q);input.setSelection(input.length());render();toast(failure);return;}
     if(history.length()==0)thread.removeAllViews();
-    history.put(new JSONArray().put(q).put(answer).put("Lumina").put("cloudflare"));
+    history.put(new JSONArray().put(q).put(answer).put("Lumina").put("own-render").put(connectionRevision));
     if(history.length()>80){history.remove(0);render();}else add(q,answer,"Lumina");
     save();
    });
@@ -249,7 +252,7 @@ public class Chat extends Activity {
   }
  }
  public void onCreate(Bundle b){
-  super.onCreate(b);prefs=getSharedPreferences("private",0);cloud=new CloudCredentials(this);
+  super.onCreate(b);prefs=getSharedPreferences("private",0);server=new OwnCredentials(this);
   getWindow().setStatusBarColor(0xff141415);getWindow().setNavigationBarColor(0xff141415);
   icon=getApplicationInfo().icon;
   try{history=new JSONArray(prefs.getString("chat","[]"));}catch(Exception e){history=new JSONArray();}
@@ -265,8 +268,8 @@ public class Chat extends Activity {
   status=label("",12,gray);status.setPadding(0,0,0,dp(6));status.setGravity(Gravity.CENTER);root.addView(status);
   scroll=new ScrollView(this);thread=box(1);scroll.addView(thread);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
   LinearLayout bottom=box(0);bg(bottom,0xff272729);bottom.setPadding(dp(6),dp(6),dp(6),dp(6));root.addView(bottom);
-  input=new EditText(this);input.setHint("Спросить Lumina");input.setTextSize(16);input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);input.setMaxLines(5);input.setBackground(null);input.setPadding(dp(10),dp(8),dp(6),dp(8));input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(2000)});
-  TextView plus=label("≡",21,gray);plus.setContentDescription("Подключение Cloudflare");plus.setOnClickListener(v->luminaSettings());bottom.addView(plus);bottom.addView(input,new LinearLayout.LayoutParams(0,-2,1));go=label("↑",20,0xff102120);go.setGravity(Gravity.CENTER);go.setPadding(0,0,0,0);go.setContentDescription("Отправить");bg(go,white);((GradientDrawable)go.getBackground()).setShape(GradientDrawable.OVAL);bottom.addView(go,dp(44),dp(44));
+  input=new EditText(this);input.setHint("Спросить Lumina");input.setTextSize(16);input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);input.setMaxLines(5);input.setBackground(null);input.setPadding(dp(10),dp(8),dp(6),dp(8));input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(400)});
+  TextView plus=label("≡",21,gray);plus.setContentDescription("Подключение сервера Lumina");plus.setOnClickListener(v->luminaSettings());bottom.addView(plus);bottom.addView(input,new LinearLayout.LayoutParams(0,-2,1));go=label("↑",20,0xff102120);go.setGravity(Gravity.CENTER);go.setPadding(0,0,0,0);go.setContentDescription("Отправить");bg(go,white);((GradientDrawable)go.getBackground()).setShape(GradientDrawable.OVAL);bottom.addView(go,dp(44),dp(44));
   go.setOnClickListener(v->send(input.getText().toString()));
 
   render();refresh();
@@ -274,5 +277,6 @@ public class Chat extends Activity {
  }
  protected void onDestroy(){exec.shutdownNow();super.onDestroy();}
 }
+
 
 
