@@ -1,0 +1,49 @@
+name: Synthesis Uria · V4 native 64x64
+on:
+  push:
+    branches: [synthesis-uria-v4-native64]
+    paths: ['.github/workflows/uria-v4.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: uria-v4-native64
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51149688678
+          name: Uria-V3-candidate-checkpoint-fp16
+          path: uria-v3
+      - name: Verify own trained V3 input
+        run: echo 'ee036ef22d4c4aa63f4ea48fc4876eda5a5c4a847e73f1bab7631081754dfd89  uria-v3/uria-20m-v3-candidate-fp16.pt' | sha256sum -c
+      - name: Install CPU-only framework
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6 pillow==11.3.0
+      - name: Train native 64px image diffusion with learned free text conditioning
+        run: python uria/native64.py --v3 uria-v3/uria-20m-v3-candidate-fp16.pt --out uria-v4-output --steps 1800 --threads 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-V4-native64-raw-samples
+          path: |
+            uria-v4-output/*.png
+            uria-v4-output/report.json
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-V4-native64-candidate-fp16
+          path: uria-v4-output/uria-20m-v4-native64-fp16.pt
+          retention-days: 1
+          if-no-files-found: error
