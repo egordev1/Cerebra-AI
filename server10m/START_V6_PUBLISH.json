@@ -1,0 +1,8 @@
+{
+  "owner_approved": "V6 step450 despite frozen regression",
+  "source_training_run": 51137926758,
+  "artifact": 17584156199,
+  "rollback_commit": "98b0c741c4026a5ed8ac4a5882333f37e62821fe",
+  "target": "lumina-serving-10m",
+  "render_deploy": false
+}
