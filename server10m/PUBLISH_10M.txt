@@ -1,0 +1,4 @@
+Publish only the verified original Lumina 10M dialogue checkpoint.
+Source Actions run: 51109033417
+Artifact: 17568644176
+This marker is not a request to deploy Render, purchase compute, or update another branch.
