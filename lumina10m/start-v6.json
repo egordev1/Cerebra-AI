@@ -1,0 +1,12 @@
+{
+  "experiment": "V6 own language-first continuation, actual optimizer time floor",
+  "source_v4_run_id": 51123802177,
+  "source_v5_comparator_run_id": 51133381313,
+  "min_optimizer_seconds": 1200,
+  "min_steps": 6500,
+  "max_optimizer_seconds": 1650,
+  "max_steps": 12000,
+  "sft_steps_if_base_improves": 700,
+  "parameters": 10105920,
+  "safety": "Fresh public corpus required; V1 byte-identical fallback; no Uria or server changes"
+}
