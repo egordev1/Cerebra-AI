@@ -1,0 +1,37 @@
+const {spawn}=require('child_process'),path=require('path'),assert=require('assert'),net=require('net'),http=require('http');
+const dir=path.resolve(process.argv[2]||path.join(__dirname,'../lumina-live-draft/live'));
+const token='throwaway-local-smoke-'+('x'.repeat(32));
+const hash='dadab001e6af58c35c70ae55f942ec0b38812abd59ad522b89d5b04ba11edb99',weight='13ed2f96df62599adf4e86e4e0f7c15b673ffa716cadd8b7c991ddb257e0d572';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{let child;
+ try{
+  const tmp=net.createServer();await new Promise(r=>tmp.listen(0,'127.0.0.1',r));const port=tmp.address().port;await new Promise(r=>tmp.close(r));
+  child=spawn(process.execPath,[path.join(__dirname,'server.js')],{env:{...process.env,PORT:String(port),HOST:'127.0.0.1',
+   LUMINA_API_TOKEN:token,LUMINA_MODEL_DIR:dir,LUMINA_MANIFEST_SHA256:hash,LUMINA_WEIGHTS_SHA256:weight},stdio:['ignore','pipe','pipe']});
+  let logs='';child.stdout.on('data',d=>logs+=d);child.stderr.on('data',d=>logs+=d);
+  const base='http://127.0.0.1:'+port,headers={'Content-Type':'application/json','Authorization':'Bearer '+token};
+  let health,deadline=Date.now()+15000;
+  while(Date.now()<deadline){try{health=await (await fetch(base+'/health')).json();if(health.status==='ready')break;}catch(e){}await sleep(75);}
+  assert.equal(health?.status,'ready',logs);assert.equal(health.revision,weight);
+  const body={model:'lumina',messages:[{role:'user',content:'Привет'}],max_tokens:32};
+  async function post(data,h=headers){let r=await fetch(base+'/v1/chat',{method:'POST',headers:h,body:JSON.stringify(data)});return [r.status,await r.json(),r.headers.get('cache-control')];}
+  assert.equal((await post(body,{'Content-Type':'application/json'}))[0],401);
+  assert.equal((await post({...body,model:'other'}))[0],400);
+  assert.equal((await post({...body,messages:[{role:'system',content:'no'}]}))[0],400);
+  assert.equal((await post({...body,messages:[{role:'user',content:token}]}))[0],400);
+  assert.equal((await post({...body,max_tokens:129}))[0],400);
+  assert.equal((await post({...body,messages:[{role:'user',content:'а '.repeat(1000)}]}))[0],400);
+  assert.equal((await post({...body,messages:[{role:'user',content:'а '.repeat(9000)}]}))[0],413);
+  let t=performance.now(),[status,result,cache]=await post(body),elapsed=performance.now()-t;
+  assert.equal(status,200,JSON.stringify(result));assert.equal(result.model,'lumina');assert.equal(result.revision,weight);
+  assert.equal(result.choices[0].message.content,'Привет! Как дела?');assert.equal(result.choices[0].finish_reason,'stop');assert.equal(cache,'no-store');
+  // Long request and concurrent second request; second must not get queued.
+  let pending=post({model:'lumina',messages:[{role:'user',content:'Что изучает оптика?'}],max_tokens:128});
+  let seen=false;for(let i=0;i<50;i++){if((await (await fetch(base+'/health')).json()).busy){seen=true;break;}await sleep(10);}
+  assert(seen,'busy state not observed');
+  assert.equal((await post(body))[0],429);let first=await pending;assert([200,422,504].includes(first[0]));
+  assert(!logs.includes(token)&&!logs.includes('Привет'));
+  console.log(JSON.stringify({tests:'actual old checkpoint, verified load, health, auth, wrong model, role, token, length, context, busy, no logging PASS',
+                              answer:result.choices[0].message.content,elapsed_ms:Math.round(elapsed),revision:result.revision}));
+ }catch(e){console.error(e);process.exitCode=1;}finally{if(child){child.kill('SIGTERM');await new Promise(r=>{let done=setTimeout(r,3000);child.on('exit',()=>{clearTimeout(done);r();});});}}
+})();
