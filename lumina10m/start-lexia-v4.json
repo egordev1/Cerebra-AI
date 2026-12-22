@@ -1,0 +1,9 @@
+{
+  "name": "Synthesis Lexia V4",
+  "source_v2_run": 51178161506,
+  "source_candidate_step": 2400,
+  "parameters": 19969600,
+  "minimum_optimizer_seconds": 1200,
+  "method": "structured plan and expression auxiliary tasks; direct raw code tests; independent holdouts",
+  "production_deployment": false
+}
