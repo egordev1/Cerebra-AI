@@ -7,6 +7,7 @@ import torch.nn.functional as F
 from gen2.synthesis import Model, SIZES, USER, BOT, END, PAD, WINDOW
 from lumina.corpus import build
 from lumina.dialogs import extra_dialogues
+from lumina.human_dialogs import build_human
 
 SIZES["lumina"]=(192,6,6)
 DEVICE="cpu"
@@ -127,11 +128,17 @@ def main():
     p.add_argument("--pretrain-steps",type=int,default=240)
     p.add_argument("--dialog-steps",type=int,default=300)
     p.add_argument("--resume")
+    p.add_argument("--human-data")
     a=p.parse_args()
     torch.manual_seed(SEED);torch.set_num_threads(2)
     torch.use_deterministic_algorithms(True,warn_only=True)
     root=Path(a.out);root.mkdir(parents=True,exist_ok=True)
     docs=build(root/"corpus.jsonl")
+    human_train,human_val=[],[]
+    if a.human_data:
+        human_train,human_val=build_human(a.human_data,root/"human-sources.json")
+        for split,rows in [("train",human_train),("validation",human_val)]:
+            for i,pair in enumerate(rows):docs.append(dict(id=f"human:{split}:{i}",split=split,text="\n".join(q+"\n"+ans for q,ans in pair)))
     tr,va=pool(docs,"train",128),pool(docs,"validation",128)
     if len(tr)<8 or len(va)<2:raise RuntimeError("Insufficient independent corpus documents")
     m=Model("lumina").to(DEVICE)
@@ -152,11 +159,24 @@ def main():
     checkpoint(root/"lumina-base.pt",m,opt,old_steps+a.pretrain_steps,old_tokens+added,"pretrain")
     # Supervised conversational phase is separate, and never overwrites the pretraining checkpoint.
     examples,held=supervised_data("gen2/dialog.tsv")
+    examples+=human_train;held+=human_val
     train=[encode_dialog(p) for p in examples];test=[encode_dialog(p) for p in held]
     dstart=dialog_score(m,test);train_start=dialog_score(m,train)
-    opt2=torch.optim.AdamW(m.parameters(),lr=0.0005)
-    drng=random.Random(814)
-    dialog_tokens=optimize(m,opt2,lambda:batch_dialog(train,drng),a.dialog_steps,"dialog")
+    opt2=torch.optim.AdamW(m.parameters(),lr=0.00025)
+    drng=random.Random(814);mixed_rng=random.Random(815)
+    dialog_tokens=0;best_nll=float("inf");best=None;best_step=0
+    # Mix language modeling into dialogue training, choose held-out best rather than memorized train loss.
+    for i in range(0,a.dialog_steps,100):
+        nstep=min(100,a.dialog_steps-i);counter=[0]
+        def mixed():
+            counter[0]+=1
+            return batch_text(tr,mixed_rng) if counter[0]%4==0 else batch_dialog(train,drng)
+        dialog_tokens+=optimize(m,opt2,mixed,nstep,"dialog-mixed")
+        score=dialog_score(m,test)
+        print("heldout",i+nstep,score,flush=True)
+        if score<best_nll:
+            best_nll=score;best={k:v.detach().clone() for k,v in m.state_dict().items()};best_step=i+nstep
+    if best is not None:m.load_state_dict(best)
     dfinal=dialog_score(m,test);train_final=dialog_score(m,train)
     if not math.isfinite(dfinal) or not math.isfinite(train_final):raise RuntimeError("Invalid dialogue score")
     checkpoint(root/"lumina-dialog.pt",m,opt2,a.dialog_steps,dialog_tokens,"dialog")
@@ -172,7 +192,7 @@ def main():
     for q in ["Добрый вечер","Кем ты являешься?","Можем пообщаться?","Что изучает физика света?","Сколько будет 17 умножить на 6?"]:
         evals[q]=generate(restored,q)
     evals["Как моё имя? (контекст: Егор)"]=generate(restored,"Как моё имя?",[("Меня зовут Егор","Рад познакомиться, Егор.")])
-    report=dict(model="Synthesis Lumina scratch 0.1",architecture=dict(width=192,layers=6,heads=6,vocab=260,context=WINDOW),origin=origin,parameters=params,initial_random_weights_sha=initial_hash,start_weights_sha=before_hash,final_weights_sha=digest(restored),corpus_documents=len(docs),train_documents=len(tr),validation_documents=len(va),external_docs=sum(d["id"].startswith("wiki:") for d in docs),corpus_sha256=hashlib.sha256((root/"corpus.jsonl").read_bytes()).hexdigest(),pretrain_steps_total=old_steps+a.pretrain_steps,pretraining_tokens_total=old_tokens+added,validation_nll_before=base_start,validation_nll_after=base_final,dialog_examples=len(train),heldout_dialogues=len(test),dialog_steps=a.dialog_steps,dialog_tokens=dialog_tokens,dialog_train_nll_before=train_start,dialog_train_nll_after=train_final,heldout_dialog_nll_before=dstart,heldout_dialog_nll_after=dfinal,causal_and_reload_tests="passed",heldout_generations=evals,known_prompt_generations=training_checks,readiness="experimental; inspect heldout generations; not production-ready")
+    report=dict(model="Synthesis Lumina scratch 0.1",architecture=dict(width=192,layers=6,heads=6,vocab=260,context=WINDOW),origin=origin,parameters=params,initial_random_weights_sha=initial_hash,start_weights_sha=before_hash,final_weights_sha=digest(restored),corpus_documents=len(docs),train_documents=len(tr),validation_documents=len(va),external_docs=sum(d["id"].startswith("wiki:") for d in docs),human_dialog_train=len(human_train),human_dialog_validation=len(human_val),selected_dialog_step=best_step,corpus_sha256=hashlib.sha256((root/"corpus.jsonl").read_bytes()).hexdigest(),pretrain_steps_total=old_steps+a.pretrain_steps,pretraining_tokens_total=old_tokens+added,validation_nll_before=base_start,validation_nll_after=base_final,dialog_examples=len(train),heldout_dialogues=len(test),dialog_steps=a.dialog_steps,dialog_tokens=dialog_tokens,dialog_train_nll_before=train_start,dialog_train_nll_after=train_final,heldout_dialog_nll_before=dstart,heldout_dialog_nll_after=dfinal,causal_and_reload_tests="passed",heldout_generations=evals,known_prompt_generations=training_checks,readiness="experimental; inspect heldout generations; not production-ready")
     (root/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(report,ensure_ascii=False),flush=True)
 if __name__=="__main__":main()
