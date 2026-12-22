@@ -12,13 +12,14 @@ import java.net.*;
 import java.util.concurrent.*;
 import org.json.*;
 public class Chat extends Activity {
+ static final int BUILD=5;
  boolean checking;long checked;String releaseState="Проверить обновления";
  int latest=0;TextView banner;
  int latestCode()throws Exception{
   try{
    HttpURLConnection c=(HttpURLConnection)new URL(repo+"releases/latest").openConnection();
    c.setInstanceFollowRedirects(false);c.setConnectTimeout(5000);c.setReadTimeout(6000);c.setUseCaches(false);
-   c.setRequestProperty("User-Agent","CerebraAndroid/0.4");
+   c.setRequestProperty("User-Agent","CerebraAndroid/0.5");
    int rc=c.getResponseCode();String loc=c.getHeaderField("Location");c.disconnect();
    if(rc>=300&&rc<400&&loc!=null){
     int code=Guide.tag(loc.substring(loc.lastIndexOf('/')+1));
@@ -26,7 +27,7 @@ public class Chat extends Activity {
    }
   }catch(Exception ignored){}
   HttpURLConnection api=(HttpURLConnection)new URL("https://api.github.com/repos/egordev1/Cerebra-AI/releases/latest").openConnection();
-  api.setConnectTimeout(5000);api.setReadTimeout(6000);api.setUseCaches(false);api.setRequestProperty("User-Agent","CerebraAndroid/0.4");
+  api.setConnectTimeout(5000);api.setReadTimeout(6000);api.setUseCaches(false);api.setRequestProperty("User-Agent","CerebraAndroid/0.5");
   try{
    JSONObject r=new JSONObject(new String(read(api.getInputStream()),"UTF-8"));
    JSONArray files=r.getJSONArray("assets");
@@ -47,9 +48,9 @@ public class Chat extends Activity {
    runOnUiThread(()->{
     if(isDestroyed()||isFinishing())return;
     checking=false;
-    if(code>4)latest=code;
-    releaseState=latest>4?"Скачать сборку "+latest:code>0?"Установлена последняя версия":"GitHub недоступен · повторить";
-    if(latest>4){
+    if(code>BUILD)latest=code;
+    releaseState=latest>BUILD?"Скачать сборку "+latest:code>0?"Установлена последняя версия":"GitHub недоступен · повторить";
+    if(latest>BUILD){
      banner.setVisibility(View.VISIBLE);banner.setText("Доступна сборка "+latest+"   ·   Скачать APK  ↗");
      if(manual)link("releases/download/android-"+latest+"/Cerebra.apk");
     }else if(manual)toast(releaseState);
@@ -122,8 +123,8 @@ public class Chat extends Activity {
   action(d,list,"Журнал обучения  ↗",()->link("actions/workflows/learn.yml"));
   action(d,list,"История весов  ↗",()->link("commits/cerebra-weights/"));
   action(d,list,"Источники  ↗",()->link("blob/cerebra-weights/sources.txt"));
-  heading(list,"Приложение  ·  0.4");
-  action(d,list,latest>4?releaseState:"Проверить обновления",()->checkRelease(true));
+  heading(list,"Приложение  ·  0.5");
+  action(d,list,latest>BUILD?releaseState:"Проверить обновления",()->checkRelease(true));
   action(d,list,"Все выпуски  ↗",()->link("releases"));
  }
  final ExecutorService exec=Executors.newSingleThreadExecutor();
@@ -196,13 +197,14 @@ public class Chat extends Activity {
    try{
     if(id==0)a=Guide.reply(q,names[id],rows,nano::answer);
     else{
-     if(loaded!=id){
-      loaded=-1;decoder=null;
-      decoder=new Decoder(getAssets().open(id==1?"mini.bin":"core.bin"),id==1?128:256,id==1?5:6);loaded=id;
-     }
-     a=Guide.reply(q,names[id],rows,decoder::answer);
+     a=Guide.reply(q,names[id],rows,k->{
+       try{
+        if(loaded!=id){loaded=-1;decoder=null;decoder=new Decoder(getAssets().open(id==1?"mini.bin":"core.bin"),id==1?128:256,id==1?5:6);loaded=id;}
+        return decoder.answer(k);
+       }catch(IOException|RuntimeException e){android.util.Log.w("Cerebra","Model inference unavailable",e);return null;}
+      });
     }
-   }catch(Exception e){a="Не удалось выполнить запрос. Попробуй другую модель.";}
+   }catch(Exception e){android.util.Log.e("Cerebra","Chat request failed",e);a="Не удалось обработать запрос. Попробуй повторить."; }
    final String answer=a.isEmpty()?"Нет ответа. Попробуй другую формулировку.":a;
    runOnUiThread(()->{
     if(isDestroyed())return;thread.removeView(pending);busy=false;refresh();
