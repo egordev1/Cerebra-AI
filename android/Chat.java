@@ -65,22 +65,22 @@ public class Chat extends Activity {
   return i;
  }
  void add(String q,String a,String name){
-  TextView u=label(q,16,white);bg(u,0xff293334);u.setMaxWidth((int)(getResources().getDisplayMetrics().widthPixels*.8));
+  TextView u=label(q,16,white);bg(u,0xff292b2e);u.setMaxWidth((int)(getResources().getDisplayMetrics().widthPixels*.8));
   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);lp.gravity=Gravity.END;lp.setMargins(0,dp(14),0,dp(10));thread.addView(u,lp);
-  LinearLayout by=box(0);by.addView(avatar(32));by.addView(label("Cerebra  /  "+name,13,mint));thread.addView(by);
-  TextView t=label(a,17,white);t.setLineSpacing(dp(3),1f);t.setTextIsSelectable(true);thread.addView(t);
+  LinearLayout by=box(0);by.addView(avatar(26));by.addView(label(name,12,gray));thread.addView(by);
+  TextView t=label(a,17,white);t.setPadding(dp(7),dp(2),dp(7),dp(16));t.setLineSpacing(dp(4),1f);t.setTextIsSelectable(true);thread.addView(t);
   scroll.post(()->scroll.fullScroll(View.FOCUS_DOWN));
  }
  void render(){
   thread.removeAllViews();
   if(history.length()==0){
-   LinearLayout empty=box(1);empty.setGravity(Gravity.CENTER_HORIZONTAL);empty.setPadding(0,dp(44),0,dp(12));thread.addView(empty);
-   empty.addView(avatar(94));
-   TextView hello=label("О чём поговорим?",25,white);hello.setTypeface(null,1);empty.addView(hello);
-   empty.addView(label("Попробуй знакомые мне вопросы",14,gray));
+   LinearLayout empty=box(1);empty.setGravity(Gravity.CENTER_HORIZONTAL);empty.setPadding(0,dp(66),0,dp(12));thread.addView(empty);
+   empty.addView(avatar(76));
+   TextView hello=label("О чём поговорим?",22,white);hello.setTypeface(null,1);empty.addView(hello);
+
    for(String q:new String[]{"Что такое Unity?","Как тебя зовут?","Что такое Collider?"}){
-    TextView t=label(q+"   ↗",15,white);bg(t,0xff1d2426);
-    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);lp.topMargin=dp(9);empty.addView(t,lp);
+    TextView t=label(q,15,0xffc7cfce);
+    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);lp.topMargin=dp(3);empty.addView(t,lp);
     t.setOnClickListener(v->send(q));
    }
   }
@@ -88,12 +88,12 @@ public class Chat extends Activity {
  }
  void refresh(){
   picker.setText("Synthesis "+names[selected]+"  ⌄");
-  status.setText(busy?"Генерация…":selected==0?state:"Встроенная модель · 14 примеров");
+  status.setVisibility(busy?View.VISIBLE:View.GONE);status.setText(busy?"Генерация…":selected==0?state:"Встроенная модель · 14 примеров");
   go.setEnabled(!busy);go.setAlpha(busy?.45f:1f);
  }
  void send(String raw){
   String q=raw.trim();if(busy||q.isEmpty())return;
-  int id=selected;Net nano=model;if(id==0&&nano==null){status.setText("Подожди загрузку Nano");return;}
+  int id=selected;Net nano=model;if(id==0&&nano==null){status.setVisibility(View.VISIBLE);status.setText("Подожди загрузку Nano");return;}
   busy=true;refresh();input.setText("");
   exec.execute(()->{
    String a;
@@ -146,7 +146,7 @@ public class Chat extends Activity {
   });
   list.setOnItemClickListener((parent,v,i,j)->{String item=shown.get(i);if(item.contains("\n")){input.setText(item.split("\n")[0]);d.dismiss();}});
   page.addView(list,new LinearLayout.LayoutParams(-1,0,1));
-  TextView src=label("Источники Википедии на GitHub  ↗",15,mint);src.setOnClickListener(v->link("blob/cerebra-weights/sources.txt"));page.addView(src);
+  TextView src=label("Источники Nano на GitHub  ↗",15,mint);src.setOnClickListener(v->link("blob/cerebra-weights/sources.txt"));page.addView(src);
   d.show();
  }
  byte[] read(InputStream src)throws IOException{
@@ -178,30 +178,33 @@ public class Chat extends Activity {
   });
  }
  void menu(){
-  new AlertDialog.Builder(this).setTitle("Cerebra AI").setItems(new String[]{"Данные обучения","Обновить Nano","Журнал GitHub Actions","Очистить чат"},(d,i)->{
-   if(i==0)knowledge();if(i==1)update();if(i==2)link("actions");
+  new AlertDialog.Builder(this).setTitle("Cerebra AI · 0.3").setItems(new String[]{"Данные обучения","Обновить Nano · "+state,"Запуски обучения ↗","Очистить чат","История весов ↗","Источники Nano ↗","Версии APK ↗"},(d,i)->{
+   if(i==4)link("commits/cerebra-weights/");
+   if(i==5)link("blob/cerebra-weights/sources.txt");
+   if(i==6)link("releases");
+   if(i==0)knowledge();if(i==1)update();if(i==2)link("actions/workflows/learn.yml");
    if(i==3&&!busy)new AlertDialog.Builder(this).setMessage("Удалить переписку?").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(a,b)->{history=new JSONArray();prefs.edit().remove("chat").apply();render();}).show();
   }).show();
  }
  public void onCreate(Bundle b){
   super.onCreate(b);checkRelease();prefs=getSharedPreferences("private",0);selected=prefs.getInt("model",0);
-  getWindow().setStatusBarColor(0xff0c1011);getWindow().setNavigationBarColor(0xff0c1011);
+  getWindow().setStatusBarColor(0xff101112);getWindow().setNavigationBarColor(0xff101112);
   icon=getApplicationInfo().icon;
   try{history=new JSONArray(prefs.getString("chat","[]"));}catch(Exception e){history=new JSONArray();}
-  root=box(1);root.setPadding(dp(13),dp(10),dp(13),dp(8));root.setBackgroundColor(0xff0c1011);setContentView(root);
+  root=box(1);root.setPadding(dp(12),dp(4),dp(12),dp(14));root.setBackgroundColor(0xff101112);setContentView(root);
   LinearLayout top=box(0);root.addView(top);
-  TextView more=label("☰",22,white);more.setContentDescription("Меню");more.setOnClickListener(v->menu());top.addView(more);
-  picker=label("",17,white);picker.setTypeface(null,1);picker.setGravity(Gravity.CENTER);
+  TextView more=label("☰",18,white);more.setGravity(Gravity.CENTER);more.setContentDescription("Меню");more.setOnClickListener(v->menu());top.addView(more,dp(54),dp(48));
+  picker=label("",16,white);picker.setGravity(Gravity.CENTER);
   top.addView(picker,new LinearLayout.LayoutParams(0,-2,1));
   picker.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Выбери модель").setSingleChoiceItems(new String[]{"1 Nano · обновляется с GitHub","2 Mini · 1,19 млн параметров","2 Core · 5,13 млн параметров"},selected,(d,i)->{selected=i;prefs.edit().putInt("model",i).apply();refresh();d.dismiss();}).show());
-  TextView info=label("База",14,mint);info.setOnClickListener(v->knowledge());top.addView(info);
+  TextView info=label("База",14,mint);info.setOnClickListener(v->knowledge());info.setGravity(Gravity.CENTER);info.setPadding(0,0,0,0);top.addView(info,dp(54),dp(48));
   status=label("",12,gray);status.setPadding(0,0,0,dp(6));status.setGravity(Gravity.CENTER);root.addView(status);
   scroll=new ScrollView(this);thread=box(1);scroll.addView(thread);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-  LinearLayout bottom=box(0);bg(bottom,0xff22292b);bottom.setPadding(dp(6),dp(6),dp(6),dp(6));root.addView(bottom);
-  input=new EditText(this);input.setHint("Сообщение Cerebra");input.setTextSize(16);input.setSingleLine();input.setBackground(null);input.setPadding(dp(10),dp(8),dp(6),dp(8));input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(400)});
-  bottom.addView(input,new LinearLayout.LayoutParams(0,-2,1));go=label("↑",20,0xff102120);go.setGravity(Gravity.CENTER);go.setPadding(0,0,0,0);go.setContentDescription("Отправить");bg(go,mint);bottom.addView(go,dp(42),dp(42));
+  LinearLayout bottom=box(0);bg(bottom,0xff212325);bottom.setPadding(dp(6),dp(6),dp(6),dp(6));root.addView(bottom);
+  input=new EditText(this);input.setHint("Сообщение…");input.setTextSize(16);input.setSingleLine();input.setBackground(null);input.setPadding(dp(10),dp(8),dp(6),dp(8));input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(400)});
+  bottom.addView(input,new LinearLayout.LayoutParams(0,-2,1));go=label("↑",20,0xff102120);go.setGravity(Gravity.CENTER);go.setPadding(0,0,0,0);go.setContentDescription("Отправить");bg(go,mint);((GradientDrawable)go.getBackground()).setShape(GradientDrawable.OVAL);bottom.addView(go,dp(42),dp(42));
   go.setOnClickListener(v->send(input.getText().toString()));input.setImeOptions(4);input.setOnEditorActionListener((v,i,e)->{send(input.getText().toString());return true;});
-  TextView note=label("Локальный чат  ·  Ответы могут быть неточными",11,gray);note.setGravity(Gravity.CENTER);root.addView(note);
+
   render();refresh();
   exec.execute(()->{try{
    fixed=new String(read(getAssets().open("fixed.tsv")),"UTF-8");
@@ -210,7 +213,7 @@ public class Chat extends Activity {
    try{n=new Net(read(openFileInput("chat.syn")));data=prefs.getString("data",data);}catch(Exception e){n=new Net(read(getAssets().open("model.syn")));}
    final Net local=n;final String rows=data;
    runOnUiThread(()->{model=local;examples=rows;update();});
-  }catch(Exception e){runOnUiThread(()->status.setText("Ошибка загрузки модели"));}});
+  }catch(Exception e){runOnUiThread(()->{status.setVisibility(View.VISIBLE);status.setText("Ошибка загрузки модели");});}});
  }
  protected void onDestroy(){exec.shutdownNow();super.onDestroy();}
 }

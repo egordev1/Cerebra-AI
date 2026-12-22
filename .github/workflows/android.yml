@@ -3,7 +3,7 @@ on:
   push:
     branches: [cerebra-android]
 permissions:
-  contents: write
+  contents: read
   actions: read
 jobs:
   apk:
@@ -52,42 +52,12 @@ jobs:
           aapt package -f -M android/AndroidManifest.xml -I "$API" -S android/res -A assets -F base.apk
           (cd dex && zip ../base.apk classes.dex)
           zipalign -f 4 base.apk aligned.apk
-      - name: Sign release
-        env:
-          KEY: ${{ secrets.CEREBRA_SIGNING }}
-          CODE: ${{ steps.version.outputs.code }}
-        run: |
-          set -eu
-          umask 077
-          BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | grep -E '/[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
-          export PATH="$BT:$PATH"
-          export PASS
-          if [ -n "$KEY" ]; then
-            PASS="${KEY%%:*}"
-            printf %s "${KEY#*:}" | base64 -d > "$RUNNER_TEMP/test.p12"
-          elif [ "$CODE" = 2 ]; then
-            PASS=$(openssl rand -hex 24)
-            keytool -genkeypair -alias mobile -keyalg RSA -keysize 2048 -validity 3650 -keystore "$RUNNER_TEMP/test.p12" -storepass:env PASS -dname "CN=Cerebra Mobile"
-            (printf '%s:' "$PASS"; base64 -w0 "$RUNNER_TEMP/test.p12") | openssl cms -encrypt -binary -aes256 -outform DER -out key.enc android/backup.crt
-          else
-            echo "Configure CEREBRA_SIGNING before publishing"; exit 1
-          fi
-          apksigner sign --ks "$RUNNER_TEMP/test.p12" --ks-pass env:PASS --out Cerebra.apk aligned.apk
-          apksigner verify --verbose Cerebra.apk
-          sha256sum Cerebra.apk
+          cp "$BT/lib/apksigner.jar" .
+          sha256sum aligned.apk apksigner.jar
       - uses: actions/upload-artifact@v4
         with:
-          name: Cerebra-Android
+          name: Android-unsigned
           path: |
-            Cerebra.apk
-            key.enc
-          retention-days: 7
-
-      - name: Publish signed Android APK
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CODE: ${{ steps.version.outputs.code }}
-        run: |
-          set -eu
-          sha256sum Cerebra.apk > SHA256SUMS
-          gh release create "android-$CODE" Cerebra.apk SHA256SUMS assets/core.bin assets/mini.bin --target "$GITHUB_SHA" --latest --title "Cerebra AI · Android $CODE" --notes "Android 8+. Установка — Cerebra.apk. Nano, Mini и Core. Учебные модели могут ошибаться. Источники: https://github.com/egordev1/Cerebra-AI/blob/cerebra-weights/sources.txt"
+            aligned.apk
+            apksigner.jar
+          retention-days: 1
