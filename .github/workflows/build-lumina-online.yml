@@ -1,0 +1,49 @@
+name: Cerebra Lumina Online Android
+on:
+  push:
+    branches: [cerebra-lumina-online]
+    paths: [android/Chat.java, android/CloudLumina.java, android/CloudCredentials.java, android/CloudLuminaTest.java, android/AndroidManifest.xml, .github/workflows/build-lumina-online.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Cloud client tests (mocked responses)
+        run: |
+          set -eu
+          curl -fL --retry 2 https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar -o json-test.jar
+          echo "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed  json-test.jar" | sha256sum -c
+          mkdir checks
+          javac -encoding UTF-8 -cp json-test.jar -d checks android/CloudLumina.java android/CloudLuminaTest.java
+          java -cp checks:json-test.jar dev.egor.cerebra.CloudLuminaTest
+          grep -q 'AndroidKeyStore' android/CloudCredentials.java
+          if grep -Fq 'System.loadLibrary' android/Chat.java; then exit 1; fi
+      - name: Assemble online-only APK
+        run: |
+          set -eu
+          mkdir classes dex package-assets
+          cp android/LUMINA.md package-assets/NOTICE.txt
+          BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | grep -E '/[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          export PATH="$BT:$PATH"
+          API="$ANDROID_HOME/platforms/android-35/android.jar"
+          javac --release 8 -encoding UTF-8 -cp "$API" -d classes android/Guide.java android/CloudLumina.java android/CloudCredentials.java android/Chat.java
+          d8 --min-api 26 --lib "$API" --output dex classes/dev/egor/cerebra/*.class
+          aapt package -f -M android/AndroidManifest.xml -I "$API" -S android/res -A package-assets -F base.apk
+          (cd dex && zip ../base.apk classes.dex)
+          zipalign -f 4 base.apk aligned.apk
+          zipalign -c -v 4 aligned.apk
+          sha256sum aligned.apk > SHA256SUMS
+          unzip -l aligned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lumina-Online-unsigned
+          path: |
+            aligned.apk
+            SHA256SUMS
+          retention-days: 7
