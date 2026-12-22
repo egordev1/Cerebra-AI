@@ -1,0 +1,41 @@
+name: Synthesis Lumina 20M function-preserving expansion
+on:
+  push:
+    branches: [lumina-20m-expansion]
+    paths: [lumina10m/start-lumina20.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: lumina-20m-expansion
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51137926758
+          name: Lumina-10M-language-0.6
+          path: previous-v6
+      - name: Install CPU dependencies
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6
+      - name: Exact V6 transfer to 19,969,600 parameter model with new-layer warmup
+        run: |
+          python -m lumina10m.train20 --previous previous-v6 --out lumina20-expansion --min-seconds 1200 --max-seconds 1500 --max-steps 14000 --eval-every 600
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Lumina-20M-expansion-0.1
+          path: lumina20-expansion/
+          retention-days: 7
+          if-no-files-found: warn
