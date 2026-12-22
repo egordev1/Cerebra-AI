@@ -1,0 +1,71 @@
+name: Synthesis Lumina continuation
+on:
+  push:
+    branches: [lumina-training]
+    paths: [lumina/continue.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: lumina-continuation
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - id: checkpoint
+        run: |
+          echo "run_id=$(python -c 'import json; print(json.load(open("lumina/continue.json"))["resume_run_id"])')" >> "$GITHUB_OUTPUT"
+          echo "artifact=$(python -c 'import json; print(json.load(open("lumina/continue.json"))["resume_artifact"])')" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.checkpoint.outputs.run_id }}
+          name: ${{ steps.checkpoint.outputs.artifact }}
+          path: previous
+      - name: Install CPU training framework
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6
+      - name: Continue own Lumina checkpoint
+        run: |
+          set -eu
+          BASE=$(find previous -name lumina-base.pt -type f | head -1)
+          test -n "$BASE"
+          python -m lumina.train --resume "$BASE" --pretrain-steps 2000 --dialog-steps 1400 --out lumina-output
+      - uses: actions/checkout@v4
+        with:
+          ref: lumina-serving
+          path: server-src
+          persist-credentials: false
+      - name: Export and compare actual model inference
+        run: |
+          set -eu
+          python server-src/server/export_npz.py lumina-output/lumina-dialog.pt lumina-output/lumina.npz > lumina-output/lumina.npz.sha256
+          PYTHONPATH="$PWD/server-src/server:$PWD" python - <<'PY'
+          import torch,numpy as np
+          import model as runtime
+          from gen2.synthesis import Model,SIZES
+          SIZES["lumina"]=(192,6,6)
+          ck=torch.load("lumina-output/lumina-dialog.pt",map_location="cpu",weights_only=True)
+          m=Model("lumina").eval()
+          m.load_state_dict(ck["weights"])
+          weights=runtime.load_weights("lumina-output/lumina.npz",open("lumina-output/lumina.npz.sha256").read().strip())
+          native=runtime.Lumina(weights)
+          seq=runtime.prompt("Привет")
+          with torch.no_grad(): expected=m(torch.tensor([seq]))[0].numpy()
+          actual=native.forward(seq,native.new_state())
+          np.testing.assert_allclose(actual,expected,rtol=1e-3,atol=1e-3)
+          print("Actual own checkpoint: torch vs NumPy inference matches")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lumina-scratch-continued
+          path: lumina-output/
+          retention-days: 7
