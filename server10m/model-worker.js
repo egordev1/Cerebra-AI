@@ -74,6 +74,10 @@ async function generate(msg){
    logits=engine.forward(ids[k],state);
    if(k%2===0)await pause();
   }
+  // Actual model timings, measured in the inference worker. Tokenization,
+  // queue/HTTP/cold boot are outside both; generation starts after prefill.
+  const prefillMs=performance.now()-start;
+  const generationStart=performance.now();
   for(let i=0;i<msg.limit;i++){
    if(stopped())return parentPort.postMessage({type:"result",id:msg.id,error:current.cancelled?"cancelled":"timeout"});
    const d=engine.distribution(logits);
@@ -82,12 +86,18 @@ async function generate(msg){
    await pause();
    if(i+1<msg.limit)logits=engine.forward(d.chosen,state);
   }
+  const generationMs=performance.now()-generationStart;
+  // Counts model IDs, not retokenized display text. END is not completion text;
+  // original retained prompt includes USER/BOT/history END IDs.
+  const usage={prompt_tokens:ids.length,completion_tokens:out.length,total_tokens:ids.length+out.length};
+  const timings={generation_ms:generationMs,prefill_ms:prefillMs,
+     tokens_per_second:generationMs>0?out.length*1000/generationMs:null};
   const bytes=tok.raw(out);
   let valid=true;try{fatalText.decode(bytes);}catch(e){valid=false;}
   if(!valid)return parentPort.postMessage({type:"result",id:msg.id,error:"invalid_utf8"});
   const content=tok.decode(out).trim();
   if(!content)return parentPort.postMessage({type:"result",id:msg.id,error:"empty"});
-  return parentPort.postMessage({type:"result",id:msg.id,content,finish,elapsed_ms:Math.round(performance.now()-start)});
+  return parentPort.postMessage({type:"result",id:msg.id,content,finish,usage,timings,elapsed_ms:Math.round(performance.now()-start)});
  }catch(e){return parentPort.postMessage({type:"result",id:msg.id,error:"inference"});}
  finally{active=null;}
 }

@@ -23,3 +23,18 @@ Response:
 One active generation, no queue. Prior up to three complete user/assistant pairs plus new user turn. Case-preserving byte-BPE training prompt format, bounded 512 context, trim oldest history pairs, question maximum 384 tokens; max_tokens integer 1–128. Body max 16 KB, each turn ≤4096 UTF8 bytes, no tool/system roles, model must be lumina. Errors use safe Russian message and code: 400 invalid/context, 401 wrong token, 413 too large, 422 empty/invalid UTF8, 429 busy, 503 model loading, 504 generation budget. Worker 70s soft deadline, 85s hard restart; cancelled on client disconnect. No automatic retries of user requests. HTTP ingress TLS via Render; use HTTPS in Android.
 
 Smoke test: node test_server.js /absolute/path/to/verified/live (disposable credentials, local HTTP only). Actual first checkpoint output should be «Привет! Как дела?». Device/network/cold start Render latency untested. No deployment, no card, no billing changes.
+
+Telemetry (new optional fields on successful nonstreaming responses):
+"usage":{"prompt_tokens":12,"completion_tokens":7,"total_tokens":19}
+"timings":{"prefill_ms":45.3,"generation_ms":65.2,"tokens_per_second":107.36}
+Numbers above illustrate shape only, NOT measured output.
+prompt_tokens is the actual ByteBPE/control IDs fed into model after dropping oldest
+history pairs: includes USER/BOT and previous END markers. completion_tokens counts
+all generated non-END IDs, including whitespace/byte fragments, even if display
+trims whitespace; final END is excluded. total_tokens is their sum, not billing.
+prefill_ms is worker model-forward time over retained prompt; generation_ms starts
+after prefill and includes greedy selection/decoding and final END decision, excludes
+HTTP, cold boot, tokenization and queue time. tokens_per_second is completion_tokens
+divided by elapsed generation seconds, calculated in the worker from monotonic time.
+Only a complete successful response includes the metrics; invalid/missing timing is
+omitted, not replaced with estimates. Existing clients can ignore both new fields.

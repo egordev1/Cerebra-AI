@@ -34,6 +34,15 @@ function modelError(res,name){
   default:return error(res,500,"inference","Ошибка вычисления Lumina.");
  }
 }
+function realTelemetry(usage,timings){
+ if(!usage||!timings)return false;
+ const {prompt_tokens:p,completion_tokens:c,total_tokens:t}=usage;
+ const {generation_ms:g,prefill_ms:f,tokens_per_second:s}=timings;
+ if(!Number.isInteger(p)||p<2||p>512||!Number.isInteger(c)||c<1||c>128||
+    !Number.isInteger(t)||t!==p+c||t>512)return false;
+ if(![g,f,s].every(Number.isFinite)||g<=0||f<0||s<0)return false;
+ return Math.abs(s-c*1000/g)<=Math.max(1e-8,Math.abs(s)*1e-8);
+}
 function startWorker(){
  if(stopping)return;
  ready=false;revision=null;sourceRun=null;
@@ -49,7 +58,11 @@ function startWorker(){
    // Defense in depth: never disclose credential even if model somehow emitted it.
    const content=String(m.content||"").split(SECRET).join("[скрыто]");
    if(!content)return modelError(a.res,"empty");
-   send(a.res,200,{model:"lumina",revision,choices:[{index:0,message:{role:"assistant",content},finish_reason:m.finish}]});
+   const reply={model:"lumina",revision,choices:[{index:0,message:{role:"assistant",content},finish_reason:m.finish}]};
+   // Additional optional fields preserve existing Android/Windows API behavior.
+   // Missing/invalid timings never become a fabricated speed estimate.
+   if(realTelemetry(m.usage,m.timings)){reply.usage=m.usage;reply.timings=m.timings;}
+   send(a.res,200,reply);
   }
  });
  w.on("error",()=>{if(worker===w)console.error("Lumina worker failure.");});
