@@ -1,0 +1,13 @@
+{
+  "name": "Synthesis Lexia",
+  "experiment": "Own 20M coding foundation C#/C++ primary",
+  "source_v6_run": 51137926758,
+  "parameters": 19969600,
+  "minimum_optimizer_seconds": 1200,
+  "languages": [
+    "C#",
+    "C++",
+    "Python auxiliary"
+  ],
+  "production_deployment": false
+}
