@@ -10,72 +10,75 @@
   "origin": "own_lumina_checkpoint",
   "parameters": 2966016,
   "initial_random_weights_sha": "4d556bfd9c3553144ba2b8247b72de368e8afb1e8d1743ad6ab7284add376817",
-  "start_weights_sha": "dc586612303c59fbb91cfda6982bd6cfeccaa4fb14bb565cf5f1649da7ea41d2",
-  "final_weights_sha": "df440158b6bf63db0cf89bdee1829d84993bb8c239823be636f47167312d5176",
-  "corpus_documents": 135,
-  "train_documents": 119,
-  "validation_documents": 16,
-  "external_docs": 119,
-  "corpus_sha256": "f63f614a398732a21a3ea0911d84a2993722fd62ed9c040c961e2876fe507ebc",
-  "pretrain_steps_total": 2240,
-  "pretraining_tokens_total": 1146880,
-  "validation_nll_before": 1.6998891135056813,
-  "validation_nll_after": 1.2168654749790828,
-  "dialog_examples": 343,
-  "heldout_dialogues": 7,
-  "dialog_steps": 1400,
-  "dialog_tokens": 405732,
-  "dialog_train_nll_before": 2.093611737092336,
-  "dialog_train_nll_after": 0.0776380995909373,
-  "heldout_dialog_nll_before": 2.0884950856367746,
-  "heldout_dialog_nll_after": 2.279601236184438,
+  "start_weights_sha": "a60225dc97fc51a85432595f48579f9c8bc92105a9dc8182e3b744cce907e27a",
+  "final_weights_sha": "26400482f41c64ba6230521c7d70428469eb1d6254a294fd7bdc1e4c8662b3d9",
+  "corpus_documents": 271,
+  "train_documents": 238,
+  "validation_documents": 33,
+  "external_docs": 84,
+  "human_dialog_train": 150,
+  "human_dialog_validation": 21,
+  "selected_dialog_step": 300,
+  "corpus_sha256": "a4093d91999467994ccb333c03b8ec8d6c9bb887acc514448d376dbe14d364ea",
+  "pretrain_steps_total": 6240,
+  "pretraining_tokens_total": 3194880,
+  "validation_nll_before": 1.5963806907335918,
+  "validation_nll_after": 1.3700361549854279,
+  "dialog_examples": 493,
+  "heldout_dialogues": 28,
+  "dialog_steps": 2400,
+  "dialog_tokens": 1968007,
+  "dialog_train_nll_before": 2.5586047967274985,
+  "dialog_train_nll_after": 1.3397867530584335,
+  "heldout_dialog_nll_before": 2.8822800715764365,
+  "heldout_dialog_nll_after": 1.8273888727029164,
   "causal_and_reload_tests": "passed",
   "heldout_generations": {
     "Добрый вечер": {
-      "text": "Привет, задаёт! годороторость покты позадутывает мак тобябьуя нннииь�",
-      "valid_utf8": false,
-      "nonempty": true
-    },
-    "Кем ты являешься?": {
-      "text": "Я устроют�������но 10 равнор отдеѻья.",
-      "valid_utf8": false,
-      "nonempty": true
-    },
-    "Можем пообщаться?": {
-      "text": "Поватываем объекта инастроет назла.",
+      "text": "Привет, Рада помочь как данные текста с применяют свои намптиотнотеои",
       "valid_utf8": true,
       "nonempty": true
     },
+    "Кем ты являешься?": {
+      "text": "Примерави разговорить программам.",
+      "valid_utf8": true,
+      "nonempty": true
+    },
+    "Можем пообщаться?": {
+      "text": "Тебя зовут Кенконцировать и разнёстия применений в и оити аоаи и и и о�",
+      "valid_utf8": false,
+      "nonempty": true
+    },
     "Что изучает физика света?": {
-      "text": "ОнаскасЂроем провет и надания.",
+      "text": "Я видеокарты доступа и долнического проданоа авааанитнанааатеитаита",
       "valid_utf8": true,
       "nonempty": true
     },
     "Сколько будет 17 умножить на 6?": {
-      "text": "10 которую по графолизовору.",
-      "valid_utf8": true,
+      "text": "Тебе новремя. Она знакомству, которые неолллбнбтитоитити ннннни ирои�",
+      "valid_utf8": false,
       "nonempty": true
     },
     "Как моё имя? (контекст: Егор)": {
-      "text": "Тебя зовут Алина.",
+      "text": "Телья будет сложкк кекпои ллтиь.",
       "valid_utf8": true,
       "nonempty": true
     }
   },
   "known_prompt_generations": {
     "Привет": {
-      "text": "Привет! Я Lumina. Как дела?",
+      "text": "Рада знакомству, Конциплоней.",
       "valid_utf8": true,
       "nonempty": true
     },
     "Как тебя зовут?": {
-      "text": "Меня зовут Lumina. Я экспериментальная нейросеть Cerebra AI.",
+      "text": "Помимо зависит от множество привести по начально носитнисите нититис",
       "valid_utf8": true,
       "nonempty": true
     },
     "Что изучает оптика?": {
-      "text": "Оптика изучает свет и его взаимодействие светь верв�ти.",
-      "valid_utf8": false,
+      "text": "Тебя задачать неприносы для пространственные светиеоиоооооититя тко",
+      "valid_utf8": true,
       "nonempty": true
     }
   },
