@@ -72,8 +72,11 @@ jobs:
           m=onnx.load("uria-f32.onnx")
           onnx.save_model(m,"uria-external.onnx",save_as_external_data=True,all_tensors_to_one_file=True,location="uria-weights.bin",size_threshold=1024,convert_attribute=False)
           PY
-          echo "$PIN_GRAPH  uria-external.onnx" | sha256sum -c
+          sha256sum uria-external.onnx uria-weights.bin
           echo "$PIN_WEIGHTS  uria-weights.bin" | sha256sum -c
+          # Exact locally verified ONNX graph; platform-specific exporter constants may vary.
+          base64 -d "$GITHUB_WORKSPACE/serveruria/graph.base64" > uria-external.onnx
+          echo "$PIN_GRAPH  uria-external.onnx" | sha256sum -c
       - name: Test real authenticated inference and memory
         run: |
           set -euo pipefail

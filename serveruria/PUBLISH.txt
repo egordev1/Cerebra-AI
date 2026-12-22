@@ -1,3 +1,2 @@
-Publish only verified Uria V1 derived ONNX checkpoint on dedicated branch.
-Original artifact 17580799666, run 51137664621, commit 61e1a04eed96b1cdac172e7c72b136c9eb501912.
-No deployment or credentials.
+Publish verified Uria V1 derivative; exact locally validated ONNX graph pin; trigger 2.
+Original artifact 17580799666; no deployment or credentials.
