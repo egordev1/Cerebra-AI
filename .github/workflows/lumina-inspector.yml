@@ -1,0 +1,39 @@
+name: Lumina inspector trace
+on:
+  push:
+    branches: [lumina-inspector]
+    paths: [lumina10m/start-inspector.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51109033417
+          name: Lumina-10M-scratch-0.1
+          path: previous
+      - name: Verify own checkpoint and install CPU framework
+        run: |
+          echo '691ddaf275c18b58102a4ea022353d8788e62b567e79d8a7c7be919d227edeb8  previous/lumina10-dialog-weights.pt' | sha256sum -c
+          echo '42534fbbef1620b2c1ebc1e31608463c6315d3be192ab0bbb0ff65638481517a  previous/tokenizer.json' | sha256sum -c
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6
+      - name: Record actual probabilities and raw answer
+        run: python -m lumina10m.trace --checkpoint previous/lumina10-dialog-weights.pt --tokenizer previous/tokenizer.json --out trace.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lumina-real-trace
+          path: trace.json
+          retention-days: 7
