@@ -1,0 +1,68 @@
+name: Archive exact Lumina V11 results in bounded files
+on:
+  push:
+    branches: [lumina-v11-archive]
+    paths: ['.github/workflows/archive-lumina-v11.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/lumina-v11-archive'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Fetch and verify exact original artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17605505522" > "$RUNNER_TEMP/meta.json"
+          python - <<'PY'
+          import json,os,pathlib
+          m=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"meta.json").read_text())
+          assert m["id"]==17605505522 and m["workflow_run"]["id"]==51188253355
+          assert m["workflow_run"]["head_sha"]=="e9138f47d87c68903cb31c0672d4b523a89c9c68"
+          assert m["digest"]=="sha256:ba4537f39db6f7da73abd0ef9b75e6c2387f9272aed2a950ce5d7df6785d38d3" and not m["expired"]
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17605505522/zip" > original.zip
+          echo 'ba4537f39db6f7da73abd0ef9b75e6c2387f9272aed2a950ce5d7df6785d38d3  original.zip' | sha256sum -c
+          split -b 300M -d -a 2 original.zip raw-v11-part-
+          sha256sum raw-v11-part-* > raw-parts-sha256.txt
+          python - <<'PY'
+          import zipfile,pathlib,hashlib,json
+          d=pathlib.Path("checkpoint");d.mkdir()
+          with zipfile.ZipFile("original.zip") as z:
+              for n in z.namelist():
+                  if n in ("candidate-dialog.pt","diagnostic-dev.pt","report.json","tokenizer.json","baseline-v6.json","intermediate.json","sentence-counts.json","tatoeba-manifest.json","NOTICE-TATOEBA.txt","NOTICE-OASST.txt","OASST-LICENSE.txt","human-source-filtered.json"):
+                      z.extract(n,d)
+          assert (d/"candidate-dialog.pt").exists()
+          r=json.loads((d/"report.json").read_text())
+          assert r["selected_dev_step"]==3000 and r["actual_optimizer_minutes"]>=25
+          hashes={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in d.iterdir()}
+          (d/"checkpoint-sha256.json").write_text(json.dumps(hashes,indent=2)+"\n")
+          print(hashes)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Lumina-V11-checkpoint-and-tests
+          path: checkpoint/
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Lumina-V11-raw-part-00
+          path: |
+            raw-v11-part-00
+            raw-parts-sha256.txt
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Lumina-V11-raw-part-01
+          path: |
+            raw-v11-part-01
+            raw-parts-sha256.txt
+          compression-level: 0
+          retention-days: 1
