@@ -1,0 +1,55 @@
+name: Stage own Lumina checkpoint for serving
+on:
+  push:
+    branches: [lumina-serving]
+    paths: [server/model-source.json]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - id: source
+        run: |
+          echo "run_id=$(python3 -c 'import json; print(json.load(open("server/model-source.json"))["run_id"])')" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run_id }}
+          name: Lumina-scratch-continued
+          path: trained
+      - name: Validate own checkpoint provenance and stage serving weights
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import json,hashlib,pathlib,shutil
+          p=pathlib.Path
+          model=next(p("trained").rglob("lumina.npz"))
+          report=next(p("trained").rglob("report.json"))
+          proof=json.loads(report.read_text())
+          assert proof["model"]=="Synthesis Lumina scratch 0.1"
+          assert proof["origin"]=="own_lumina_checkpoint"
+          assert proof["causal_and_reload_tests"]=="passed"
+          assert proof["architecture"]=={"width":192,"layers":6,"heads":6,"vocab":260,"context":1024}
+          digest=hashlib.sha256(model.read_bytes()).hexdigest()
+          assert digest==next(p("trained").rglob("lumina.npz.sha256")).read_text().strip()
+          assert model.stat().st_size<20*1024*1024
+          shutil.copyfile(model,"server/lumina.npz")
+          shutil.copyfile(report,"server/model-report.json")
+          shutil.copyfile(next(p("trained").rglob("corpus.jsonl")),"server/model-corpus.jsonl")
+          p("server/model-sha256.txt").write_text(digest+"\n")
+          PY
+          python3 -m pip install --target /tmp/lumina-deps -r server/requirements.txt
+          PYTHONPATH="/tmp/lumina-deps:server" OPENBLAS_NUM_THREADS=1 python3 server/test_model.py
+          PYTHONPATH="/tmp/lumina-deps:server" OPENBLAS_NUM_THREADS=1 python3 server/test_api.py
+          PYTHONPATH="/tmp/lumina-deps:server" OPENBLAS_NUM_THREADS=1 python3 - <<'PY'
+          import model
+          s=model.Lumina(model.load_weights("server/lumina.npz",open("server/model-sha256.txt").read().strip()))
+          print("Actual own Lumina inference:",repr(s.reply("Привет",[],128)))
+          PY
+          git add server/lumina.npz server/model-report.json server/model-corpus.jsonl server/model-sha256.txt
+          git -c user.name="Cerebra AI" -c user.email="cerebra@users.noreply.github.com" commit -m "Stage verified own Lumina model for experimental serving"
+          git push origin HEAD:lumina-serving
