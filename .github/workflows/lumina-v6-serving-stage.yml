@@ -1,0 +1,101 @@
+name: Publish approved exact Lumina V6 serving assets
+on:
+  push:
+    branches: [lumina-v6-serving-stage]
+    paths: [server10m/START_V6_PUBLISH.json]
+permissions:
+  contents: write
+  actions: read
+concurrency: lumina-v6-serving-publish
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51137926758
+          name: Lumina-10M-language-0.6
+          path: ${{ runner.temp }}/v6-source
+      - name: Verify own V6 step 450 and export immutable assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/v6-source"
+          echo '79c6d8b41aca5a0f764a4cdb3952898c6e56fa4d672925c5c802b8f6376ee80b  candidate-dialog.pt' | sha256sum -c
+          echo '42534fbbef1620b2c1ebc1e31608463c6315d3be192ab0bbb0ff65638481517a  tokenizer.json' | sha256sum -c
+          cd "$GITHUB_WORKSPACE"
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6
+          python server10m/export_live.py --checkpoint "$RUNNER_TEMP/v6-source/candidate-dialog.pt" --tokenizer "$RUNNER_TEMP/v6-source/tokenizer.json" --out "$RUNNER_TEMP/v6-live" --checkpoint-sha256 79c6d8b41aca5a0f764a4cdb3952898c6e56fa4d672925c5c802b8f6376ee80b --weights-sha256 efc8838c876c380999a34ca2bfb74dbcd587029eb2cb3578578800c85440075c --source-run 51137926758
+          echo "3aaec33fcc8c100009980b4515b2044c1426468e25db8f1e1d7b5d844320c7a7  $RUNNER_TEMP/v6-live/manifest.json" | sha256sum -c
+          python - <<'PY'
+          import json,os,torch
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"v6-source"
+          ck=torch.load(p/"candidate-dialog.pt",map_location="cpu",weights_only=True)
+          r=json.loads((p/"report.json").read_text())
+          assert ck["steps"]==450 and r["candidate"]["step"]==450
+          assert r["candidate"]["weights_sha"]=="efc8838c876c380999a34ca2bfb74dbcd587029eb2cb3578578800c85440075c"
+          print("Exact owner-approved rejected V6 candidate; no training or inference substitutions.")
+          PY
+      - name: Repeat PyTorch vs Node and HTTP telemetry tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/parity"
+          cp server10m/{live-engine.js,server.js,model-worker.js} "$RUNNER_TEMP/parity/"
+          cp server10m/v6_stage_{reference.py,test_live.js,test_server.js} "$RUNNER_TEMP/parity/"
+          mv "$RUNNER_TEMP/parity/v6_stage_reference.py" "$RUNNER_TEMP/parity/reference.py"
+          mv "$RUNNER_TEMP/parity/v6_stage_test_live.js" "$RUNNER_TEMP/parity/test_live.js"
+          mv "$RUNNER_TEMP/parity/v6_stage_test_server.js" "$RUNNER_TEMP/parity/test_server.js"
+          ln -s "$RUNNER_TEMP/v6-live" "$RUNNER_TEMP/parity/live"
+          python "$RUNNER_TEMP/parity/reference.py" --source "$GITHUB_WORKSPACE/lumina10m" --weights "$RUNNER_TEMP/v6-source/candidate-dialog.pt" --tokenizer "$RUNNER_TEMP/v6-source/tokenizer.json" --out "$RUNNER_TEMP/parity/reference.json"
+          node "$RUNNER_TEMP/parity/test_live.js"
+          node "$RUNNER_TEMP/parity/test_server.js" "$RUNNER_TEMP/v6-live"
+      - name: Atomic update to serving branch with exact old HEAD guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin lumina-serving-10m
+          expected=98b0c741c4026a5ed8ac4a5882333f37e62821fe
+          test "$(git rev-parse origin/lumina-serving-10m)" = "$expected"
+          git worktree add --detach "$RUNNER_TEMP/serving" "$expected"
+          cd "$RUNNER_TEMP/serving"
+          cp "$RUNNER_TEMP/v6-live/"* server10m/live/
+          cp "$RUNNER_TEMP/parity/test_server.js" server10m/test_server.js
+          python - <<'PY'
+          from pathlib import Path
+          oldm="dadab001e6af58c35c70ae55f942ec0b38812abd59ad522b89d5b04ba11edb99"
+          oldw="13ed2f96df62599adf4e86e4e0f7c15b673ffa716cadd8b7c991ddb257e0d572"
+          newm="3aaec33fcc8c100009980b4515b2044c1426468e25db8f1e1d7b5d844320c7a7"
+          neww="efc8838c876c380999a34ca2bfb74dbcd587029eb2cb3578578800c85440075c"
+          p=Path("render.yaml");s=p.read_text();assert s.count(oldm)==1 and s.count(oldw)==1
+          p.write_text(s.replace(oldm,newm).replace(oldw,neww))
+          p=Path("server10m/Dockerfile");s=p.read_text();assert "LUMINA_MANIFEST_SHA256" not in s
+          s=s.replace("COPY --chown=node:node server.js",f"ENV LUMINA_MANIFEST_SHA256={newm} LUMINA_WEIGHTS_SHA256={neww}\nCOPY --chown=node:node server.js",1)
+          p.write_text(s)
+          p=Path("server10m/README.txt");s=p.read_text().replace("Actual first checkpoint output should be «Привет! Как дела?».","Actual owner-approved V6 candidate checkpoint (run 51137926758, step 450) output should be «Привет! О чём хочешь поговорить?». Old frozen audit 2/20 versus V1 3/20; fresh audit 5/15 versus V1 0/15. Release approved despite regression; no automated Render deploy.")
+          p.write_text(s)
+          PY
+          git add server10m/live/manifest.json server10m/live/weights-*.bin server10m/Dockerfile server10m/test_server.js server10m/README.txt render.yaml
+          git diff --cached --stat
+          test "$(git diff --cached --name-only | grep -c '^server10m/live/weights-')" -eq 10
+          test -z "$(git diff --cached --name-only | grep -Ev '^(server10m/live/(manifest\.json|weights-[0-9][0-9]\.bin)|server10m/(Dockerfile|README\.txt|test_server\.js)|render\.yaml)$' || true)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Serve owner-approved Lumina V6 exact step 450 weights; retain V1 rollback"
+          test "$(git rev-parse HEAD^)" = "$expected"
+          git push origin HEAD:refs/heads/lumina-serving-10m
+          echo "SERVING_V6_COMMIT=$(git rev-parse HEAD)"
+          echo "V6 staged; Render deployment not triggered by this job."
