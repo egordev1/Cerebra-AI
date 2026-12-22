@@ -1,4 +1,5 @@
 package dev.egor.cerebra;
+import java.util.ArrayList;
 import android.app.*;
 import android.content.*;
 import android.graphics.drawable.*;
@@ -11,6 +12,33 @@ import java.net.*;
 import java.util.concurrent.*;
 import org.json.*;
 public class Chat extends Activity {
+ void checkRelease(){
+  new Thread(()->{
+   try{
+    java.net.HttpURLConnection c=(java.net.HttpURLConnection)new URL("https://api.github.com/repos/egordev1/Cerebra-AI/releases/latest").openConnection();
+    c.setInstanceFollowRedirects(false);c.setConnectTimeout(5000);c.setReadTimeout(6000);c.setUseCaches(false);
+    c.setRequestProperty("User-Agent","CerebraAndroid");
+    if(c.getResponseCode()!=200)return;
+    JSONObject release=new JSONObject(new String(read(c.getInputStream()),"UTF-8"));
+    String tag=release.getString("tag_name");
+    if(!tag.matches("android-[0-9]{1,9}")||release.optBoolean("draft")||release.optBoolean("prerelease"))return;
+    int newer=Integer.parseInt(tag.substring(8));
+    if(newer<=getPackageManager().getPackageInfo(getPackageName(),0).versionCode)return;
+    JSONArray files=release.getJSONArray("assets");
+    for(int k=0;k<files.length();k++){
+     JSONObject f=files.getJSONObject(k);
+     if(!"Cerebra.apk".equals(f.getString("name"))||f.optLong("size")<10000)continue;
+     runOnUiThread(()->{
+      if(isFinishing()||isDestroyed())return;
+      AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Обновление Cerebra AI")
+       .setMessage("Доступна сборка "+newer+". Скачай APK с GitHub и подтверди установку в Android.")
+       .setCancelable(false).setNegativeButton("Выйти",(d,i)->finish()).setPositiveButton("Скачать",null).create();
+      dialog.show();dialog.getButton(-1).setOnClickListener(v->link("releases/download/"+tag+"/Cerebra.apk"));
+     });return;
+    }
+   }catch(Exception unavailable){/* Offline use stays available. */}
+  }).start();
+ }
  final ExecutorService exec=Executors.newSingleThreadExecutor();
  LinearLayout root,thread; ScrollView scroll; TextView status;EditText input;
  Net model; JSONArray history; SharedPreferences prefs;
@@ -138,9 +166,9 @@ public class Chat extends Activity {
    try{
     byte[] bytes=download("model.syn");Net n=new Net(bytes);
     String data=new String(download("data.tsv"),"UTF-8");
-    if(!n.answer("привет").contains("Cerebra")||!data.contains("\t"))throw new IOException();
-    for(String line:data.split("\n")){
-     String[] pair=line.split("\t");if(pair.length!=2||!n.answer(pair[0]).equals(pair[1].trim()))throw new IOException();
+    if(data.length()>500000||data.split("\n").length>5000||!n.answer("привет").contains("Cerebra")||!data.contains("\t"))throw new IOException();
+    long deadline=System.nanoTime()+12000000000L;for(String line:data.split("\n")){
+     if(System.nanoTime()>deadline||line.length()>8192)throw new IOException();String[] pair=line.split("\t");if(pair.length!=2||!n.answer(pair[0]).equals(pair[1].trim()))throw new IOException();
     }
     android.util.AtomicFile f=new android.util.AtomicFile(new File(getFilesDir(),"chat.syn"));
     FileOutputStream out=f.startWrite();try{out.write(bytes);f.finishWrite(out);}catch(IOException e){f.failWrite(out);throw e;}
@@ -156,7 +184,7 @@ public class Chat extends Activity {
   }).show();
  }
  public void onCreate(Bundle b){
-  super.onCreate(b);prefs=getSharedPreferences("private",0);selected=prefs.getInt("model",0);
+  super.onCreate(b);checkRelease();prefs=getSharedPreferences("private",0);selected=prefs.getInt("model",0);
   getWindow().setStatusBarColor(0xff0c1011);getWindow().setNavigationBarColor(0xff0c1011);
   icon=getApplicationInfo().icon;
   try{history=new JSONArray(prefs.getString("chat","[]"));}catch(Exception e){history=new JSONArray();}

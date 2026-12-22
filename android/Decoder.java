@@ -73,9 +73,9 @@ final class Decoder {
  String answer(String q){
   byte[] bytes=q.toLowerCase(Locale.ROOT).replaceAll("[?!.]+$","").trim().getBytes(UTF_8);
   if(bytes.length>510)return "Сократи вопрос до 510 байтов.";
-  int t=0;step(257,t++);for(byte b:bytes)step(b&255,t++);
+  long until=System.nanoTime()+30000000000L;int t=0;step(257,t++);for(byte b:bytes){if(System.nanoTime()>until)return "Превышено время ожидания.";step(b&255,t++);}
   int next=step(258,t++);ByteArrayOutputStream out=new ByteArrayOutputStream();
-  while(next<256&&out.size()<512&&t<1024){out.write(next);next=step(next,t++);}
+  while(next<256&&out.size()<512&&t<1024&&System.nanoTime()<until){out.write(next);next=step(next,t++);}
   return new String(out.toByteArray(),UTF_8).trim();
  }
 }
