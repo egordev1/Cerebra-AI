@@ -12,14 +12,14 @@ import java.net.*;
 import java.util.concurrent.*;
 import org.json.*;
 public class Chat extends Activity {
- static final int BUILD=5;
+ static final int BUILD=6;
  boolean checking;long checked;String releaseState="Проверить обновления";
  int latest=0;TextView banner;
  int latestCode()throws Exception{
   try{
    HttpURLConnection c=(HttpURLConnection)new URL(repo+"releases/latest").openConnection();
    c.setInstanceFollowRedirects(false);c.setConnectTimeout(5000);c.setReadTimeout(6000);c.setUseCaches(false);
-   c.setRequestProperty("User-Agent","CerebraAndroid/0.5");
+   c.setRequestProperty("User-Agent","CerebraAndroid/0.6");
    int rc=c.getResponseCode();String loc=c.getHeaderField("Location");c.disconnect();
    if(rc>=300&&rc<400&&loc!=null){
     int code=Guide.tag(loc.substring(loc.lastIndexOf('/')+1));
@@ -27,7 +27,7 @@ public class Chat extends Activity {
    }
   }catch(Exception ignored){}
   HttpURLConnection api=(HttpURLConnection)new URL("https://api.github.com/repos/egordev1/Cerebra-AI/releases/latest").openConnection();
-  api.setConnectTimeout(5000);api.setReadTimeout(6000);api.setUseCaches(false);api.setRequestProperty("User-Agent","CerebraAndroid/0.5");
+  api.setConnectTimeout(5000);api.setReadTimeout(6000);api.setUseCaches(false);api.setRequestProperty("User-Agent","CerebraAndroid/0.6");
   try{
    JSONObject r=new JSONObject(new String(read(api.getInputStream()),"UTF-8"));
    JSONArray files=r.getJSONArray("assets");
@@ -89,24 +89,11 @@ public class Chat extends Activity {
  void heading(LinearLayout list,String s){
   TextView t=label(s,13,gray);t.setPadding(dp(10),dp(22),dp(10),dp(5));list.addView(t);
  }
- void choose(){
-  Dialog d=sheet(false);LinearLayout list=page(d,false);
-  heading(list,"Модель для следующего ответа");
-  String[] hints={"Быстрая · обновляется с GitHub","1,19 млн параметров · на телефоне","5,13 млн параметров · на телефоне"};
-  for(int i=0;i<3;i++){
-   final int k=i;LinearLayout item=box(1);item.setPadding(dp(8),dp(5),dp(8),dp(8));
-   if(selected==i)bg(item,0xff293735);
-   item.addView(label("Synthesis "+names[i]+(selected==i?"   ✓":""),17,selected==i?mint:white));
-   TextView tip=label(hints[i],13,gray);tip.setPadding(dp(10),0,dp(8),dp(8));item.addView(tip);
-   item.setOnClickListener(v->{selected=k;prefs.edit().putInt("model",k).apply();refresh();d.dismiss();});list.addView(item,-1,-2);
-  }
-  action(d,list,"База знаний выбранной модели",this::knowledge);
- }
+ void choose(){luminaSettings();}
  void menu(){
   Dialog d=sheet(true);LinearLayout list=page(d,true);
   LinearLayout brand=box(0);brand.addView(avatar(44));brand.addView(label("Cerebra AI",21,white));list.addView(brand);
   action(d,list,"＋   Новый чат",()->switchChat(-1));
-  action(d,list,"База знаний",this::knowledge);
   heading(list,"Диалоги");
   if(history.length()>0){TextView t=label(history.optJSONArray(0).optString(0),15,white);t.setMaxLines(1);t.setEllipsize(android.text.TextUtils.TruncateAt.END);bg(t,0xff313135);list.addView(t,-1,-2);}
   if(archive.length()==0&&history.length()==0)list.addView(label("Пока нет сообщений",14,gray));
@@ -117,13 +104,9 @@ public class Chat extends Activity {
    if(busy)return;
    new AlertDialog.Builder(this).setMessage("Удалить только этот диалог?").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(a,b)->{history=new JSONArray();save();render();}).show();
   });
-  heading(list,"Обучение Nano");
-  list.addView(label(state,13,mint));
-  action(d,list,"Обновить веса",()->{update();toast("Проверяю веса Nano…");});
-  action(d,list,"Журнал обучения  ↗",()->link("actions/workflows/learn.yml"));
-  action(d,list,"История весов  ↗",()->link("commits/cerebra-weights/"));
-  action(d,list,"Источники  ↗",()->link("blob/cerebra-weights/sources.txt"));
-  heading(list,"Приложение  ·  0.5");
+  heading(list,"Lumina");
+  action(d,list,"Файлы модели · 1,12 ГБ",this::luminaSettings);
+  heading(list,"Приложение  ·  0.6");
   action(d,list,latest>BUILD?releaseState:"Проверить обновления",()->checkRelease(true));
   action(d,list,"Все выпуски  ↗",()->link("releases"));
  }
@@ -139,10 +122,67 @@ public class Chat extends Activity {
  }
  void bg(View v,int c){GradientDrawable g=new GradientDrawable();g.setColor(c);g.setCornerRadius(dp(22));v.setBackground(g);}
  final int mint=0xff87eed4,white=0xfff0f3f4,gray=0xff9aa7ad;
- final String[] names={"Nano","Mini","Core"};
+ final String[] names={"Nano","Mini","Core","Lumina"};
  final String repo="https://github.com/egordev1/Cerebra-AI/";
  int selected,loaded=-1;
  boolean busy;
+ // Access native handle only from the serial inference executor.
+ long luminaHandle;
+ final ExecutorService luminaNetwork=Executors.newSingleThreadExecutor();
+ volatile boolean luminaCancel;
+ boolean luminaDownloading;
+ int luminaPercent;
+ File luminaFile(){return Lumina.model(getFilesDir());}
+ String luminaStatus(){
+  if(!Lumina.AVAILABLE)return "Lumina · не поддерживается этой сборкой";
+  if(luminaDownloading)return "Lumina · загрузка "+luminaPercent+"%";
+  return Lumina.ready(luminaFile())?"Lumina · локальная модель":"Lumina · требуется загрузка 1,12 ГБ";
+ }
+ void closeLumina(){
+  if(luminaHandle!=0){long h=luminaHandle;luminaHandle=0;try{Lumina.close(h);}catch(RuntimeException|LinkageError e){android.util.Log.w("Cerebra","Lumina close failed",e);}}
+ }
+ void luminaSettings(){
+  if(!Lumina.AVAILABLE){toast("Lumina недоступна на этой сборке или архитектуре телефона");return;}
+  if(luminaDownloading){
+   new AlertDialog.Builder(this).setTitle("Загрузка Lumina").setMessage(luminaPercent+"%").setNegativeButton("Продолжить",null)
+    .setPositiveButton("Отменить загрузку",(d,w)->{luminaCancel=true;toast("Останавливаю загрузку…");}).show();return;
+  }
+  if(Lumina.ready(luminaFile())){
+   new AlertDialog.Builder(this).setTitle("Synthesis Lumina")
+    .setMessage("Qwen2.5-1.5B-Instruct (Apache 2.0), локальные ответы. Размер модели 1,12 ГБ. Весовая модель независима от экспериментальных систем обучения.")
+    .setNegativeButton("Закрыть",null)
+    .setPositiveButton("Удалить модель",(d,w)->{
+     if(busy){toast("Дождись завершения ответа");return;}
+     busy=true;refresh();exec.execute(()->{closeLumina();boolean deleted=luminaFile().delete();
+      runOnUiThread(()->{if(isDestroyed())return;busy=false;refresh();toast(deleted?"Модель удалена":"Не удалось удалить файл модели");});});
+    }).show();return;
+  }
+  new AlertDialog.Builder(this).setTitle("Загрузить Synthesis Lumina?")
+   .setMessage("Скачается 1,12 ГБ из Hugging Face на телефон. Рекомендуется Wi-Fi; мобильный интернет может расходовать тариф. Для загрузки нужно не менее 1,2 ГБ свободного места; для генерации нужна оперативная память. После загрузки ответы формируются локально, история не передаётся на сервер.")
+   .setNegativeButton("Не сейчас",null).setPositiveButton("Загрузить",(d,w)->startLuminaDownload()).show();
+ }
+ void startLuminaDownload(){
+  if(luminaDownloading||!Lumina.AVAILABLE||Lumina.ready(luminaFile()))return;
+  luminaDownloading=true;luminaCancel=false;luminaPercent=0;refresh();
+  luminaNetwork.execute(()->{
+   String result="Модель Lumina готова";
+   try{Lumina.download(luminaFile(),p->runOnUiThread(()->{if(!isDestroyed()){luminaPercent=p;refresh();}}),()->luminaCancel);}
+   catch(Exception e){android.util.Log.w("Cerebra","Lumina download failed",e);result=luminaCancel?"Загрузка отменена":"Не удалось загрузить Lumina. Проверь интернет и свободное место.";}
+   final String message=result;
+   runOnUiThread(()->{if(isDestroyed())return;luminaDownloading=false;refresh();toast(message);});
+  });
+ }
+ String askLumina(String prompt){
+  try{
+   if(luminaHandle==0)luminaHandle=Lumina.open(luminaFile().getAbsolutePath(),Lumina.CONTEXT,Math.max(1,Math.min(4,Runtime.getRuntime().availableProcessors())));
+   if(luminaHandle==0)throw new IllegalStateException("Model load failed");
+   String answer=Lumina.reply(luminaHandle,prompt,Lumina.MAX_TOKENS);
+   if(answer==null||answer.trim().isEmpty())throw new IllegalStateException("Empty model output");
+   return answer.trim();
+  }catch(RuntimeException|LinkageError e){
+   android.util.Log.w("Cerebra","Lumina inference failed",e);closeLumina();return "Не удалось выполнить запрос Lumina. Возможно, не хватает оперативной памяти.";
+  }
+ }
  Decoder decoder;
  TextView picker,go;
  String examples="",fixed="",state="Загрузка…";
@@ -179,14 +219,25 @@ public class Chat extends Activity {
   for(int i=0;i<history.length();i++){JSONArray p=history.optJSONArray(i);if(p!=null)add(p.optString(0),p.optString(1),p.optString(2));}
  }
  void refresh(){
-  picker.setText("Cerebra  "+names[selected]+"  ⌄");picker.setEnabled(!busy);
-  status.setVisibility(busy?View.VISIBLE:View.GONE);status.setText(busy?"Генерация…":selected==0?state:"Встроенная модель · 51 пример");
+  picker.setText("Cerebra  Lumina");picker.setEnabled(!busy);
+  status.setVisibility(busy||selected==3?View.VISIBLE:View.GONE);status.setText(busy?"Генерация…":selected==3?luminaStatus():selected==0?state:"Встроенная модель · 51 пример");
   go.setEnabled(!busy);go.setAlpha(busy?.45f:1f);
  }
  void send(String raw){
   String q=raw.trim();if(busy||q.isEmpty())return;
-  int id=selected;Net nano=model;if(nano==null){status.setVisibility(View.VISIBLE);status.setText("Подожди загрузку Nano");return;}
+  int id=selected;Net nano=model;
+  if(id==3&&(!Lumina.AVAILABLE||!Lumina.ready(luminaFile()))){luminaSettings();return;}
+  if(id!=3&&nano==null){status.setVisibility(View.VISIBLE);status.setText("Подожди загрузку Nano");return;}
   String rows=id==0?examples:fixed;
+  final String prompt;
+  if(id==3){
+   ArrayList<String[]> prior=new ArrayList<>();
+   for(int i=Math.max(0,history.length()-3);i<history.length();i++){
+    JSONArray prev=history.optJSONArray(i);
+    if(prev!=null&&"Lumina".equals(prev.optString(2)))prior.add(new String[]{prev.optString(0),prev.optString(1)});
+   }
+   try{prompt=Lumina.prompt(q,prior);}catch(IllegalArgumentException ex){toast(ex.getMessage());return;}
+  }else prompt=null;
   busy=true;refresh();input.setText("");
   if(history.length()==0)thread.removeAllViews();
   TextView pending=label(q,16,white);bg(pending,0xff2b2b2e);
@@ -195,8 +246,10 @@ public class Chat extends Activity {
   exec.execute(()->{
    String a;
    try{
-    if(id==0)a=Guide.reply(q,names[id],rows,nano::answer);
+    if(id==3){decoder=null;loaded=-1;a=askLumina(prompt);}
+    else if(id==0){closeLumina();a=Guide.reply(q,names[id],rows,nano::answer);}
     else{
+     closeLumina();
      a=Guide.reply(q,names[id],rows,k->{
        try{
         if(loaded!=id){loaded=-1;decoder=null;decoder=new Decoder(getAssets().open(id==1?"mini.bin":"core.bin"),id==1?128:256,id==1?5:6);loaded=id;}
@@ -220,6 +273,7 @@ public class Chat extends Activity {
   catch(Exception e){Toast.makeText(this,"Нет браузера",Toast.LENGTH_SHORT).show();}
  }
  void knowledge(){
+  if(selected==3){luminaSettings();return;}
   final String source=selected==0?examples:fixed;
   if(source.isEmpty()){Toast.makeText(this,"Загружаю примеры",Toast.LENGTH_SHORT).show();return;}
   Dialog d=new Dialog(this,android.R.style.Theme_Material_NoActionBar);
@@ -277,7 +331,7 @@ public class Chat extends Activity {
   });
  }
  public void onCreate(Bundle b){
-  super.onCreate(b);prefs=getSharedPreferences("private",0);selected=prefs.getInt("model",0);
+  super.onCreate(b);prefs=getSharedPreferences("private",0);selected=3;prefs.edit().putInt("model",3).apply();
   getWindow().setStatusBarColor(0xff141415);getWindow().setNavigationBarColor(0xff141415);
   icon=getApplicationInfo().icon;
   try{history=new JSONArray(prefs.getString("chat","[]"));}catch(Exception e){history=new JSONArray();}
@@ -293,19 +347,13 @@ public class Chat extends Activity {
   status=label("",12,gray);status.setPadding(0,0,0,dp(6));status.setGravity(Gravity.CENTER);root.addView(status);
   scroll=new ScrollView(this);thread=box(1);scroll.addView(thread);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
   LinearLayout bottom=box(0);bg(bottom,0xff272729);bottom.setPadding(dp(6),dp(6),dp(6),dp(6));root.addView(bottom);
-  input=new EditText(this);input.setHint("Спросить Cerebra");input.setTextSize(16);input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);input.setMaxLines(5);input.setBackground(null);input.setPadding(dp(10),dp(8),dp(6),dp(8));input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(400)});
-  TextView plus=label("≡",21,gray);plus.setContentDescription("База знаний");plus.setOnClickListener(v->knowledge());bottom.addView(plus);bottom.addView(input,new LinearLayout.LayoutParams(0,-2,1));go=label("↑",20,0xff102120);go.setGravity(Gravity.CENTER);go.setPadding(0,0,0,0);go.setContentDescription("Отправить");bg(go,white);((GradientDrawable)go.getBackground()).setShape(GradientDrawable.OVAL);bottom.addView(go,dp(44),dp(44));
+  input=new EditText(this);input.setHint("Спросить Lumina");input.setTextSize(16);input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE|android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);input.setMaxLines(5);input.setBackground(null);input.setPadding(dp(10),dp(8),dp(6),dp(8));input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(400)});
+  TextView plus=label("≡",21,gray);plus.setContentDescription("Файлы модели");plus.setOnClickListener(v->luminaSettings());bottom.addView(plus);bottom.addView(input,new LinearLayout.LayoutParams(0,-2,1));go=label("↑",20,0xff102120);go.setGravity(Gravity.CENTER);go.setPadding(0,0,0,0);go.setContentDescription("Отправить");bg(go,white);((GradientDrawable)go.getBackground()).setShape(GradientDrawable.OVAL);bottom.addView(go,dp(44),dp(44));
   go.setOnClickListener(v->send(input.getText().toString()));
 
   render();refresh();
-  exec.execute(()->{try{
-   String fixedData=new String(read(getAssets().open("fixed.tsv")),"UTF-8");
-   String data=new String(read(getAssets().open("data.tsv")),"UTF-8");
-   Net n;
-   try{n=new Net(read(openFileInput("chat.syn")));data=prefs.getString("data",data);}catch(Exception e){n=new Net(read(getAssets().open("model.syn")));}
-   final Net local=n;final String rows=data;
-   runOnUiThread(()->{model=local;fixed=fixedData;examples=rows;update();});
-  }catch(Exception e){runOnUiThread(()->{status.setVisibility(View.VISIBLE);status.setText("Ошибка загрузки модели");});}});
+
  }
- protected void onDestroy(){exec.shutdownNow();network.shutdownNow();super.onDestroy();}
+ protected void onDestroy(){luminaCancel=true;luminaNetwork.shutdownNow();exec.execute(this::closeLumina);exec.shutdown();network.shutdownNow();super.onDestroy();}
 }
+
