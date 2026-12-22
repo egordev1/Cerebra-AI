@@ -1,0 +1,9 @@
+{
+  "experiment": "Own Lumina 20M function-preserving expansion",
+  "source_v6_run": 51137926758,
+  "parameters": 19969600,
+  "source_layers": 7,
+  "new_layers": 8,
+  "minimum_optimizer_seconds": 1200,
+  "production_deployment": false
+}
