@@ -33,12 +33,16 @@ jobs:
         run: |
           pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           pip install numpy==2.2.6
+      - name: Download pinned public human dialogue data (not model weights)
+        run: |
+          curl -fL --retry 2 'https://huggingface.co/datasets/OpenAssistant/oasst1/resolve/a4992e1595393714c9e6c567b1ed645bbf7d00ee/2023-04-12_oasst_ready.messages.jsonl.gz' -o human.jsonl.gz
+          echo '286a6e9a5a413b3272ae9c0b5a20d327983dea1c24342ae28cb244a6da65185c  human.jsonl.gz' | sha256sum -c
       - name: Continue own Lumina checkpoint
         run: |
           set -eu
           BASE=$(find previous -name lumina-base.pt -type f | head -1)
           test -n "$BASE"
-          python -m lumina.train --resume "$BASE" --pretrain-steps 2000 --dialog-steps 1400 --out lumina-output
+          python -m lumina.train --resume "$BASE" --pretrain-steps 4000 --dialog-steps 2400 --human-data human.jsonl.gz --out lumina-output
       - uses: actions/checkout@v4
         with:
           ref: lumina-serving
