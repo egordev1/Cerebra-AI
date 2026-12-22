@@ -1,12 +1,8 @@
 name: Cerebra Nano · training
 run-name: Nano · ${{ github.event_name }} · ${{ github.run_number }}
+# Legacy Nano retained for archival/manual use only.
 on:
-  push:
-    branches: [main]
-    paths: [".github/workflows/learn.yml", "trainer/**"]
   workflow_dispatch:
-  schedule:
-    - cron: '*/5 * * * *'
 permissions:
   contents: write
   actions: read
