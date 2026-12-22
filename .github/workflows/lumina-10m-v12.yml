@@ -1,0 +1,78 @@
+name: Synthesis Lumina 10M V12 grounded instructions
+on:
+  push:
+    branches: [lumina-10m-v12]
+    paths: ['.github/workflows/lumina-10m-v12.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+concurrency: lumina-v12-training
+jobs:
+  train:
+    if: github.ref == 'refs/heads/lumina-10m-v12'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      PIN_ARTIFACT: '17605505522'
+      PIN_RUN: '51188253355'
+      PIN_COMMIT: 'e9138f47d87c68903cb31c0672d4b523a89c9c68'
+      PIN_ARCHIVE: 'ba4537f39db6f7da73abd0ef9b75e6c2387f9272aed2a950ce5d7df6785d38d3'
+      PIN_HUMAN: '0b22f1d702f9c6f9b25de04c9edd1cd0bb13e12c515f7e554416bdcde83bf2a2'
+      PIN_TATOEBA: '139733b9ff578032cd0f92bb4b4833d85c8cc47de03c77a573da45bae1726484'
+      PIN_TYDI: 'f6eb7e3460ebb18ae1c2d1afb0a682b9674e308178d22a0463fe7d8ddaa282f5'
+      PIN_INSTRUCTIONS: 'd172f1868721f0c95e6b6e4565ecfae97cbbc26e952876ba8fd68bb25385fa54'
+      PIN_BLOCKED: '28c5c2365cffcee5c3b6d33574ee23b27bd5fd2d6a639caa5bdd707c7f431dc4'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Fetch exact archived original V11 grammar candidate and V6 anchor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PIN_ARTIFACT" > "$RUNNER_TEMP/v11-meta.json"
+          python - <<'PY'
+          import json,os,pathlib
+          m=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"v11-meta.json").read_text())
+          assert m["id"]==int(os.environ["PIN_ARTIFACT"]) and m["workflow_run"]["id"]==int(os.environ["PIN_RUN"])
+          assert m["workflow_run"]["head_sha"]==os.environ["PIN_COMMIT"]
+          assert m["digest"]=="sha256:"+os.environ["PIN_ARCHIVE"] and not m["expired"]
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PIN_ARTIFACT/zip" > "$RUNNER_TEMP/v11.zip"
+          echo "$PIN_ARCHIVE  $RUNNER_TEMP/v11.zip" | sha256sum -c
+          python - <<'PY'
+          import zipfile,pathlib,os
+          d=pathlib.Path(os.environ["RUNNER_TEMP"]);target=d/"previous";target.mkdir()
+          with zipfile.ZipFile(d/"v11.zip") as z:
+              for n in ("candidate-dialog.pt","lumina10-dialog-weights.pt","v1-rollback.pt","lumina10-base.pt","tokenizer.json","train-dialogues.json","effective-corpus.jsonl","tatoeba-ru-neutral.jsonl","tatoeba-manifest.json"):
+                  z.extract(n,target)
+          PY
+          echo "$PIN_HUMAN  lumina10m/v10-data/oasst_ru_reviewed.json" | sha256sum -c
+          echo "$PIN_TATOEBA  $RUNNER_TEMP/previous/tatoeba-ru-neutral.jsonl" | sha256sum -c
+          echo "$PIN_BLOCKED  lumina10m/v11-data/blocked.json" | sha256sum -c
+      - name: Prepare exact licensed grounded instruction datasets and heldout groups
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --max-time 120 'https://huggingface.co/datasets/khalidalt/tydiqa-goldp/resolve/7d69b53c9c8187ae7e21d8441362efa1a7e3013d/train/russian-train.jsonl' -o "$RUNNER_TEMP/tydiqa-russian-train.jsonl"
+          echo "$PIN_TYDI  $RUNNER_TEMP/tydiqa-russian-train.jsonl" | sha256sum -c
+          python lumina10m/prepare_qa.py --tydi "$RUNNER_TEMP/tydiqa-russian-train.jsonl" --tatoeba "$RUNNER_TEMP/previous/tatoeba-ru-neutral.jsonl" --blocked lumina10m/v11-data/blocked.json --out "$RUNNER_TEMP/instructions"
+          echo "$PIN_INSTRUCTIONS  $RUNNER_TEMP/instructions/instruction-v12.jsonl" | sha256sum -c
+      - name: Actual V12 own instruction and grammar training (25 optimizer minutes)
+        run: |
+          pip install pyarrow==19.0.1 numpy==2.3.5
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m lumina10m.v12_train --previous "$RUNNER_TEMP/previous" --natural lumina10m/v10-data/oasst_ru_reviewed.json --sentences "$RUNNER_TEMP/previous/tatoeba-ru-neutral.jsonl" --instructions "$RUNNER_TEMP/instructions/instruction-v12.jsonl" --out lumina-v12-output --min-seconds 1500 --max-steps 40000 --eval-every 1000 --threads 2
+          cp lumina10m/v10-data/{NOTICE-OASST.txt,OASST-LICENSE.txt,oasst_ru_reviewed.json} lumina-v12-output/
+          cp lumina10m/v11-data/NOTICE-TATOEBA.txt "$RUNNER_TEMP/previous/"{tatoeba-ru-neutral.jsonl,tatoeba-manifest.json} lumina-v12-output/
+          cp lumina10m/v12-data/{NOTICE-TYDIQA.txt,TYDIQA-LICENSE.txt} "$RUNNER_TEMP/instructions/"{instruction-v12.jsonl,instruction-manifest.json} lumina-v12-output/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Lumina-10M-grounded-instructions-1.2
+          path: lumina-v12-output/
+          retention-days: 7
+          if-no-files-found: error
