@@ -1,0 +1,62 @@
+name: Synthesis Lumina 10M V6 language-first
+on:
+  push:
+    branches: [lumina-10m-v6]
+    paths: [lumina10m/start-v6.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: lumina-10m-v6-language
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51123802177
+          name: Lumina-10M-continued-0.4
+          path: previous-v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51133381313
+          name: Lumina-10M-dialogue-0.5
+          path: previous-v5
+      - name: Verify own archived weights, BPE, attributed V4 data and rejected V5 comparator
+        run: |
+          set -eu
+          echo 'b4abf4f6044dbb38d460e95c460586953b28142cb7d6844a66f4047e0fb20d77  previous-v4/lumina10-base.pt' | sha256sum -c
+          echo '691ddaf275c18b58102a4ea022353d8788e62b567e79d8a7c7be919d227edeb8  previous-v4/lumina10-dialog-weights.pt' | sha256sum -c
+          echo '42534fbbef1620b2c1ebc1e31608463c6315d3be192ab0bbb0ff65638481517a  previous-v4/tokenizer.json' | sha256sum -c
+          echo '6157d7e5035d97c185cd61dd2e0d884994c667431376f1c0625446acc8cf9e09  previous-v4/train-dialogues.json' | sha256sum -c
+          echo '5ad831555ee5432fdcb7ed7087d5b502f4733a7d59439e97fb94ff966e1d89f4  previous-v4/grounded-sources.json' | sha256sum -c
+          echo 'f1767e2204803f3e8bb2908a4ceea4991e428d789d2fa6268fb9bcf7b35a0a52  previous-v4/corpus.jsonl' | sha256sum -c
+          echo 'd911b7995b7eeb4ee0900e81c796d1b422a03eddd0037f0f300350a45928a5d7  previous-v4/effective-corpus.jsonl' | sha256sum -c
+          echo '1b5dc85ae91c08a931544cf069d75db4cf588bc4f98213b174ea569eb0aec513  previous-v5/candidate-dialog.pt' | sha256sum -c
+          echo 'cac5b09a36b06fc2851f75db3c7451d4d1f83022b365bea611f5472564f393d6  previous-v5/train-dialogues.json' | sha256sum -c
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6
+      - name: Add independent attributed public Russian texts, dedup against all V4 material
+        run: |
+          set -eu
+          python -m lumina10m.extra_corpus --previous previous-v4/corpus.jsonl --out corpus-v6-extra.jsonl --max-docs 6000 --max-bytes 20000000 --mdn-seconds 0 --download-seconds 360 --scan-seconds 480
+          test "$(wc -c < corpus-v6-extra.jsonl)" -gt 2000000
+      - name: Language-first, minimum 20 minutes actual optimizer time, then gated dialogue SFT
+        run: |
+          python -m lumina10m.v6_train --previous-v4 previous-v4 --previous-v5 previous-v5 --fresh-corpus corpus-v6-extra.jsonl --out lumina10-v6 --min-train-seconds 1200 --min-steps 6500 --max-train-seconds 1650 --max-steps 12000 --sft-steps 700 --eval-every 500
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Lumina-10M-language-0.6
+          path: lumina10-v6/
+          retention-days: 7
+          if-no-files-found: warn
