@@ -22,7 +22,7 @@ jobs:
           python-version: '3.11'
       - run: pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
       - run: python gen2/synthesis.py --epochs 60
-      - run: python gen2/synthesis.py --size core --epochs 4 --out core.pt
+      - run: python gen2/synthesis.py --size core --epochs 50 --out core.pt
       - uses: actions/upload-artifact@v4
         with:
           name: Synthesis-2-lab
