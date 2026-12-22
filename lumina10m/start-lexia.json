@@ -9,5 +9,7 @@
     "C++",
     "Python auxiliary"
   ],
-  "production_deployment": false
+  "production_deployment": false,
+  "retry": 1,
+  "reason": "Native reference harness runtime setup before optimizer fixed, no training occurred first run"
 }
