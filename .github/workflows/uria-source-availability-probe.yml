@@ -1,0 +1,28 @@
+name: Uria source availability only
+on:
+  push:
+    branches: [uria-source-availability-probe]
+    paths:
+      - .github/workflows/uria-source-availability-probe.yml
+      - uria/source-probe/availability_probe.py
+      - uria/source-probe/approved-probe-urls.json
+permissions:
+  contents: read
+jobs:
+  availability:
+    if: github.repository == 'egordev1/Cerebra-AI' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm standard public runner
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$(nproc)" -eq 4
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exact two public endpoint availability checks, no retries
+        working-directory: uria/source-probe
+        run: timeout --signal=TERM --kill-after=5s 45 python3 availability_probe.py

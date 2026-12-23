@@ -1,0 +1,23 @@
+[
+  {
+    "name": "nps_jpeg",
+    "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Images/09198.jpg",
+    "allowed_hosts": [
+      "www.nps.gov"
+    ],
+    "source": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Page.htm",
+    "rights": "NPS archive public-domain terms, credit NPS; availability-only, no corpus download"
+  },
+  {
+    "name": "pd12m_metadata",
+    "url": "https://huggingface.co/datasets/Spawning/PD12M/resolve/main/metadata/pd12m.000.parquet",
+    "allowed_hosts": [
+      "huggingface.co",
+      "cdn-lfs.huggingface.co",
+      "cdn-lfs-us-1.hf.co",
+      "cas-bridge.xethub.hf.co"
+    ],
+    "source": "https://registry.opendata.aws/pd12m/",
+    "rights": "metadata availability only; every individual future image license to verify separately"
+  }
+]
