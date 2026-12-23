@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T15:47:48.156947Z",
+  "as_of_utc": "2026-12-23T18:55:00Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -2057,6 +2057,47 @@
           "digest": "sha256:5b38831b9b7e508b450c5c8e7500d4ace0ebd8928deb8b989041a7fcbe09cedd",
           "expired": false,
           "expires_at": "2026-12-30T18:01:16Z"
+        }
+      ]
+    },
+    {
+      "model": "Uria",
+      "marker": "AE128_TRAIN_COMPLETE",
+      "schema": "uria_ae",
+      "status": "completed",
+      "training_loop_minutes": null,
+      "version": "AE native128 (R1)",
+      "run_id": 51411136172,
+      "job_id": 158855306935,
+      "conclusion": "failure",
+      "final_utc": null,
+      "optimizer_minutes": null,
+      "steps": null,
+      "test": "37/56 источников совпали по SHA; проверка остановлена до оптимизатора из-за несовпадения байтов/SHA. 0 шагов, без кандидата.",
+      "decision": "Не обучалась"
+    },
+    {
+      "model": "Uria",
+      "marker": "AE128_TRAIN_COMPLETE",
+      "schema": "uria_ae",
+      "status": "completed",
+      "training_loop_minutes": null,
+      "version": "AE native128 (R2)",
+      "run_id": 51412078271,
+      "job_id": 158858563993,
+      "conclusion": "success",
+      "final_utc": "2026-12-23T18:54:52.7371038Z",
+      "optimizer_minutes": 0.09172747138333151,
+      "steps": 300,
+      "test": "Только реконструкция 128×128, не генерация. 124932 параметра, 59/61 точных фото. Независимые 16: PSNR17,60 против24,15; SSIM0,540 против0,771; края×1,259; слепая узнаваемость11/16 против16/16, предпочтение0/16. Строгий допуск не пройден.",
+      "decision": "Эксперимент не принят, без генерации и развёртывания",
+      "artifacts": [
+        {
+          "id": 17695137870,
+          "name": "Uria-native128-AE-reconstruction-candidate-R2",
+          "digest": "sha256:c7e68fe78428c5135e562da9dc09e23d44cde3acca55c7fa416f326c6b4baa1d",
+          "expired": false,
+          "expires_at": "2026-12-24T18:54:53Z"
         }
       ]
     }
