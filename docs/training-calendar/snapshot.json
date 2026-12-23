@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T13:59:06.272765Z",
+  "as_of_utc": "2026-12-23T15:14:58.825190Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -1749,14 +1749,43 @@
       "job_id": 158642354681,
       "marker": "URIA_V25_FINAL",
       "schema": "uria",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "final_utc": null,
       "optimizer_minutes": null,
       "training_loop_minutes": null,
       "steps": null,
-      "test": "Эксперимент нативных 512px, родитель V24 выбран независимым DEV (1 против0 V22); обучение выполняется; не в итогах.",
-      "decision": "Ожидает проверки"
+      "test": "Нативные 512px: обучение завершило 74 шага/35,2854 мин, best DEV40; DEV1→1, не допущен. CI итоговая оценка timeout124: два теста завершены, оба не прошли. Третий локально восстановлен из точного FP16 (99,63 с), тоже не прошёл. V24 128px 3/3; V25 нативный512 0/3 строгих прокси. Не включён в сумму успешных версий.",
+      "decision": "Веса и частичный результат CI сохранены; независимая проверка завершена, не развёрнута",
+      "artifacts": [
+        {
+          "id": 17676781743,
+          "name": "Uria-V25-native512-raw-samples",
+          "expired": false,
+          "expires_at": "2026-12-30T15:11:08Z",
+          "digest": "sha256:e3c217a5f56aaf9a5a757f915ed42c6b4d1495585f413a9580fb8cb6fc60c9a9"
+        },
+        {
+          "id": 17674770304,
+          "name": "Uria-V25-native512-best-and-final-fp16",
+          "expired": false,
+          "expires_at": "2026-12-24T14:46:02Z",
+          "digest": "sha256:4d2a9711ba4ac0c9f8e428e1266c55747e90ffd3a70b97801af221f5fa5adfca"
+        }
+      ],
+      "recovery": {
+        "source_status": "failure",
+        "final_checkpoint_steps": 74,
+        "best_checkpoint_steps": 40,
+        "actual_training_loop_seconds": 2117.1233713300007,
+        "artifact_sha256": "4d2a9711ba4ac0c9f8e428e1266c55747e90ffd3a70b97801af221f5fa5adfca",
+        "best_checkpoint_sha256": "a7dc1012bb713c9b0236115993b37a2bbbd47234dc47eaadecbb86b82f8a8e09",
+        "final_checkpoint_sha256": "aea61ee976837c2b96d965566601f1b6da6ce2ace5bc0e2975bd8fd0d371c927",
+        "independent_eval_seconds": 99.62530399399998,
+        "native512_strict_proxy": "0/3",
+        "ci_completed_fixed_trained": "2/3",
+        "local_recovery": "1/3"
+      }
     },
     {
       "model": "Lumina",
@@ -1765,13 +1794,38 @@
       "job_id": 158642454329,
       "marker": "V22_FINAL_SUMMARY",
       "schema": "lumina",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T14:50:20.7557774Z",
+      "optimizer_minutes": 30.002772096033333,
+      "training_loop_minutes": null,
+      "steps": 2535,
+      "test": "19 969 600 параметров; диагностика: свободный аудит2/10, операции46/200, TyDi2/136, контекст35/72, естественный контекст0/72. Нет прошедшего DEV-кандидата.",
+      "decision": "V6 сохранена: нет допустимого DEV-кандидата",
+      "artifacts": [
+        {
+          "id": 17673937473,
+          "name": "Lumina-20M-depth-growth-2.2",
+          "expired": false,
+          "expires_at": "2026-12-30T14:50:21Z",
+          "digest": "sha256:1ee24ba786c9f31cafdb72e1e9d89a2fa2a3dc46f39780404bd8ba905e30855c"
+        }
+      ]
+    },
+    {
+      "model": "Uria",
+      "version": "V26",
+      "run_id": 51365683036,
+      "job_id": 158697141027,
+      "marker": "URIA_V26_FINAL",
+      "schema": "uria",
       "status": "in_progress",
       "conclusion": null,
       "final_utc": null,
       "optimizer_minutes": null,
       "training_loop_minutes": null,
       "steps": null,
-      "test": "Эксперимент расширения 19 969 600 параметров, глубина 7→15; обучение продолжается, итоговых метрик нет.",
+      "test": "В процессе: отдельный нативный128 иллюстративный эксперимент персонажа-шишки, не фото. Не включён в итог.",
       "decision": "Ожидает проверки"
     }
   ],
