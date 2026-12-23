@@ -1,5 +1,5 @@
 /**
- * Synthesis Verity 0.1: conservative, read-only report critic.
+ * Synthesis Hidi 0.1 (formerly Verity): conservative, read-only report critic.
  * No generated code execution, network, model writes, deployment or tool calls.
  * Input JSON: {model, version, run_id, report}; report uses emitted report schema.
  * Rule evidence is not a causal diagnosis or a learned model.
