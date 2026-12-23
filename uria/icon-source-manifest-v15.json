@@ -1,0 +1,802 @@
+[
+  {
+    "label": "дом",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "1f3e0",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/1f3e0.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "4a3ff7cc7a31c7623d0bc52bc2844ef31477092c400e9aae58e27dda38af07c6",
+    "file": "twemoji-1f3e0.rgba.png",
+    "size": [
+      63,
+      66
+    ]
+  },
+  {
+    "label": "дом",
+    "source": "noto",
+    "split": "train",
+    "asset": "1f3e0",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f3e0/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "6bde40d9c8046b4e774dafdaaaa935d13ccfa06cc2fd35042548783c21a5489e",
+    "file": "noto-1f3e0.rgba.png",
+    "size": [
+      121,
+      120
+    ]
+  },
+  {
+    "label": "дом",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "1f3e1",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/1f3e1.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "7006de5e14de343f7877d812da0aebe60f86dafceb51c92a51e789985c48285c",
+    "file": "twemoji-1f3e1.rgba.png",
+    "size": [
+      72,
+      66
+    ]
+  },
+  {
+    "label": "дом",
+    "source": "noto",
+    "split": "train",
+    "asset": "1f3e1",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f3e1/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "44c68a18562340fb485297b61ec198461a897d08f643f9db32b4badce3270823",
+    "file": "noto-1f3e1.rgba.png",
+    "size": [
+      122,
+      114
+    ]
+  },
+  {
+    "label": "дом",
+    "source": "fluent",
+    "split": "heldout",
+    "asset": "house",
+    "ext": "svg",
+    "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/House/Color/house_color.svg",
+    "license": "MIT",
+    "author": "Microsoft Corporation",
+    "sha256": "19a59311287d1664c05f8a1a5e4c51674cdde8c4f4cb8fd696df9e3acb7fff38",
+    "file": "fluent-house.rgba.png",
+    "size": [
+      115,
+      109
+    ]
+  },
+  {
+    "label": "дерево",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "1f332",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/1f332.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "d35c71758cd923410540882660c3cbcbeaab510e140a09c23b2668a6fec52703",
+    "file": "twemoji-1f332.rgba.png",
+    "size": [
+      60,
+      72
+    ]
+  },
+  {
+    "label": "дерево",
+    "source": "noto",
+    "split": "train",
+    "asset": "1f332",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f332/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "3189e48d6d3aac0948743a0ff050017267905948ac2141a2c406aee38e4f770e",
+    "file": "noto-1f332.rgba.png",
+    "size": [
+      107,
+      120
+    ]
+  },
+  {
+    "label": "дерево",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "1f333",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/1f333.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "e242fb8d5bc9d9d0365d1cdea3ea7a2636e22a4f4e6dc2509fc090498759cc10",
+    "file": "twemoji-1f333.rgba.png",
+    "size": [
+      64,
+      72
+    ]
+  },
+  {
+    "label": "дерево",
+    "source": "noto",
+    "split": "train",
+    "asset": "1f333",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f333/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "9e1a171b2d64100143265e7df251f4f74d598d84f904e807a7f02f1bb837ef8b",
+    "file": "noto-1f333.rgba.png",
+    "size": [
+      109,
+      122
+    ]
+  },
+  {
+    "label": "дерево",
+    "source": "fluent",
+    "split": "heldout",
+    "asset": "deciduous_tree",
+    "ext": "svg",
+    "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Deciduous%20tree/Color/deciduous_tree_color.svg",
+    "license": "MIT",
+    "author": "Microsoft Corporation",
+    "sha256": "7c5e9e2f82863914061116fdd2b36e33299057155f8e90f1bd03b8b58836e4be",
+    "file": "fluent-deciduous_tree.rgba.png",
+    "size": [
+      92,
+      113
+    ]
+  },
+  {
+    "label": "гора",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "26f0",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/26f0.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "55d2e99f4d01b03a6a1d815db34286e90d632f2e07353a0978fefabb0e9ae3ca",
+    "file": "twemoji-26f0.rgba.png",
+    "size": [
+      72,
+      68
+    ]
+  },
+  {
+    "label": "гора",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "1f3d4",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/1f3d4.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "a257670f3069353c1bd3ed5d47d5269fd192bc3a4c38e15b7615380e52d2c63c",
+    "file": "twemoji-1f3d4.rgba.png",
+    "size": [
+      72,
+      68
+    ]
+  },
+  {
+    "label": "гора",
+    "source": "noto",
+    "split": "train",
+    "asset": "1f3d4",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f3d4/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "04e27209887a3794b0b318f63a2fe7edda62fadab9d53fed5076b017f6b46075",
+    "file": "noto-1f3d4.rgba.png",
+    "size": [
+      120,
+      105
+    ]
+  },
+  {
+    "label": "гора",
+    "source": "fluent",
+    "split": "heldout",
+    "asset": "mountain",
+    "ext": "svg",
+    "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Mountain/Color/mountain_color.svg",
+    "license": "MIT",
+    "author": "Microsoft Corporation",
+    "sha256": "c02ea32f4c1e756eca0b9dc77b1aebd2e48e81f368c68bf45165c3fc1723b936",
+    "file": "fluent-mountain.rgba.png",
+    "size": [
+      114,
+      104
+    ]
+  },
+  {
+    "label": "солнце",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "2600",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/2600.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "b39314735b047ac70961be0a361e4335a076cb3cc8afd22ab720ec22e88a9d0d",
+    "file": "twemoji-2600.rgba.png",
+    "size": [
+      72,
+      72
+    ]
+  },
+  {
+    "label": "солнце",
+    "source": "noto",
+    "split": "train",
+    "asset": "2600",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/2600/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "822abba4f2e39d9059d85964116b1f9300e04320ee1a9e5af09831bf2f8c82df",
+    "file": "noto-2600.rgba.png",
+    "size": [
+      124,
+      124
+    ]
+  },
+  {
+    "label": "солнце",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "1f31e",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/1f31e.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "08280a0c75cb923a5cee63c62b443dd9b924d1726dc2ebded9d31448f5c84575",
+    "file": "twemoji-1f31e.rgba.png",
+    "size": [
+      72,
+      72
+    ]
+  },
+  {
+    "label": "солнце",
+    "source": "noto",
+    "split": "train",
+    "asset": "1f31e",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f31e/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "0acc8479fc35bc74c724d8a334112c13af10c79c539b2fe0cc0e8a224dda66a5",
+    "file": "noto-1f31e.rgba.png",
+    "size": [
+      126,
+      126
+    ]
+  },
+  {
+    "label": "солнце",
+    "source": "fluent",
+    "split": "heldout",
+    "asset": "sun",
+    "ext": "svg",
+    "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Sun/Color/sun_color.svg",
+    "license": "MIT",
+    "author": "Microsoft Corporation",
+    "sha256": "d0540f2589e41ceb725db6a36b8f691a301b3c7e9de9ed98772b2adf501328a7",
+    "file": "fluent-sun.rgba.png",
+    "size": [
+      110,
+      114
+    ]
+  },
+  {
+    "label": "машина",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "1f697",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/1f697.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "7dadbe94d34dd81e2d146075dc409de0a4b05c4268785e2d61a738b7dd804f55",
+    "file": "twemoji-1f697.rgba.png",
+    "size": [
+      72,
+      42
+    ]
+  },
+  {
+    "label": "машина",
+    "source": "noto",
+    "split": "train",
+    "asset": "1f697",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f697/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "0ed788aa0d922d69a031b7ece7e862e254b9cd07e3c7e6974e0f5ac5694cb549",
+    "file": "noto-1f697.rgba.png",
+    "size": [
+      123,
+      78
+    ]
+  },
+  {
+    "label": "машина",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "1f698",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/1f698.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "15dfaf7ba8ccfe1455c235debb12a93b335112c9738aee81d8c9dd0a45db1d9c",
+    "file": "twemoji-1f698.rgba.png",
+    "size": [
+      72,
+      62
+    ]
+  },
+  {
+    "label": "машина",
+    "source": "noto",
+    "split": "train",
+    "asset": "1f698",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f698/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "abf64bf7676d0c2762d7910fb1dfc29293a659c18a1282bba582fb32d657e096",
+    "file": "noto-1f698.rgba.png",
+    "size": [
+      126,
+      105
+    ]
+  },
+  {
+    "label": "машина",
+    "source": "fluent",
+    "split": "heldout",
+    "asset": "automobile",
+    "ext": "svg",
+    "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Automobile/Color/automobile_color.svg",
+    "license": "MIT",
+    "author": "Microsoft Corporation",
+    "sha256": "4cb6ea51b7cc1dd81d68995a327cbf507e025364bf031072d5173c4905442555",
+    "file": "fluent-automobile.rgba.png",
+    "size": [
+      115,
+      77
+    ]
+  },
+  {
+    "label": "зонт",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "2602",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/2602.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "742abfb24b7c9677f5d2c202b6b720d82da221a8da41dd4b69dc04048afc901a",
+    "file": "twemoji-2602.rgba.png",
+    "size": [
+      67,
+      66
+    ]
+  },
+  {
+    "label": "зонт",
+    "source": "noto",
+    "split": "train",
+    "asset": "2602",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/2602/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "b1899749085125b9148c5a5f343f6fb2469c3b080f9151dba4057a73acb2e958",
+    "file": "noto-2602.rgba.png",
+    "size": [
+      120,
+      118
+    ]
+  },
+  {
+    "label": "зонт",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "2614",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/2614.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "a3f64b268a1207fab3c3ac24b1ebe936605e715356da7fbdbed312ae08834605",
+    "file": "twemoji-2614.rgba.png",
+    "size": [
+      72,
+      70
+    ]
+  },
+  {
+    "label": "зонт",
+    "source": "noto",
+    "split": "train",
+    "asset": "2614",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/2614/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "076e2dfb86a2d61c26bf58fbfe55d36fdbca4c12b50b4c35fbfe03ffa8184219",
+    "file": "noto-2614.rgba.png",
+    "size": [
+      112,
+      124
+    ]
+  },
+  {
+    "label": "зонт",
+    "source": "fluent",
+    "split": "heldout",
+    "asset": "umbrella",
+    "ext": "svg",
+    "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Umbrella/Color/umbrella_color.svg",
+    "license": "MIT",
+    "author": "Microsoft Corporation",
+    "sha256": "960c85dfa3e38e9ba252950e26b62e4623402a1430bd6608e988ca1f5a69f098",
+    "file": "fluent-umbrella.rgba.png",
+    "size": [
+      112,
+      111
+    ]
+  },
+  {
+    "label": "яблоко",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "1f34e",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/1f34e.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "8996756f84e7ded44f2cc3f28854514275aada18544ec687c03bc805047c4c46",
+    "file": "twemoji-1f34e.rgba.png",
+    "size": [
+      61,
+      72
+    ]
+  },
+  {
+    "label": "яблоко",
+    "source": "noto",
+    "split": "train",
+    "asset": "1f34e",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f34e/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "b74174d580462c259f2fb0cdceeb3734203cca15f669c5d9c18fc9f2336586a4",
+    "file": "noto-1f34e.rgba.png",
+    "size": [
+      114,
+      122
+    ]
+  },
+  {
+    "label": "яблоко",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "1f34f",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/1f34f.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "e1658e60316e12a928ff41af77798ef7826277266326ca57eea62e1c6296f713",
+    "file": "twemoji-1f34f.rgba.png",
+    "size": [
+      61,
+      72
+    ]
+  },
+  {
+    "label": "яблоко",
+    "source": "noto",
+    "split": "train",
+    "asset": "1f34f",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f34f/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "6d77bcfb6d4ddcbda553350e45eb72512970530365cb01f8759684f2c6f6f9a1",
+    "file": "noto-1f34f.rgba.png",
+    "size": [
+      113,
+      118
+    ]
+  },
+  {
+    "label": "яблоко",
+    "source": "fluent",
+    "split": "heldout",
+    "asset": "red_apple",
+    "ext": "svg",
+    "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Red%20apple/Color/red_apple_color.svg",
+    "license": "MIT",
+    "author": "Microsoft Corporation",
+    "sha256": "af1f7c90304096dfc6a05c1e2f25f6e3924ecba50f174c5537a42b4d45e47589",
+    "file": "fluent-red_apple.rgba.png",
+    "size": [
+      112,
+      113
+    ]
+  },
+  {
+    "label": "книга",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "1f4d5",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/1f4d5.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "95484199243c676292bdb1d9b57168fcecdc2112abbb125d3e1015a1bf83c9d4",
+    "file": "twemoji-1f4d5.rgba.png",
+    "size": [
+      68,
+      72
+    ]
+  },
+  {
+    "label": "книга",
+    "source": "noto",
+    "split": "train",
+    "asset": "1f4d5",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f4d5/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "313fc41da742c061839771786e25a8f4f1e951c2ebca8cd94c51ead095d861f6",
+    "file": "noto-1f4d5.rgba.png",
+    "size": [
+      98,
+      116
+    ]
+  },
+  {
+    "label": "книга",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "1f4d7",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/1f4d7.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "03914c3aa46822d884c2c1563043733210afe46f4ea0ffbda39bec0d070e41ba",
+    "file": "twemoji-1f4d7.rgba.png",
+    "size": [
+      68,
+      72
+    ]
+  },
+  {
+    "label": "книга",
+    "source": "noto",
+    "split": "train",
+    "asset": "1f4d7",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f4d7/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "5d68064c8dab4e5bfbab8682849d74a5f8d0cfb43105b56bf8cbc6d00ed914bc",
+    "file": "noto-1f4d7.rgba.png",
+    "size": [
+      98,
+      116
+    ]
+  },
+  {
+    "label": "книга",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "1f4d8",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/1f4d8.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "c10e93aca41ee71ff3a285719d735654ec0a982dc5c3b97133a470599ca1c3aa",
+    "file": "twemoji-1f4d8.rgba.png",
+    "size": [
+      68,
+      72
+    ]
+  },
+  {
+    "label": "книга",
+    "source": "noto",
+    "split": "train",
+    "asset": "1f4d8",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f4d8/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "2fef7c54185e38e8377d30af3b8d909635c227c01db9191fc72f285c35301bc1",
+    "file": "noto-1f4d8.rgba.png",
+    "size": [
+      98,
+      116
+    ]
+  },
+  {
+    "label": "книга",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "1f4d9",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/1f4d9.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "f61666c013305d66d20d731ac0b713e1898f1201f118029bdb64b45b7ebbb217",
+    "file": "twemoji-1f4d9.rgba.png",
+    "size": [
+      68,
+      72
+    ]
+  },
+  {
+    "label": "книга",
+    "source": "noto",
+    "split": "train",
+    "asset": "1f4d9",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f4d9/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "0e2b4db92e6564db76ffbb4c4f88367536ffed969e9c15f13aa34b305d468286",
+    "file": "noto-1f4d9.rgba.png",
+    "size": [
+      98,
+      116
+    ]
+  },
+  {
+    "label": "книга",
+    "source": "fluent",
+    "split": "heldout",
+    "asset": "closed_book",
+    "ext": "svg",
+    "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Closed%20book/Color/closed_book_color.svg",
+    "license": "MIT",
+    "author": "Microsoft Corporation",
+    "sha256": "d60ace09d2bf0417bde3119d5ab2e3428be26507de3e0b928f8e49f974a5ccd1",
+    "file": "fluent-closed_book.rgba.png",
+    "size": [
+      88,
+      113
+    ]
+  },
+  {
+    "label": "цветок",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "1f33c",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/1f33c.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "1343681987fd05c2931f829638c5c15b6ed616eb8508eaf222955d98c9ed00fd",
+    "file": "twemoji-1f33c.rgba.png",
+    "size": [
+      52,
+      72
+    ]
+  },
+  {
+    "label": "цветок",
+    "source": "noto",
+    "split": "train",
+    "asset": "1f33c",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f33c/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "d8400ae7f69c98e9ea2441014c21ebed1c5533c2e1400989342571f34fe29223",
+    "file": "noto-1f33c.rgba.png",
+    "size": [
+      120,
+      118
+    ]
+  },
+  {
+    "label": "цветок",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "1f338",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/1f338.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "0122098dc3f61dfd2296ce7575299dbb962a9dfc45b44958fa57740ea9e05b3d",
+    "file": "twemoji-1f338.rgba.png",
+    "size": [
+      72,
+      70
+    ]
+  },
+  {
+    "label": "цветок",
+    "source": "noto",
+    "split": "train",
+    "asset": "1f338",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f338/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "587438199f316790a9a0f614dcdd7347cccdf4acd8e9ef648d34572b185f2508",
+    "file": "noto-1f338.rgba.png",
+    "size": [
+      120,
+      118
+    ]
+  },
+  {
+    "label": "цветок",
+    "source": "twemoji",
+    "split": "train",
+    "asset": "1f33b",
+    "ext": "png",
+    "url": "https://raw.githubusercontent.com/twitter/twemoji/v14.0.2/assets/72x72/1f33b.png",
+    "license": "CC BY 4.0",
+    "author": "Twitter Inc. and contributors",
+    "sha256": "cec65ee7ed23f5724798c193f8570661a789c210836ee2c8cb7dd16aacbcee18",
+    "file": "twemoji-1f33b.rgba.png",
+    "size": [
+      68,
+      72
+    ]
+  },
+  {
+    "label": "цветок",
+    "source": "noto",
+    "split": "train",
+    "asset": "1f33b",
+    "ext": "svg",
+    "url": "https://fonts.gstatic.com/s/e/notoemoji/latest/1f33b/emoji.svg",
+    "license": "Apache 2.0",
+    "author": "Google Inc.",
+    "sha256": "95c16aa44685e1a0999a0b9739a485aee2468983ea2bd9f59b5a97e4a492ed56",
+    "file": "noto-1f33b.rgba.png",
+    "size": [
+      93,
+      121
+    ]
+  },
+  {
+    "label": "цветок",
+    "source": "fluent",
+    "split": "heldout",
+    "asset": "blossom",
+    "ext": "svg",
+    "url": "https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Blossom/Color/blossom_color.svg",
+    "license": "MIT",
+    "author": "Microsoft Corporation",
+    "sha256": "6d309fe874e62f6ccb36b314a023c1a91cae4d4a50e19d41fb5d13db4f8c44a3",
+    "file": "fluent-blossom.rgba.png",
+    "size": [
+      90,
+      112
+    ]
+  }
+]
