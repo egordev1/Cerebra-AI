@@ -2034,6 +2034,31 @@
         "local_visual_photo_recognition": "0/8",
         "local_selected_eligible": false
       }
+    },
+    {
+      "model": "Lexia",
+      "version": "V14 Teacher (LEX-001)",
+      "run_id": 51392937202,
+      "job_id": 158792024187,
+      "marker": "LEXIA14_TEACHER_FINAL_REPORT",
+      "schema": "lexia",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T18:01:15.8684086Z",
+      "optimizer_minutes": 20.00294509365,
+      "training_loop_minutes": null,
+      "steps": 2355,
+      "test": "20 010 881 параметров, 2355 обновлений. Выбран шаг0 (точный V8): frozen66/276, fresh0/28, strong0/28, RU+EN code0/14, новые семейства0/8, execution0/56. Кандидат не принят.",
+      "decision": "V8 сохранена, не развёрнута",
+      "artifacts": [
+        {
+          "id": 17691032961,
+          "name": "Synthesis-Lexia-V14-Teacher-ordinary",
+          "digest": "sha256:5b38831b9b7e508b450c5c8e7500d4ace0ebd8928deb8b989041a7fcbe09cedd",
+          "expired": false,
+          "expires_at": "2026-12-30T18:01:16Z"
+        }
+      ]
     }
   ],
   "production": {
@@ -2079,6 +2104,35 @@
       },
       "final_correct_sha256": "a535dca80aa1784143e8f92d32d24f273457e447f3d638b5b5f016d660be9ef6",
       "final_swapped_sha256": "8304b40b570a788f5d0917136d3ae9f7bce084f545c7a229e74f3fd2243d6acf"
+    },
+    {
+      "model": "Uria",
+      "version": "V29 URI-002",
+      "status": "completed",
+      "started_utc": "2026-12-23T17:43:02Z",
+      "finished_utc": "2026-12-23T17:51:43Z",
+      "steps": 600,
+      "per_arm_steps": 300,
+      "optimizer_seconds": 351.057833052997,
+      "parameters": 21065379,
+      "trainable_parameters": 1678656,
+      "parent_sha256": "f77ca11f8dfc49716c1de36c640aaa2ccadae0a9d8262a08129610b57ef51e73",
+      "final_correct_sha256": "4206099452d20001964a19c7a3a489fff655b2b34ee57d07d37e7b836e55e6b9",
+      "final_swapped_sha256": "982d1fab89bbacad10c346f0d61356e796cb1dac4729601d0df05d69de44a8d3",
+      "test": "Равные 300+300 шагов, 16 человеческих контуров из реальных фото, существующая текстовая часть (8% весов), остальное идентично V24. DEV contour1,588→1,138 (верные) /1,473 (переставленные), старые объекты в пределах лимита. Слепая оценка 0/8 у каждой модели, 0/4 пар; не принято. Не фотореализм и не развертывание."
+    },
+    {
+      "model": "Lumina",
+      "version": "V24",
+      "status": "completed",
+      "started_utc": "2026-12-23T17:31:01.134610822Z",
+      "finished_utc": "2026-12-23T17:34:28.888345502Z",
+      "steps": 240,
+      "per_arm_steps": 120,
+      "optimizer_seconds": 59.948,
+      "parameters": 10105920,
+      "parent_sha256": "45227988648604742e91beb46ebd6ea8579bd4a8cec82bed994194fa8c45ca0e",
+      "test": "Локально, 120 teacher +120 replay-only в контрольной ветке. DEV и закрытый Sol audit0/48 у всех трёх; нет сигнала, остановлено после первого блока. Не принято, рабочая V6 сохранена."
     }
   ]
 }
