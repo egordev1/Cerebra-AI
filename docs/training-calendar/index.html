@@ -39,7 +39,7 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
 <script id="embedded" type="application/json">
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T06:40:20.921Z",
+  "as_of_utc": "2026-12-23T07:19:23.553Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -1227,6 +1227,63 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
       "job_id": 158341634440,
       "marker": "V17_FINAL_SUMMARY",
       "schema": "lumina",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T06:50:53.6353552Z",
+      "optimizer_minutes": 20.000257541033474,
+      "training_loop_minutes": null,
+      "steps": 2615,
+      "test": "Свободный диалог 1/10; операции 41/200; контекст 0/136; привязка фактов 35/72; естественный контекст 0/72",
+      "decision": "V6 retained: V17 has no eligible development checkpoint",
+      "artifacts": [
+        {
+          "id": 17634854730,
+          "name": "Lumina-10M-grounded-instructions-1.7",
+          "expired": false,
+          "expires_at": "2026-12-30T06:50:54Z",
+          "digest": "sha256:731beb51491413bd2afc0895f0f7cefe603e7879f58fef6489bf47ea1efbc2e2"
+        }
+      ]
+    },
+    {
+      "model": "Uria",
+      "version": "V19",
+      "run_id": 51268028231,
+      "job_id": 158365811864,
+      "marker": "URIA_V19_FINAL",
+      "schema": "uria",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T07:12:11.0639166Z",
+      "optimizer_minutes": null,
+      "training_loop_minutes": 22.399834427583336,
+      "steps": 1800,
+      "test": "Фигуры 12/16; heldout 6/8; объектный прокси 27/30; иконки прокси 2/36; 200 шагов только текстовых",
+      "decision": "Экспериментальная версия, не автоматически развёрнута",
+      "artifacts": [
+        {
+          "id": 17638180192,
+          "name": "Uria-V19-native64-art-candidate-fp16",
+          "expired": false,
+          "expires_at": "2026-12-24T07:12:13Z",
+          "digest": "sha256:64d17d5d7411917ada12fdf11dbd4530534686aece52a9d115c264ffb8599fe4"
+        },
+        {
+          "id": 17637716993,
+          "name": "Uria-V19-native64-raw-samples",
+          "expired": false,
+          "expires_at": "2026-12-30T07:12:11Z",
+          "digest": "sha256:e583f1f66b4665a16a83654f212d9b0b6c3a88dfa616685f7c0d6ee240d0c505"
+        }
+      ]
+    },
+    {
+      "model": "Uria",
+      "version": "V20",
+      "run_id": 51274547777,
+      "job_id": 158387132556,
+      "marker": "URIA_V20_FINAL",
+      "schema": "uria",
       "status": "in_progress",
       "conclusion": null,
       "final_utc": null,
@@ -1237,13 +1294,29 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
       "decision": "Ожидает проверки"
     },
     {
-      "model": "Uria",
-      "version": "V19",
-      "run_id": 51268028231,
-      "job_id": 158365811864,
-      "marker": "URIA_V19_FINAL",
-      "schema": "uria",
-      "status": "queued",
+      "model": "Lumina",
+      "version": "V18",
+      "run_id": 51271957608,
+      "job_id": 158378632503,
+      "marker": "V18_FINAL_SUMMARY",
+      "schema": "lumina",
+      "status": "in_progress",
+      "conclusion": null,
+      "final_utc": null,
+      "optimizer_minutes": null,
+      "training_loop_minutes": null,
+      "steps": null,
+      "test": "В процессе; не включён в итог",
+      "decision": "Ожидает проверки"
+    },
+    {
+      "model": "Lexia",
+      "version": "V13",
+      "run_id": 51268522918,
+      "job_id": 158367422566,
+      "marker": "LEXIA_V13_FINAL_REPORT",
+      "schema": "lexia",
+      "status": "in_progress",
       "conclusion": null,
       "final_utc": null,
       "optimizer_minutes": null,
