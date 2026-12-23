@@ -1,0 +1,198 @@
+name: Uria V14 bounded segment
+on:
+  workflow_call:
+    inputs:
+      stage: {required: true, type: number}
+      previous_key: {required: false, type: string, default: ''}
+      previous_state_sha: {required: false, type: string, default: ''}
+      deadline: {required: false, type: string, default: ''}
+      parent_run: {required: true, type: number}
+      parent_artifact: {required: true, type: string}
+      parent_filename: {required: true, type: string}
+      parent_sha: {required: true, type: string}
+    outputs:
+      done:
+        value: ${{ jobs.segment.outputs.done }}
+      deadline:
+        value: ${{ jobs.segment.outputs.deadline }}
+      cache_key:
+        value: ${{ jobs.segment.outputs.cache_key }}
+      state_sha:
+        value: ${{ jobs.segment.outputs.state_sha }}
+      step:
+        value: ${{ jobs.segment.outputs.step }}
+permissions:
+  contents: read
+  actions: write
+jobs:
+  segment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    outputs:
+      done: ${{ steps.train.outputs.done || steps.preflight.outputs.done }}
+      deadline: ${{ steps.preflight.outputs.deadline }}
+      cache_key: ${{ steps.cachekey.outputs.key || inputs.previous_key }}
+      state_sha: ${{ steps.train.outputs.state_sha || inputs.previous_state_sha }}
+      step: ${{ steps.train.outputs.step }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      STAGE: ${{ inputs.stage }}
+      PREV_KEY: ${{ inputs.previous_key }}
+      PREV_SHA: ${{ inputs.previous_state_sha }}
+      EXPECTED_PARENT_SHA: ${{ inputs.parent_sha }}
+    steps:
+      - name: Verify public standard-runner free scope and deadline
+        id: preflight
+        env:
+          PROVIDED_DEADLINE: ${{ inputs.deadline }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1 || { echo "Reruns disallowed; resume requires an explicit reviewed workflow"; exit 1; }
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = public
+          created="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)"
+          fixed_deadline=$(( $(date -u -d "$created" +%s) + 172800 ))
+          if [ -n "$PROVIDED_DEADLINE" ]; then test "$PROVIDED_DEADLINE" = "$fixed_deadline"; fi
+          echo "deadline=$fixed_deadline" >> "$GITHUB_OUTPUT"
+          now=$(date +%s)
+          if [ "$now" -ge "$((fixed_deadline - 2700))" ]; then
+            echo "No safe training window before fixed wall deadline"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "done=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Refuse to add rolling cache data if present repo usage is too close to the default free 10 GB cap.
+          bytes="$(gh api "repos/$GITHUB_REPOSITORY/actions/cache/usage" --jq .active_caches_size_in_bytes)"
+          [[ "$bytes" =~ ^[0-9]+$ ]]
+          test "$bytes" -lt 7516192768 || { echo "Cache usage too high for bounded free experiment"; exit 1; }
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "done=false" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.preflight.outputs.skip != 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        if: steps.preflight.outputs.skip != 'true'
+        with:
+          python-version: '3.11'
+      - uses: actions/cache/restore@v4
+        if: steps.preflight.outputs.skip != 'true' && inputs.stage > 1
+        with:
+          path: uria-v14-checkpoint
+          key: ${{ inputs.previous_key }}
+          fail-on-cache-miss: true
+      - name: Verify exact previous cache state before any training
+        if: steps.preflight.outputs.skip != 'true' && inputs.stage > 1
+        run: |
+          set -euo pipefail
+          [[ "$PREV_KEY" == "uria-v14-$GITHUB_RUN_ID-"* ]]
+          [[ "$PREV_SHA" =~ ^[0-9a-f]{64}$ ]]
+          echo "$PREV_SHA  uria-v14-checkpoint/state.pt" | sha256sum -c
+          python - <<'PY'
+          import json,os
+          d=json.load(open("uria-v14-checkpoint/state.json"))
+          assert d["stage"]==int(os.environ["STAGE"])-1 and d["sha256"]==os.environ["PREV_SHA"]
+          PY
+      - uses: actions/download-artifact@v4
+        if: steps.preflight.outputs.skip != 'true' && inputs.stage == 1
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.parent_run }}
+          name: ${{ inputs.parent_artifact }}
+          path: uria-v14-parent
+      - uses: actions/download-artifact@v4
+        if: steps.preflight.outputs.skip != 'true' && inputs.stage == 1
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51187561041
+          name: Uria-V8-native64-equivariance-candidate-fp16
+          path: uria-v14-anchor
+      - uses: actions/download-artifact@v4
+        if: steps.preflight.outputs.skip != 'true' && inputs.stage == 1
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51217424883
+          name: Uria-V12-native64-robust-candidate-fp16
+          path: uria-v14-mentor
+      - name: Install CPU framework and verify real image data
+        if: steps.preflight.outputs.skip != 'true'
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6 pillow==11.3.0
+          python uria/fashion_data.py --out fashion-data
+      - name: Train one bounded segment and save exact state and actual EMA images
+        if: steps.preflight.outputs.skip != 'true'
+        id: train
+        env:
+          DEADLINE: ${{ steps.preflight.outputs.deadline }}
+          PARENT_FILENAME: ${{ inputs.parent_filename }}
+        run: |
+          set -euo pipefail
+          opts=()
+          if [ "$STAGE" = 1 ]; then
+            [[ "$PARENT_FILENAME" =~ ^uria-[a-zA-Z0-9-]+\.pt$ ]]
+            opts=(--parent "uria-v14-parent/$PARENT_FILENAME" --anchor uria-v14-anchor/uria-20m-v8-equivariance-fp16.pt --mentor uria-v14-mentor/uria-21m-v12-robust-fp16.pt)
+          fi
+          remaining=$((DEADLINE-$(date +%s)-180))
+          test "$remaining" -gt 0
+          timeout --signal=TERM --kill-after=20s "$remaining" python uria/long_v14.py "${opts[@]}" --parent-sha "$EXPECTED_PARENT_SHA" --fashion fashion-data --state uria-v14-checkpoint --out uria-v14-output --stage "$STAGE" --deadline "$DEADLINE"
+          cp uria/FASHION-MNIST-LICENSE.txt uria-v14-output/
+      - name: Verify saved exact state and define next cache key
+        if: steps.preflight.outputs.skip != 'true'
+        id: cachekey
+        env:
+          STATE_SHA: ${{ steps.train.outputs.state_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$STATE_SHA" =~ ^[0-9a-f]{64}$ ]]
+          echo "$STATE_SHA  uria-v14-checkpoint/state.pt" | sha256sum -c
+          key="uria-v14-$GITHUB_RUN_ID-stage-$STAGE"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+          size=$(du -sb uria-v14-checkpoint | cut -f1)
+          test "$size" -lt 1400000000
+      - uses: actions/cache/save@v4
+        if: steps.preflight.outputs.skip != 'true'
+        with:
+          path: uria-v14-checkpoint
+          key: ${{ steps.cachekey.outputs.key }}
+      - name: Verify successor cache exists before retiring only this run's previous cache
+        if: steps.preflight.outputs.skip != 'true'
+        env:
+          KEY: ${{ steps.cachekey.outputs.key }}
+        run: |
+          set -euo pipefail
+          ok=0
+          for n in 1 2 3 4; do
+            gh api -X GET "repos/$GITHUB_REPOSITORY/actions/caches" -f key="$KEY" -f ref="$GITHUB_REF" > cachecheck.json
+            if python - <<'PY'
+          import json,os
+          a=json.load(open("cachecheck.json"))["actions_caches"]
+          assert any(x["key"]==os.environ["KEY"] and x["ref"]==os.environ["GITHUB_REF"] and x["size_in_bytes"]>1000000 for x in a)
+          PY
+            then ok=1;break;fi
+            sleep 7
+          done
+          test "$ok" = 1 || { echo "New cache unverified; preserve predecessor and stop chain"; exit 1; }
+          if [ -n "$PREV_KEY" ]; then
+            expected="uria-v14-$GITHUB_RUN_ID-stage-$((STAGE-1))"
+            test "$PREV_KEY" = "$expected"
+            gh cache delete "$PREV_KEY" --ref "$GITHUB_REF" --repo "$GITHUB_REPOSITORY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.preflight.outputs.skip != 'true'
+        with:
+          name: Uria-V14-stage-${{ inputs.stage }}-actual-images-report
+          path: |
+            uria-v14-output/*.png
+            uria-v14-output/*.json
+            uria-v14-output/FASHION-MNIST-LICENSE.txt
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: steps.preflight.outputs.skip != 'true' && steps.train.outputs.done == 'true'
+        with:
+          name: Uria-V14-final-EMA-fp16
+          path: |
+            uria-v14-output/uria-v14-final-ema-fp16.pt
+            uria-v14-output/FASHION-MNIST-LICENSE.txt
+          retention-days: 1
+          if-no-files-found: error
