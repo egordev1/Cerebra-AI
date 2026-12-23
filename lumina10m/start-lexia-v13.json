@@ -1,0 +1,19 @@
+{
+  "model": "Synthesis Lexia V13",
+  "source": "exact own V8 candidate 1332910610ab1589c49eb6e3fe463b2a3f2d538e5b41eea603b6d7fd56793147",
+  "optimizer_min_seconds": 1200,
+  "free_cpu_only": true,
+  "deployment": false,
+  "trace_examples": 6000,
+  "encoded_trace_examples": 4418,
+  "extra_boundary_tests": 176,
+  "mutants_discriminated": "530/580",
+  "smoke": {
+    "updates": 3,
+    "cpp_reference_correct": 202,
+    "strong_cpp_reference_correct": 22,
+    "prior_false_positive_detected": true,
+    "pass": true
+  },
+  "policy": "one trial; pause for review"
+}
