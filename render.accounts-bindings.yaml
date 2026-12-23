@@ -1,0 +1,40 @@
+# PLAN ONLY. Adopt ONLY the existing free Cerebra Accounts gateway.
+# Do not create resources, enable autosync, or change the source model services.
+# The two fromService references read workspace-internal env values at sync;
+# no credential value is committed. Omitted existing gateway env vars are preserved.
+previews:
+  generation: "off"
+services:
+  - type: web
+    name: cerebra-accounts-elif
+    runtime: python
+    repo: https://github.com/egordev1/Cerebra-AI
+    branch: cerebra-render-accounts-pilot
+    rootDir: account_auth
+    region: frankfurt
+    plan: free
+    numInstances: 1
+    autoDeployTrigger: "off"
+    renderSubdomainPolicy: enabled
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: python render_pilot.py --staging
+    healthCheckPath: /health
+    envVars:
+      - key: CEREBRA_LUMINA_UPSTREAM_URL
+        value: https://cerebra-lumina10m.onrender.com
+      - key: CEREBRA_LUMINA_UPSTREAM_TOKEN
+        fromService:
+          name: cerebra-lumina10m
+          type: web
+          envVarKey: LUMINA_API_TOKEN
+      - key: CEREBRA_LUMINA_UPSTREAM_REVISION
+        value: "efc8838c876c380999a34ca2bfb74dbcd587029eb2cb3578578800c85440075c"
+      - key: CEREBRA_URIA_UPSTREAM_URL
+        value: https://cerebra-uria58m.onrender.com
+      - key: CEREBRA_URIA_UPSTREAM_TOKEN
+        fromService:
+          name: cerebra-uria58m
+          type: web
+          envVarKey: URIA_API_TOKEN
+      - key: CEREBRA_URIA_UPSTREAM_REVISION
+        value: "ee036ef22d4c4aa63f4ea48fc4876eda5a5c4a847e73f1bab7631081754dfd89"
