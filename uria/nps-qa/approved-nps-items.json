@@ -1,0 +1,354 @@
+{
+  "items": [
+    {
+      "id": "nps-03171",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/visitorcenters/visitorcenters/Images/03171.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/visitorcenters/visitorcenters/Page.htm",
+      "title": "Madison museum",
+      "credit": "NPS / Replogle 1967",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Madison museum"
+    },
+    {
+      "id": "nps-03186",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/visitorcenters/visitorcenters/Images/03186.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/visitorcenters/visitorcenters/Page.htm",
+      "title": "Norris museum",
+      "credit": "NPS / RC Townsend 1974",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Norris museum"
+    },
+    {
+      "id": "nps-03211",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/visitorcenters/entrancestations/Images/03211.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/visitorcenters/entrancestations/Page.htm",
+      "title": "West entrance",
+      "credit": "NPS / Rosalie LaRue 1976",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "West entrance"
+    },
+    {
+      "id": "nps-03221",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Images/03221.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Page.htm",
+      "title": "Cold Creek",
+      "credit": "NPS / Richard Lake 1969",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Cold Creek"
+    },
+    {
+      "id": "nps-03223",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Images/03223.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Page.htm",
+      "title": "Cove Shoshone Lake",
+      "credit": "NPS / Chris Judson 1975",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Cove Shoshone Lake"
+    },
+    {
+      "id": "nps-03225",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Images/03225.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Page.htm",
+      "title": "Fawn Pass",
+      "credit": "NPS / RG Johnsson 1963",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Fawn Pass"
+    },
+    {
+      "id": "nps-03232",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/firelookouts/Images/03232.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/firelookouts/Page.htm",
+      "title": "Observation Peak",
+      "credit": "NPS / Orville Butch Bach 1975",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Observation Peak"
+    },
+    {
+      "id": "nps-03236",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/firelookouts/Images/03236.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/firelookouts/Page.htm",
+      "title": "Mt Washburn",
+      "credit": "NPS / Rosalie LaRue 1976",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Mt Washburn"
+    },
+    {
+      "id": "nps-09456",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Images/09456.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Page.htm",
+      "title": "Lake Hotel",
+      "credit": "NPS / J Schmidt 1977",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Lake Hotel"
+    },
+    {
+      "id": "nps-09465",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Images/09465.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Page-1.htm",
+      "title": "Lake service station",
+      "credit": "NPS / J Schmidt 1977",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Lake service station"
+    },
+    {
+      "id": "nps-09950",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Images/09950.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Page-1.htm",
+      "title": "Cabin Creek",
+      "credit": "NPS / Frank Walker 1978",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Cabin Creek"
+    },
+    {
+      "id": "nps-09971",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Images/09971.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Page-1.htm",
+      "title": "Thorofare",
+      "credit": "NPS / Frank Walker 1978",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Thorofare"
+    },
+    {
+      "id": "nps-10287",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Images/10287.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Page-1.htm",
+      "title": "Slough Creek bunkhouse",
+      "credit": "NPS / William S Keller 1977",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Slough Creek bunkhouse"
+    },
+    {
+      "id": "nps-10288",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/soldierstations/Images/10288.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/soldierstations/Page.htm",
+      "title": "Bechler station",
+      "credit": "NPS / JA Tyers 1974",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Bechler station"
+    },
+    {
+      "id": "nps-13255",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Images/13255.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Page-1.htm",
+      "title": "Grant Village lodging",
+      "credit": "NPS / Jim Peaco 1987",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Grant Village lodging"
+    },
+    {
+      "id": "nps-13257",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Images/13257.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Page-1.htm",
+      "title": "Grant restaurant",
+      "credit": "NPS / Jim Peaco 1987",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Grant restaurant"
+    },
+    {
+      "id": "nps-13258",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Images/13258.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Page-1.htm",
+      "title": "Grant Hamilton store",
+      "credit": "NPS / Jim Peaco 1987",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Grant Hamilton store"
+    },
+    {
+      "id": "nps-13263",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Images/13263.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Page-1.htm",
+      "title": "Mammoth hotel",
+      "credit": "NPS / Jim Peaco 1988",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Mammoth hotel"
+    },
+    {
+      "id": "nps-13269",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Images/13269.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Page-1.htm",
+      "title": "Grant registration",
+      "credit": "NPS / Jim Peaco 1987",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Grant registration"
+    },
+    {
+      "id": "nps-13565",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/visitorcenters/warminghuts/Images/13565.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/visitorcenters/warminghuts/Page.htm",
+      "title": "West Thumb",
+      "credit": "NPS / Roger Anderson 1988",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "West Thumb"
+    },
+    {
+      "id": "nps-15021",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Images/15021.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Page-1.htm",
+      "title": "Crevice",
+      "credit": "NPS / Diane Papineau 1993",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Crevice"
+    },
+    {
+      "id": "nps-15428",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Images/15428.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Page-2.htm",
+      "title": "Pelican Springs",
+      "credit": "NPS / Ted Scott 1971",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Pelican Springs"
+    },
+    {
+      "id": "nps-15438",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Images/15438.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Page-2.htm",
+      "title": "Elk Tongue",
+      "credit": "NPS / Ted Scott 1971",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Elk Tongue"
+    },
+    {
+      "id": "nps-15878",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Images/15878.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Page-3.htm",
+      "title": "Old Faithful Inn",
+      "credit": "NPS / Jim Peaco 1998",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Old Faithful Inn"
+    },
+    {
+      "id": "nps-16133",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Images/16133.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Page-3.htm",
+      "title": "Lake Lodge",
+      "credit": "NPS / Jim Peaco 1999",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Lake Lodge"
+    },
+    {
+      "id": "nps-16429",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Images/16429.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Page-4.htm",
+      "title": "Old Faithful Snow Lodge",
+      "credit": "NPS / Jim Peaco 2000",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Old Faithful Snow Lodge"
+    },
+    {
+      "id": "nps-16650",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Images/16650.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Page-4.htm",
+      "title": "Mammoth gas station",
+      "credit": "NPS / Jo Suderman 2000",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Mammoth gas station"
+    },
+    {
+      "id": "nps-16651",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Images/16651.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Page-4.htm",
+      "title": "Mammoth dining room",
+      "credit": "NPS / Jo Suderman 2000",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Mammoth dining room"
+    },
+    {
+      "id": "nps-16652",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Images/16652.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Page-4.htm",
+      "title": "Mammoth General Store",
+      "credit": "NPS / Jo Suderman 2000",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Mammoth General Store"
+    },
+    {
+      "id": "nps-17280",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Images/17280.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/other/patrolcabins/Page-3.htm",
+      "title": "Blacktail",
+      "credit": "NPS / Diane Papineau 1994",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Blacktail"
+    },
+    {
+      "id": "nps-17452",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Images/17452.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Page-4.htm",
+      "title": "Canyon service station",
+      "credit": "NPS / Jim Peaco 1997",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Canyon service station"
+    },
+    {
+      "id": "nps-17453",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Images/17453.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Page-4.htm",
+      "title": "Canyon Cascade Lodge",
+      "credit": "NPS / Jim Peaco 1997",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Canyon Cascade Lodge"
+    },
+    {
+      "id": "nps-17456",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Images/17456.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Page-4.htm",
+      "title": "Canyon Nature Shop",
+      "credit": "NPS / Jim Peaco 1997",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Canyon Nature Shop"
+    },
+    {
+      "id": "nps-17517",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Images/17517.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Page-5.htm",
+      "title": "Lower Hamilton Store Old Faithful",
+      "credit": "NPS / Jim Peaco 2002",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Lower Hamilton Store Old Faithful"
+    },
+    {
+      "id": "nps-17651",
+      "url": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Images/17651.jpg",
+      "source_page": "https://www.nps.gov/features/yell/slidefile/parkstructures/concessionbuildings/Page-5.htm",
+      "title": "Haynes Photo Shop Old Faithful",
+      "credit": "NPS / Jim Peaco 2001",
+      "license": "Public domain",
+      "license_source": "https://www.nps.gov/features/yell/slidefile/",
+      "group": "Haynes Photo Shop Old Faithful"
+    }
+  ]
+}

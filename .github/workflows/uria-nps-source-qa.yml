@@ -1,0 +1,40 @@
+name: Uria NPS source QA only
+on:
+  push:
+    branches: [uria-nps-source-qa]
+    paths:
+      - .github/workflows/uria-nps-source-qa.yml
+      - uria/nps-qa/**
+permissions:
+  contents: read
+jobs:
+  acquisition:
+    if: github.repository == 'egordev1/Cerebra-AI' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm standard public runner
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$(nproc)" -eq 4
+          test "$GITHUB_RUN_ATTEMPT" -eq 1
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install only image inspection library
+        run: python3 -m pip install --no-cache-dir pillow==11.3.0
+      - name: One exact public request per approved item; no training
+        working-directory: uria/nps-qa
+        run: timeout --signal=TERM --kill-after=5s 240 python3 acquire_nps.py --manifest approved-nps-items.json --out "$RUNNER_TEMP/uria-nps-qa"
+      - name: Save only public metadata and reduced contact sheets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Uria-NPS-public-source-QA-only
+          path: |
+            ${{ runner.temp }}/uria-nps-qa/source-manifest.json
+            ${{ runner.temp }}/uria-nps-qa/contact-*.png
+          if-no-files-found: warn
+          retention-days: 1
