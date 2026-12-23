@@ -1,0 +1,65 @@
+name: Synthesis Uria · V11 coarse authentic strokes
+on:
+  push:
+    branches: [synthesis-uria-v11-coarse]
+    paths: ['.github/workflows/uria-v11.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: uria-v11-coarse
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51203226475
+          name: Uria-V10-native64-human-candidate-fp16
+          path: uria-v10
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51203226475
+          name: Uria-V10-native64-raw-samples
+          path: uria-v10-prior-images
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51187561041
+          name: Uria-V8-native64-equivariance-candidate-fp16
+          path: uria-v8
+      - name: Verify own trained V10 and V8 anchor
+        run: |
+          echo '8f21238a11157bc5f390116ed4f3e65e554fd1bc5b4fa01e61e7ceab69a9a722  uria-v10/uria-21m-v10-sketches-fp16.pt' | sha256sum -c
+          echo '01906019d9fd31cccce89d496926383379ad5e9b3474f582d35c255992ebfab4  uria-v8/uria-20m-v8-equivariance-fp16.pt' | sha256sum -c
+      - name: Install CPU-only framework
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6 pillow==11.3.0
+      - name: Fetch and verify bounded CC BY 4.0 Quick Draw human sketches
+        run: python uria/quickdraw_data.py --out quickdraw-data --expected uria/quickdraw/source-hashes.json
+      - name: Optimize coarse human outlines and retain V8 behavior
+        run: python uria/coarse_v11.py --v10 uria-v10/uria-21m-v10-sketches-fp16.pt --v8 uria-v8/uria-20m-v8-equivariance-fp16.pt --quickdraw quickdraw-data --prior-images uria-v10-prior-images --out uria-v11-output --steps 2200 --threads 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-V11-native64-raw-samples
+          path: |
+            uria-v11-output/*.png
+            uria-v11-output/report.json
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-V11-native64-coarse-candidate-fp16
+          path: uria-v11-output/uria-21m-v11-coarse-fp16.pt
+          retention-days: 1
+          if-no-files-found: error
