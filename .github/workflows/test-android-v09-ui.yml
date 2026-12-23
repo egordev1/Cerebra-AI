@@ -41,7 +41,7 @@ jobs:
           keytool -genkeypair -storetype PKCS12 -keystore test-sign.p12 -storepass fixture-test-only -keypass fixture-test-only -alias ui -keyalg RSA -keysize 2048 -validity 1 -dname "CN=Cerebra UI fixture"
           apksigner sign --ks test-sign.p12 --ks-pass pass:fixture-test-only --out app-test.apk aligned.apk
           apksigner sign --ks test-sign.p12 --ks-pass pass:fixture-test-only --out ui-test.apk test-aligned.apk
-      - name: Attempt actual Android emulator instrumentation
+      - name: Attempt actual Android emulator instrumentation and visible-pixel proof
         run: |
           set -eu
           test -e /dev/kvm
