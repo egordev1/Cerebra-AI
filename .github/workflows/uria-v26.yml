@@ -1,0 +1,62 @@
+name: Synthesis Uria · V26 cone mascot native128 illustration experiment
+on:
+  push:
+    branches: [synthesis-uria-v26-cone]
+    paths: ['.github/workflows/uria-v26.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: uria-v26-short
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51339365466
+          name: Uria-V24-native128-best-and-final-fp16
+          path: parent-model
+      - name: Verify exact own V24 native128 parent
+        run: |
+          echo 'f77ca11f8dfc49716c1de36c640aaa2ccadae0a9d8262a08129610b57ef51e73  parent-model/uria-21m-v24-best-dev-fp16.pt' | sha256sum -c
+          nproc
+      - name: Install CPU-only framework
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6 pillow==11.3.0
+      - name: Train original independent native128 illustrated cone variations with replay
+        run: |
+          timeout --signal=TERM --kill-after=15s 1500 python uria/pinecone_v26.py --train-only --parent parent-model/uria-21m-v24-best-dev-fp16.pt --sha f77ca11f8dfc49716c1de36c640aaa2ccadae0a9d8262a08129610b57ef51e73 --out uria-v26-output --steps 1500 --train-seconds 1050 --threads 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Uria-V26-native128-cone-best-and-final-fp16
+          path: |
+            uria-v26-output/*.pt
+            uria-v26-output/training-complete.json
+          retention-days: 1
+          if-no-files-found: warn
+      - name: Independent fixed unseen prompt generation before and after training
+        run: |
+          timeout --signal=TERM --kill-after=15s 600 python uria/pinecone_v26.py --evaluate-only --parent parent-model/uria-21m-v24-best-dev-fp16.pt --sha f77ca11f8dfc49716c1de36c640aaa2ccadae0a9d8262a08129610b57ef51e73 --out uria-v26-output --threads 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Uria-V26-native128-cone-raw-samples
+          path: |
+            uria-v26-output/*.png
+            uria-v26-output/*.json
+          retention-days: 7
+          if-no-files-found: warn
