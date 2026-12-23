@@ -1,0 +1,76 @@
+name: Android Uria actual UI smoke
+on:
+  push:
+    branches: [cerebra-android-v09-gateway-preview]
+    paths: [.github/workflows/test-android-v09-ui.yml]
+permissions:
+  contents: read
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile app and test-only instrumentation APK
+        run: |
+          set -eu
+          mkdir classes dex testclasses testdex
+          BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | grep -E '/[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          export PATH="$BT:$PATH"
+          API="$ANDROID_HOME/platforms/android-35/android.jar"
+          javac --release 8 -encoding UTF-8 -cp "$API" -d classes android/Guide.java android/OwnLumina.java android/OwnCredentials.java android/Chat.java android/AccountApi.java android/UriaClient.java
+          d8 --min-api 26 --lib "$API" --output dex classes/dev/egor/cerebra/*.class
+          sed 's/<application /<application android:debuggable="true" /' android/AndroidManifest.xml > debug-manifest.xml
+          aapt package -f -M debug-manifest.xml -I "$API" -S android/res -F base.apk
+          (cd dex && zip ../base.apk classes.dex)
+          zipalign -f 4 base.apk aligned.apk
+          javac --release 8 -encoding UTF-8 -cp "$API:classes" -d testclasses android/qa/UriaUiSmoke.java
+          d8 --min-api 26 --lib "$API" --classpath classes --output testdex testclasses/dev/egor/cerebra/*.class
+          cat > test-manifest.xml <<'XML'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.egor.cerebra.accounts.preview2.test">
+          <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+          <application android:debuggable="true" />
+          <instrumentation android:name="dev.egor.cerebra.UriaUiSmoke" android:targetPackage="dev.egor.cerebra.accounts.preview2" android:functionalTest="true" />
+          </manifest>
+          XML
+          aapt package -f -M test-manifest.xml -I "$API" -F test.apk
+          (cd testdex && zip ../test.apk classes.dex)
+          zipalign -f 4 test.apk test-aligned.apk
+          keytool -genkeypair -storetype PKCS12 -keystore test-sign.p12 -storepass fixture-test-only -keypass fixture-test-only -alias ui -keyalg RSA -keysize 2048 -validity 1 -dname "CN=Cerebra UI fixture"
+          apksigner sign --ks test-sign.p12 --ks-pass pass:fixture-test-only --out app-test.apk aligned.apk
+          apksigner sign --ks test-sign.p12 --ks-pass pass:fixture-test-only --out ui-test.apk test-aligned.apk
+      - name: Attempt actual Android emulator instrumentation
+        run: |
+          set -eu
+          test -e /dev/kvm
+          sudo chmod 666 /dev/kvm
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          sdkmanager --install "system-images;android-35;google_apis;x86_64"
+          echo no | avdmanager create avd --force -n cerebra -k "system-images;android-35;google_apis;x86_64"
+          emulator -avd cerebra -no-window -gpu swiftshader_indirect -noaudio -no-snapshot -wipe-data -no-boot-anim > emulator.log 2>&1 &
+          emu=$!
+          trap 'kill "$emu" 2>/dev/null || true' EXIT
+          timeout 180 adb wait-for-device
+          for i in $(seq 1 90); do test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 && break; sleep 2; done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          adb shell input keyevent 82
+          adb shell wm size 1080x1920
+          adb shell wm density 320
+          adb install app-test.apk
+          adb install ui-test.apk
+          adb shell am instrument -w dev.egor.cerebra.accounts.preview2.test/dev.egor.cerebra.UriaUiSmoke | tee instrument.txt
+          grep -q 'URIA_UI_ACTUAL_RENDER_PASS' instrument.txt
+          adb exec-out run-as dev.egor.cerebra.accounts.preview2 cat files/Uria-actual-render-test.png > Uria-actual-render-test.png
+          test -s Uria-actual-render-test.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-Uria-UI-smoke
+          path: |
+            instrument.txt
+            Uria-actual-render-test.png
+            emulator.log
+          if-no-files-found: warn
+          retention-days: 7
