@@ -9,7 +9,7 @@ HERE=pathlib.Path(__file__).resolve().parent
 REPO="egordev1/Cerebra-AI"
 MODEL=("Lumina","Uria","Lexia")
 TZ=dt.timezone(dt.timedelta(hours=3))
-SCHEMAS={"lumina","lumina_v6","lumina_v1","uria","lexia","uria_long"}
+SCHEMAS={"lumina","lumina_v6","lumina_v1","uria","lexia","uria_long","lexia_long"}
 BASE=f"https://github.com/{REPO}"
 COLORS={"Lumina":"#69e7bb","Uria":"#e6b3ff","Lexia":"#80baff"}
 def num(v):
@@ -120,7 +120,7 @@ def refresh_long(row,run):
     pg=row.get("stage_progress") or {};planned=pg.get("planned_stages")
     success=sum(s["status"]=="completed" and s["conclusion"]=="success" for s in stages)
     active=next((s["number"] for s in stages if s["status"]=="in_progress"),None)
-    plan=next((j for j in jobs if j.get("name")=="plan"),{})
+    plan=next((j for j in jobs if j.get("name") in ("plan","authorize")),{})
     row.update(status=run.get("status"),conclusion=run.get("conclusion"),final_utc=None,optimizer_minutes=None,training_loop_minutes=None,steps=None)
     row["stage_progress"]={"planned_stages":planned,"plan_status":plan.get("status"),"plan_conclusion":plan.get("conclusion"),"successful_stage_jobs":success,"verified_stage_reports":len(row.get("stage_reports",[])),"active_stage":active,"stage_jobs":stages}
     # Active stage reports remain separate from completed-version totals; add each stage exactly once.
@@ -129,20 +129,37 @@ def refresh_long(row,run):
         idx=st["number"]
         if st["status"]!="completed" or st["conclusion"]!="success" or idx in reports:continue
         try:
-            ts,q=stamp_line(api(f"repos/{REPO}/actions/jobs/{st['job_id']}/logs"),"URIA_V14_SEGMENT")
-            if q["stage"]!=idx or num(q["segment_steps"]) is None or num(q["global_steps"]) is None or num(q["segment_train_seconds"]) is None:raise ValueError("invalid stage report")
-            if idx>1 and idx-1 not in reports:raise ValueError("missing previous report")
-            assert q["global_steps"]==q["segment_steps"]+(reports[idx-1]["global_steps"] if idx>1 else 0)
-            assert re.fullmatch(r"[0-9a-f]{64}",q["exact_state"]["sha256"]) and q["exact_state"]["step"]==q["global_steps"]
-            reports[idx]={"stage":idx,"job_id":st["job_id"],"final_utc":ts,"segment_steps":q["segment_steps"],"global_steps":q["global_steps"],"segment_train_seconds":q["segment_train_seconds"],"global_sample_exposures":q["global_sample_exposures"],"exact_state_sha256":q["exact_state"]["sha256"],"ema_checkpoint_sha256":q["ema_snapshot"]["sha256"],"photo_diagnostics":q["photo_diagnostics"],"shape_diagnostics":q["shape_diagnostics"],"object_template_diagnostics":q["object_template_diagnostics"]}
+            ts,q=stamp_line(api(f"repos/{REPO}/actions/jobs/{st['job_id']}/logs"),row["marker"])
+            if row["schema"]=="lexia_long":
+                assert q["stage"]==idx and num(q["updates_segment"]) is not None and num(q["updates_total"]) is not None and num(q["optimizer_seconds_segment"]) is not None and num(q["optimizer_seconds_total"]) is not None
+                if idx>1 and idx-1 not in reports:raise ValueError("missing previous report")
+                assert q["updates_total"]==q["updates_segment"]+(reports[idx-1]["global_steps"] if idx>1 else 0)
+                assert abs(q["optimizer_seconds_total"]-(q["optimizer_seconds_segment"]+(reports[idx-1]["optimizer_seconds_total"] if idx>1 else 0)))<.01
+                assert re.fullmatch(r"[0-9a-f]{64}",q["state_sha"])
+                h=q.get("heldout") or {};metrics={}
+                for key in ("frozen","fresh"):
+                    if isinstance(h.get(key),dict):
+                        metrics[key]={k:h[key].get(k) for k in ("passed","total")}
+                reports[idx]={"stage":idx,"job_id":st["job_id"],"final_utc":ts,"segment_steps":q["updates_segment"],"global_steps":q["updates_total"],"segment_optimizer_seconds":q["optimizer_seconds_segment"],"optimizer_seconds_total":q["optimizer_seconds_total"],"exact_state_sha256":q["state_sha"],"heldout":metrics}
+            else:
+                if q["stage"]!=idx or num(q["segment_steps"]) is None or num(q["global_steps"]) is None or num(q["segment_train_seconds"]) is None:raise ValueError("invalid stage report")
+                if idx>1 and idx-1 not in reports:raise ValueError("missing previous report")
+                assert q["global_steps"]==q["segment_steps"]+(reports[idx-1]["global_steps"] if idx>1 else 0)
+                assert re.fullmatch(r"[0-9a-f]{64}",q["exact_state"]["sha256"]) and q["exact_state"]["step"]==q["global_steps"]
+                reports[idx]={"stage":idx,"job_id":st["job_id"],"final_utc":ts,"segment_steps":q["segment_steps"],"global_steps":q["global_steps"],"segment_train_seconds":q["segment_train_seconds"],"global_sample_exposures":q["global_sample_exposures"],"exact_state_sha256":q["exact_state"]["sha256"],"ema_checkpoint_sha256":q["ema_snapshot"]["sha256"],"photo_diagnostics":q["photo_diagnostics"],"shape_diagnostics":q["shape_diagnostics"],"object_template_diagnostics":q["object_template_diagnostics"]}
         except (ValueError,KeyError,AssertionError,subprocess.SubprocessError,json.JSONDecodeError):
             continue
     row["stage_reports"]=[reports[k] for k in sorted(reports)]
     row["stage_progress"]["verified_stage_reports"]=len(reports)
     row["test"]=f"Длительный эксперимент: план {planned or '—'} этапов; "+(f"этап {active} выполняется; " if active else "")+f"CI завершённых этапов {success}; проверенных отчётов {len(reports)}."
     if reports:
-        last=reports[max(reports)];mins=sum(x["segment_train_seconds"] for x in reports.values())/60
-        row["test"]+=f" Проверено {last['global_steps']} обновлений, {mins:.1f} мин цикла, {last['global_sample_exposures']} экспозиций. Частичные метрики не входят в сумму завершённых версий."
+        last=reports[max(reports)]
+        if row["schema"]=="lexia_long":
+            mins=sum(x["segment_optimizer_seconds"] for x in reports.values())/60
+            row["test"]+=f" Проверено {last['global_steps']} обновлений, {mins:.1f} мин оптимизатора. Частичные метрики не входят в сумму завершённых версий."
+        else:
+            mins=sum(x["segment_train_seconds"] for x in reports.values())/60
+            row["test"]+=f" Проверено {last['global_steps']} обновлений, {mins:.1f} мин цикла, {last['global_sample_exposures']} экспозиций. Частичные метрики не входят в сумму завершённых версий."
     try:
         aa=gh_json(f"repos/{REPO}/actions/runs/{rid}/artifacts?per_page=100")
         row["artifacts"]=[{k:x.get(k) for k in ("id","name","expired","expires_at","digest")} for x in aa.get("artifacts",[]) if isinstance(x.get("id"),int)]
@@ -153,7 +170,7 @@ def refresh(row):
     rid,jid=row["run_id"],row["job_id"]
     run=gh_json(f"repos/{REPO}/actions/runs/{rid}")
     if run.get("id")!=rid:raise ValueError("run mismatch")
-    if row["schema"]=="uria_long":return refresh_long(row,run)
+    if row["schema"] in ("uria_long","lexia_long"):return refresh_long(row,run)
     job=gh_json(f"repos/{REPO}/actions/jobs/{jid}")
     if run.get("id")!=rid or job.get("id")!=jid or job.get("run_id")!=rid:
         raise ValueError(f"run/job mismatch: {rid}/{jid}")
@@ -309,7 +326,7 @@ def render_md(snap):
                     status+=f" · [этап {st['number']}]({BASE}/actions/runs/{r['run_id']}/job/{st['job_id']})"
                 status+=" · "+artifacts(r)
             lines.append(f"| {r['model']} | {rowlink(r)} | {status} |")
-    lines+=["","## Обновление","", "Без Python-пакетов и без запуска обучения: из корня репозитория:", "", "```bash","python docs/training-calendar/refresh.py","python docs/training-calendar/refresh.py --fetch","python docs/training-calendar/refresh.py --fetch --only 51235180504 --only 51241034895 --only 51235452990","```","","`--fetch` использует установленный GitHub CLI (`gh`) и текущий доступ только для чтения метаданных, журналов и артефактов. В коде нет токенов. Для добавления нового проверяемого запуска:", "", "```bash","python docs/training-calendar/refresh.py --add Lumina V16 RUN_ID JOB_ID V16_FINAL_SUMMARY lumina --fetch","```","","Замените RUN_ID и JOB_ID на точные числовые ID. Схемы: `lumina`, `lexia`, `uria`; отдельная `uria_long` регистрирует только один родительский длительный запуск, показывает этапы и не начисляет измерения до проверки итоговых отчётов. Для обычных запусков маркер берётся из фактической строки финального JSON-отчёта. Повторный запуск с тем же ID не дублирует запись. Если журнал недоступен, новая метрика остаётся неизвестной; ранее проверенные данные сохраняются. Поле `production` в снимке меняется отдельно после подтверждённого развёртывания; refresh не назначает рабочие версии. Скрипт обновляет только локальные `snapshot.json`, `README.md`, `calendar.svg`, не выполняет Git push, workflow dispatch или deploy.","","**Источники:** [журнал Actions репозитория]("+BASE+"/actions), первичные отчёты и ссылки выше. JSON-снимок — [snapshot.json](snapshot.json)."]
+    lines+=["","## Обновление","", "Без Python-пакетов и без запуска обучения: из корня репозитория:", "", "```bash","python docs/training-calendar/refresh.py","python docs/training-calendar/refresh.py --fetch","python docs/training-calendar/refresh.py --fetch --only 51235180504 --only 51241034895 --only 51235452990","```","","`--fetch` использует установленный GitHub CLI (`gh`) и текущий доступ только для чтения метаданных, журналов и артефактов. В коде нет токенов. Для добавления нового проверяемого запуска:", "", "```bash","python docs/training-calendar/refresh.py --add Lumina V16 RUN_ID JOB_ID V16_FINAL_SUMMARY lumina --fetch","```","","Замените RUN_ID и JOB_ID на точные числовые ID. Схемы: `lumina`, `lexia`, `uria`; `uria_long` и `lexia_long` регистрируют только один родительский длительный запуск, показывает этапы и не начисляет измерения до проверки итоговых отчётов. Для обычных запусков маркер берётся из фактической строки финального JSON-отчёта. Повторный запуск с тем же ID не дублирует запись. Если журнал недоступен, новая метрика остаётся неизвестной; ранее проверенные данные сохраняются. Поле `production` в снимке меняется отдельно после подтверждённого развёртывания; refresh не назначает рабочие версии. Скрипт обновляет только локальные `snapshot.json`, `README.md`, `calendar.svg`, не выполняет Git push, workflow dispatch или deploy.","","**Источники:** [журнал Actions репозитория]("+BASE+"/actions), первичные отчёты и ссылки выше. JSON-снимок — [snapshot.json](snapshot.json)."]
     return "\n".join(lines)+"\n"
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--fetch",action="store_true");p.add_argument("--add",action="append",nargs=6,metavar=("MODEL","VERSION","RUN_ID","JOB_ID","MARKER","SCHEMA"));p.add_argument("--only",action="append",type=int,help="Refresh only these run IDs; omit for all");p.add_argument("--dir",type=pathlib.Path,default=HERE);a=p.parse_args()

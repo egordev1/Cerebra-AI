@@ -39,7 +39,7 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
 <script id="embedded" type="application/json">
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T08:14:56.499Z",
+  "as_of_utc": "2026-12-23T08:41:16.223Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -1385,14 +1385,23 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
       "job_id": 158378632503,
       "marker": "V18_FINAL_SUMMARY",
       "schema": "lumina",
-      "status": "in_progress",
-      "conclusion": null,
-      "final_utc": null,
-      "optimizer_minutes": null,
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T08:38:31.6485269Z",
+      "optimizer_minutes": 45.00081680559991,
       "training_loop_minutes": null,
-      "steps": null,
-      "test": "В процессе; не включён в итог",
-      "decision": "Ожидает проверки"
+      "steps": 6151,
+      "test": "Свободный диалог 1/10; операции 44/200; контекст 0/136; привязка фактов 32/72; естественный контекст 0/72",
+      "decision": "V6 retained: V18 has no eligible development checkpoint",
+      "artifacts": [
+        {
+          "id": 17643202910,
+          "name": "Lumina-10M-foundational-language-1.8",
+          "expired": false,
+          "expires_at": "2026-12-30T08:38:33Z",
+          "digest": "sha256:37e6f8c5ff13e478b5bab749f45c35be7efa5bf9329c176a80f41fe1ba4513de"
+        }
+      ]
     },
     {
       "model": "Lexia",
@@ -1418,6 +1427,55 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
           "digest": "sha256:56b73d3f10222ef7d50f1facc99175ce6c554bb36c4744fcc69cb3fd6e668961"
         }
       ]
+    },
+    {
+      "model": "Uria",
+      "version": "V21",
+      "run_id": 51288990914,
+      "job_id": 158435095809,
+      "marker": "URIA_V21_FINAL",
+      "schema": "uria",
+      "status": "in_progress",
+      "conclusion": null,
+      "final_utc": null,
+      "optimizer_minutes": null,
+      "training_loop_minutes": null,
+      "steps": null,
+      "test": "В процессе; нативные 128px; не включён в итог",
+      "decision": "Ожидает проверки"
+    },
+    {
+      "model": "Lexia",
+      "version": "24h Experimental",
+      "run_id": 51286412333,
+      "job_id": 158426548004,
+      "marker": "LEXIA24H_SEGMENT_REPORT",
+      "schema": "lexia_long",
+      "status": "in_progress",
+      "conclusion": null,
+      "final_utc": null,
+      "optimizer_minutes": null,
+      "training_loop_minutes": null,
+      "steps": null,
+      "test": "Отдельный 24-часовой эксперимент: 6 последовательных этапов, этап 1 выполняется, проверенных итоговых отчётов 0. Дедлайн 24.12.2026 11:26:27 МСК. Не является обычной V14; не включён в завершённые версии.",
+      "decision": "Ожидает проверки",
+      "stage_progress": {
+        "planned_stages": 6,
+        "plan_status": "completed",
+        "plan_conclusion": "success",
+        "successful_stage_jobs": 0,
+        "verified_stage_reports": 0,
+        "active_stage": 1,
+        "stage_jobs": [
+          {
+            "number": 1,
+            "job_id": 158426548004,
+            "status": "in_progress",
+            "conclusion": null
+          }
+        ]
+      },
+      "stage_reports": []
     }
   ],
   "production": {
