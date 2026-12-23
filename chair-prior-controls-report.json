@@ -1,0 +1,85 @@
+{
+  "steps_per_arm": 1000,
+  "aggregate_updates": 2000,
+  "optimizer_seconds": {
+    "A": 42.88698629500021,
+    "B": 43.041619938000395
+  },
+  "training_wall_seconds": 86.65864926200001,
+  "parameters": 373024,
+  "initial_hash": "271d26a283fd198b6f2c3180b5f481affff70ca6a0c9465fef07116354c14f48",
+  "checkpoint_sha256": {
+    "A": "880ca14111b6f0b00398d596a75b5198968efbecec60dd254cce4bcd5d829afc",
+    "B": "97f9656f55a12bc5abcf4da9375db6f5b694df754fac9e4adf71a96fcf8f8999"
+  },
+  "codec_tensor_hash": "b9bd18eb02f8507c512aaaab3edf89dfe376222a2b4d989c3899f9faf1491d46",
+  "decoder_tensor_hash": "300aff5ae7bcbdcec349627e404851b9d6bad5e69c9a54d564c14fb0f3ae8a35",
+  "dev_teacher_forced": {
+    "A": {
+      "nll": 2.9760663509368896,
+      "perplexity": 19.610523804384094,
+      "position_baseline_nll": 2.639950788018322,
+      "position_baseline_perplexity": 14.012514007182862,
+      "unigram_baseline_nll": 3.060367918812682,
+      "unigram_baseline_perplexity": 21.335405415206832
+    },
+    "B": {
+      "nll": 1.5499359369277954,
+      "perplexity": 4.711168361004156,
+      "position_baseline_nll": 2.1662858039459088,
+      "position_baseline_perplexity": 8.725814393361432,
+      "unigram_baseline_nll": 2.9820486342592285,
+      "unigram_baseline_perplexity": 19.728191122578853
+    }
+  },
+  "generated_seeds": [
+    31501,
+    31502,
+    31503,
+    31504,
+    31505,
+    31506,
+    31507,
+    31508
+  ],
+  "held_seeds_not_run": [
+    31521,
+    31522,
+    31523,
+    31524,
+    31525,
+    31526,
+    31527,
+    31528
+  ],
+  "unique_generated_grids": {
+    "A": 8,
+    "B": 8
+  },
+  "exact_train_grid_copies": 0,
+  "exact_train_rgb128_copies": 0,
+  "schema": "synthesis-uria-origin-chair-prior-controls-v1",
+  "run_id": 51466403631,
+  "job_id": 159044311011,
+  "training_commit": "bcfd8a6f691adf273c672c9c5862107006392b2e",
+  "blind_visual": {
+    "A_correct": 1,
+    "B_correct": 3,
+    "each_total": 8,
+    "difference": 2,
+    "B_distinct_coherent_coarse_forms_at_most": 2,
+    "strict_gate_pass": false
+  },
+  "nearest_train_aggregate": {
+    "A_min_grid_hamming": 32,
+    "B_min_grid_hamming": 91,
+    "A_min_dhash_hamming": 6,
+    "B_min_dhash_hamming": 6,
+    "A_min_rgb128_mae": 10.1458740234375,
+    "B_min_rgb128_mae": 14.638142903645834,
+    "note": "No exact or dHash<=4 proxy duplicate detected; this does not prove broad generalization."
+  },
+  "codec_file_sha256": "0b15193de9b4197d8a6fc98e133ff09ade846cab5a739452f0f2cc9a9b65c6ab",
+  "decoder_file_sha256": "359e285e680318ed7d084399f36cf7afb90593bfc013e6998e72d1f36bbaed12",
+  "decision": "Strict diagnostic failed; not a release or deployed models. No second seed run."
+}
