@@ -1,0 +1,13 @@
+{
+  "model": "Synthesis Lexia V14 Teacher ordinary",
+  "mode": "preflight_only",
+  "approved": true,
+  "optimizer_updates": 3,
+  "full_lesson": false,
+  "source": "exact own V8",
+  "source_checkpoint_sha": "aad5b5e47c3303a2df466b74eb43eddd501c859c58af4fbd403f3cb0a3e7242c",
+  "private_audit_used": false,
+  "private_teacher_material_used": false,
+  "free_standard_cpu_only": true,
+  "deployment": false
+}
