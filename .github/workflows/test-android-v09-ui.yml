@@ -48,11 +48,16 @@ jobs:
           sudo chmod 666 /dev/kvm
           export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           sdkmanager --install "system-images;android-35;google_apis;x86_64"
-          echo no | avdmanager create avd --force -n cerebra -k "system-images;android-35;google_apis;x86_64"
-          emulator -avd cerebra -no-window -gpu swiftshader_indirect -noaudio -no-snapshot -wipe-data -no-boot-anim > emulator.log 2>&1 &
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/cerebra-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --force -n cerebra -k "system-images;android-35;google_apis;x86_64" --path "$ANDROID_AVD_HOME/cerebra.avd"
+          test -d "$ANDROID_AVD_HOME/cerebra.avd"
+          printf "avd.ini.encoding=UTF-8\\npath=%s/cerebra.avd\\ntarget=android-35\\n" "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/cerebra.ini"
+          emulator -list-avds | grep -Fx cerebra
+          emulator -avd cerebra -no-window -gpu swiftshader_indirect -noaudio -no-snapshot -wipe-data -accel on -no-boot-anim > emulator.log 2>&1 &
           emu=$!
           trap 'kill "$emu" 2>/dev/null || true' EXIT
-          timeout 180 adb wait-for-device
+          timeout 180 adb wait-for-device || { cat emulator.log; exit 1; }
           for i in $(seq 1 90); do test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 && break; sleep 2; done
           test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
           adb shell input keyevent 82
