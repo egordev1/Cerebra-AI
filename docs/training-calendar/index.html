@@ -39,7 +39,7 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
 <script id="embedded" type="application/json">
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T07:19:23.553Z",
+  "as_of_utc": "2026-12-23T08:14:56.499Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -1084,7 +1084,7 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
       "optimizer_minutes": null,
       "training_loop_minutes": null,
       "steps": null,
-      "test": "Длительный эксперимент: план 12 последовательных этапов (до 48 часов); этап 1 выполняется; проверенных итоговых отчётов 0. Планирование завершено успешно. Числовые итоги только после проверки реальных отчётов.",
+      "test": "Этап 1 завершён и проверен: +41 265 обновлений, +255,0 мин цикла, 82 530 экспозиций; фигуры 16/16, фото класс+стиль fixed17/20 fresh4/10 (прокси). Этап 2: точный cache SHA проверен, выполняется. Эти частичные метрики отдельно, не в сумме завершённых версий.",
       "decision": "Ожидает проверки",
       "marker": "URIA_V14_SEGMENT",
       "schema": "uria_long",
@@ -1092,19 +1092,88 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
         "planned_stages": 12,
         "plan_status": "completed",
         "plan_conclusion": "success",
-        "successful_stage_jobs": 0,
-        "verified_stage_reports": 0,
-        "active_stage": 1,
+        "successful_stage_jobs": 1,
+        "verified_stage_reports": 1,
+        "active_stage": 2,
         "stage_jobs": [
           {
             "number": 1,
             "job_id": 158277379858,
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 2,
+            "job_id": 158414744547,
             "status": "in_progress",
             "conclusion": null
           }
         ]
       },
-      "stage_reports": []
+      "stage_reports": [
+        {
+          "stage": 1,
+          "job_id": 158277379858,
+          "final_utc": "2026-12-23T08:07:04.4860994Z",
+          "segment_steps": 41265,
+          "global_steps": 41265,
+          "segment_train_seconds": 15300.679428464999,
+          "global_sample_exposures": 82530,
+          "exact_state_sha256": "514702949d0f1bc48583764669f41ee4decedeab1d0c6a23fe7b2c669b505e2e",
+          "ema_checkpoint_sha256": "d40cf2041c7fb8ef70d46221fd6a0c20cb884b78d41d20fcfc2df7d1ec97e3f7",
+          "artifact_id": 17641561476,
+          "photo_diagnostics": {
+            "fixed": {
+              "count": 20,
+              "style_ok": 20,
+              "style_and_class": 17
+            },
+            "fresh": {
+              "count": 10,
+              "style_ok": 10,
+              "style_and_class": 4
+            }
+          },
+          "shape_diagnostics": {
+            "all": {
+              "count": 16,
+              "color_ok": 16,
+              "position_ok": 16,
+              "shape_ok": 16,
+              "all_three": 16
+            },
+            "train-combo": {
+              "count": 8,
+              "color_ok": 8,
+              "position_ok": 8,
+              "shape_ok": 8,
+              "all_three": 8
+            },
+            "heldout-combo": {
+              "count": 8,
+              "color_ok": 8,
+              "position_ok": 8,
+              "shape_ok": 8,
+              "all_three": 8
+            }
+          },
+          "object_template_diagnostics": {
+            "count": 15,
+            "kind_position": 12,
+            "heldout_count": 4,
+            "heldout_both": 1
+          }
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 17641561476,
+          "name": "Uria-V14-stage-1-actual-images-report",
+          "expired": false,
+          "expires_at": "2026-12-26T08:07:16Z",
+          "digest": "sha256:08cafd8195c971964981ccddfba2f6b9f079a9bb71a0148a92d491234bd04362"
+        }
+      ]
     },
     {
       "model": "Uria",
@@ -1284,14 +1353,30 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
       "job_id": 158387132556,
       "marker": "URIA_V20_FINAL",
       "schema": "uria",
-      "status": "in_progress",
-      "conclusion": null,
-      "final_utc": null,
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T07:35:03.5943819Z",
       "optimizer_minutes": null,
-      "training_loop_minutes": null,
-      "steps": null,
-      "test": "В процессе; не включён в итог",
-      "decision": "Ожидает проверки"
+      "training_loop_minutes": 7.833121324166667,
+      "steps": 900,
+      "test": "Нативные 128px; фигуры 6/16; heldout 2/8; объектный прокси 12/15",
+      "decision": "Экспериментальная версия, не автоматически развёрнута",
+      "artifacts": [
+        {
+          "id": 17639720103,
+          "name": "Uria-V20-native128-raw-samples",
+          "expired": false,
+          "expires_at": "2026-12-30T07:35:04Z",
+          "digest": "sha256:41b1b873d27eba237ba14ae0980c74d9db1851b85bbcb9da87c6341cadcfef62"
+        },
+        {
+          "id": 17638768844,
+          "name": "Uria-V20-native128-art-candidate-fp16",
+          "expired": false,
+          "expires_at": "2026-12-24T07:35:05Z",
+          "digest": "sha256:7d5dbb88ab09ff67bb25faf82ab6d36fa73f23973fa620380cd139c3731758e0"
+        }
+      ]
     },
     {
       "model": "Lumina",
@@ -1316,14 +1401,23 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
       "job_id": 158367422566,
       "marker": "LEXIA_V13_FINAL_REPORT",
       "schema": "lexia",
-      "status": "in_progress",
-      "conclusion": null,
-      "final_utc": null,
-      "optimizer_minutes": null,
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T07:41:33.7645125Z",
+      "optimizer_minutes": 20.017503544666575,
       "training_loop_minutes": null,
-      "steps": null,
-      "test": "В процессе; не включён в итог",
-      "decision": "Ожидает проверки"
+      "steps": 1441,
+      "test": "Замороженный тест 59/224; новые задачи 6/22; усиленный тест 6/22; новые семейства 0/16",
+      "decision": "V8 diagnostic retained; V13 candidate not promoted",
+      "artifacts": [
+        {
+          "id": 17638114143,
+          "name": "Synthesis-Lexia-20M-single-trace-0.13",
+          "expired": false,
+          "expires_at": "2026-12-30T07:41:34Z",
+          "digest": "sha256:56b73d3f10222ef7d50f1facc99175ce6c554bb36c4744fcc69cb3fd6e668961"
+        }
+      ]
     }
   ],
   "production": {
@@ -1437,7 +1531,7 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
     E("metrics").replaceChildren();const cards=[["Завершённые запуски",fnum(t.runs),"Только успешные итоговые отчёты"],["Обновления весов",fnum(t.steps),"Подтверждённые шаги"],[filter==="Uria"?"Цикл обучения":"Оптимизатор",filter==="Uria"?fnum(t.loop,1)+" мин":fnum(t.optimizer,1)+" мин",filter==="all"?"Uria отдельно: "+fnum(t.loop,1)+" мин цикла":"Другие определения времени не складываются"]];
     for(const [label,value,info] of cards){const c=el("div","card");c.append(el("div","weak small",label),el("div","metric",value),el("div","caption",info));E("metrics").append(c);}
     E("grids").replaceChildren();for(const m of filter==="all"?MODELS:[filter])E("grids").append(makeGrid(m));
-    E("active").replaceChildren();const active=rows.filter(r=>!r.when);for(const r of active){const c=el("div","active");const h=el("div","active-head");const name=el("span","",r.model+" "+r.version);name.style.color=COLORS[r.model];h.append(name,el("span","pill",r.status==="in_progress"?"В процессе":r.status==="completed"?"Проверка итогов":r.status||"Неизвестно"));c.append(h);if(r.test)c.append(el("p","note",r.test));const stageLinks=el("div","links");stageLinks.append(link("Открыть в Actions","/actions/runs/"+r.run_id));for(const s of r.stages)stageLinks.append(link("Этап "+s.number,"/actions/runs/"+r.run_id+"/job/"+s.id));c.append(stageLinks);E("active").append(c);}if(!active.length)E("active").append(el("p","note","В последнем снимке нет активных задач для выбранных моделей."));
+    E("active").replaceChildren();const active=rows.filter(r=>!r.when);for(const r of active){const c=el("div","active");const h=el("div","active-head");const name=el("span","",r.model+" "+r.version);name.style.color=COLORS[r.model];h.append(name,el("span","pill",r.status==="in_progress"?"В процессе":r.status==="completed"?"Проверка итогов":r.status||"Неизвестно"));c.append(h);if(r.test)c.append(el("p","note",r.test));const stageLinks=el("div","links");stageLinks.append(link("Открыть в Actions","/actions/runs/"+r.run_id));for(const s of r.stages)stageLinks.append(link("Этап "+s.number,"/actions/runs/"+r.run_id+"/job/"+s.id));for(const a of r.artifacts)stageLinks.append(link("PNG / отчёт этапа","/actions/runs/"+r.run_id+"/artifacts/"+a.id));c.append(stageLinks);E("active").append(c);}if(!active.length)E("active").append(el("p","note","В последнем снимке нет активных задач для выбранных моделей."));
     renderSelection();requestAnimationFrame(()=>document.querySelectorAll(".cal-scroll").forEach(x=>{x.scrollLeft=x.scrollWidth;}));
   }
   function apply(raw,source){

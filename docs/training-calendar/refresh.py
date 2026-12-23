@@ -123,7 +123,30 @@ def refresh_long(row,run):
     plan=next((j for j in jobs if j.get("name")=="plan"),{})
     row.update(status=run.get("status"),conclusion=run.get("conclusion"),final_utc=None,optimizer_minutes=None,training_loop_minutes=None,steps=None)
     row["stage_progress"]={"planned_stages":planned,"plan_status":plan.get("status"),"plan_conclusion":plan.get("conclusion"),"successful_stage_jobs":success,"verified_stage_reports":len(row.get("stage_reports",[])),"active_stage":active,"stage_jobs":stages}
-    row["test"]=f"Длительный эксперимент: план {planned or '—'} этапов; "+(f"этап {active} выполняется; " if active else "")+f"CI завершённых этапов {success}; проверенных отчётов {row['stage_progress']['verified_stage_reports']}. Числовые итоги только после проверки реальных отчётов."
+    # Active stage reports remain separate from completed-version totals; add each stage exactly once.
+    reports={r["stage"]:r for r in row.get("stage_reports",[])}
+    for st in stages:
+        idx=st["number"]
+        if st["status"]!="completed" or st["conclusion"]!="success" or idx in reports:continue
+        try:
+            ts,q=stamp_line(api(f"repos/{REPO}/actions/jobs/{st['job_id']}/logs"),"URIA_V14_SEGMENT")
+            if q["stage"]!=idx or num(q["segment_steps"]) is None or num(q["global_steps"]) is None or num(q["segment_train_seconds"]) is None:raise ValueError("invalid stage report")
+            if idx>1 and idx-1 not in reports:raise ValueError("missing previous report")
+            assert q["global_steps"]==q["segment_steps"]+(reports[idx-1]["global_steps"] if idx>1 else 0)
+            assert re.fullmatch(r"[0-9a-f]{64}",q["exact_state"]["sha256"]) and q["exact_state"]["step"]==q["global_steps"]
+            reports[idx]={"stage":idx,"job_id":st["job_id"],"final_utc":ts,"segment_steps":q["segment_steps"],"global_steps":q["global_steps"],"segment_train_seconds":q["segment_train_seconds"],"global_sample_exposures":q["global_sample_exposures"],"exact_state_sha256":q["exact_state"]["sha256"],"ema_checkpoint_sha256":q["ema_snapshot"]["sha256"],"photo_diagnostics":q["photo_diagnostics"],"shape_diagnostics":q["shape_diagnostics"],"object_template_diagnostics":q["object_template_diagnostics"]}
+        except (ValueError,KeyError,AssertionError,subprocess.SubprocessError,json.JSONDecodeError):
+            continue
+    row["stage_reports"]=[reports[k] for k in sorted(reports)]
+    row["stage_progress"]["verified_stage_reports"]=len(reports)
+    row["test"]=f"Длительный эксперимент: план {planned or '—'} этапов; "+(f"этап {active} выполняется; " if active else "")+f"CI завершённых этапов {success}; проверенных отчётов {len(reports)}."
+    if reports:
+        last=reports[max(reports)];mins=sum(x["segment_train_seconds"] for x in reports.values())/60
+        row["test"]+=f" Проверено {last['global_steps']} обновлений, {mins:.1f} мин цикла, {last['global_sample_exposures']} экспозиций. Частичные метрики не входят в сумму завершённых версий."
+    try:
+        aa=gh_json(f"repos/{REPO}/actions/runs/{rid}/artifacts?per_page=100")
+        row["artifacts"]=[{k:x.get(k) for k in ("id","name","expired","expires_at","digest")} for x in aa.get("artifacts",[]) if isinstance(x.get("id"),int)]
+    except (ValueError,subprocess.SubprocessError,json.JSONDecodeError):pass
     row["decision"]="Ожидает проверки"
     return row
 def refresh(row):
@@ -284,6 +307,7 @@ def render_md(snap):
                 status+="; "+mdcell(r.get("test",""))
                 for st in r["stage_progress"].get("stage_jobs",[]):
                     status+=f" · [этап {st['number']}]({BASE}/actions/runs/{r['run_id']}/job/{st['job_id']})"
+                status+=" · "+artifacts(r)
             lines.append(f"| {r['model']} | {rowlink(r)} | {status} |")
     lines+=["","## Обновление","", "Без Python-пакетов и без запуска обучения: из корня репозитория:", "", "```bash","python docs/training-calendar/refresh.py","python docs/training-calendar/refresh.py --fetch","python docs/training-calendar/refresh.py --fetch --only 51235180504 --only 51241034895 --only 51235452990","```","","`--fetch` использует установленный GitHub CLI (`gh`) и текущий доступ только для чтения метаданных, журналов и артефактов. В коде нет токенов. Для добавления нового проверяемого запуска:", "", "```bash","python docs/training-calendar/refresh.py --add Lumina V16 RUN_ID JOB_ID V16_FINAL_SUMMARY lumina --fetch","```","","Замените RUN_ID и JOB_ID на точные числовые ID. Схемы: `lumina`, `lexia`, `uria`; отдельная `uria_long` регистрирует только один родительский длительный запуск, показывает этапы и не начисляет измерения до проверки итоговых отчётов. Для обычных запусков маркер берётся из фактической строки финального JSON-отчёта. Повторный запуск с тем же ID не дублирует запись. Если журнал недоступен, новая метрика остаётся неизвестной; ранее проверенные данные сохраняются. Поле `production` в снимке меняется отдельно после подтверждённого развёртывания; refresh не назначает рабочие версии. Скрипт обновляет только локальные `snapshot.json`, `README.md`, `calendar.svg`, не выполняет Git push, workflow dispatch или deploy.","","**Источники:** [журнал Actions репозитория]("+BASE+"/actions), первичные отчёты и ссылки выше. JSON-снимок — [snapshot.json](snapshot.json)."]
     return "\n".join(lines)+"\n"

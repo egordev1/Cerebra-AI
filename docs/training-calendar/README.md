@@ -4,9 +4,9 @@
 
 [**Открыть интерактивный календарь (GitHub Pages)**](https://egordev1.github.io/Cerebra-AI/training-calendar/)
 
-**Обновлено: 23.12.2026 10:19 МСК (UTC+3).**
+**Обновлено: 23.12.2026 11:14 МСК (UTC+3).**
 
-Подтверждено **43 успешных запусков**, **156 554** измеренных обновлений весов. Чистое время оптимизатора Lumina/Lexia — **513,6 мин**; Uria отдельно — **377,6 мин** измеренного цикла обучения.
+Подтверждено **45 успешных запусков**, **158 895** измеренных обновлений весов. Чистое время оптимизатора Lumina/Lexia — **533,6 мин**; Uria отдельно — **385,4 мин** измеренного цикла обучения.
 
 Это календарь **реального обучения**, а не GitHub commits. При переходе через полночь весь запуск отнесён к дате итогового отчёта: точное распределение времени по дням не измерено. Серый день означает отсутствие проверенного отчёта в этом реестре, не отсутствие обучения. Исторический реестр неполный. Неизмеренные минуты или шаги показаны как «—». Активные/неуспешные запуски не включаются в суммы.
 
@@ -15,8 +15,8 @@
 | Модель | Завершено | Оптимизатор, мин | Цикл обучения, мин | Подтверждённые шаги |
 |---|---:|---:|---:|---:|
 | Lumina | 13 | 273,5 | — | 87 303 |
-| Uria | 18 | — | 377,6 | 38 500 |
-| Lexia | 12 | 240,1 | — | 30 751 |
+| Uria | 19 | — | 385,4 | 39 400 |
+| Lexia | 13 | 260,1 | — | 32 192 |
 
 ## Дни и отчёты
 
@@ -27,8 +27,8 @@
 | Модель | Запуски | Оптимизатор, мин | Цикл, мин | Шаги |
 |---|---:|---:|---:|---:|
 | Lumina | 10 | 225,0 | — | 66 901 |
-| Uria | 14 | — | 310,7 | 31 800 |
-| Lexia | 12 | 240,1 | — | 30 751 |
+| Uria | 15 | — | 318,5 | 32 700 |
+| Lexia | 13 | 260,1 | — | 32 192 |
 
 | Модель / версия | Мин.¹ | Шаги | Проверенный тест | Статус версии | Отчёт и файлы |
 |---|---:|---:|---|---|---|
@@ -56,6 +56,7 @@
 | Uria [V17](https://github.com/egordev1/Cerebra-AI/actions/runs/51255347427) | 25,0 цикл | 1 800 | Фигуры 15/16; heldout 8/8; объектный прокси 25/30; иконки прокси 9/36 | Эксперимент; развёртывание не подтверждено | [журнал задания](https://github.com/egordev1/Cerebra-AI/actions/runs/51255347427/job/158324305968) · [архив](https://github.com/egordev1/Cerebra-AI/actions/runs/51255347427/artifacts/17632880293) · [PNG/отчёт](https://github.com/egordev1/Cerebra-AI/actions/runs/51255347427/artifacts/17631523040) |
 | Uria [V18](https://github.com/egordev1/Cerebra-AI/actions/runs/51261476242) | 22,5 цикл | 1 600 | Фигуры 14/16; heldout 6/8; объектный прокси 26/30; иконки прокси 4/36 | Эксперимент; развёртывание не подтверждено | [журнал задания](https://github.com/egordev1/Cerebra-AI/actions/runs/51261476242/job/158344381429) · [архив](https://github.com/egordev1/Cerebra-AI/actions/runs/51261476242/artifacts/17633739304) · [PNG/отчёт](https://github.com/egordev1/Cerebra-AI/actions/runs/51261476242/artifacts/17633499247) |
 | Uria [V19](https://github.com/egordev1/Cerebra-AI/actions/runs/51268028231) | 22,4 цикл | 1 800 | Фигуры 12/16; heldout 6/8; объектный прокси 27/30; иконки прокси 2/36; 200 шагов только текстовых | Эксперимент; развёртывание не подтверждено | [журнал задания](https://github.com/egordev1/Cerebra-AI/actions/runs/51268028231/job/158365811864) · [архив](https://github.com/egordev1/Cerebra-AI/actions/runs/51268028231/artifacts/17638180192) · [PNG/отчёт](https://github.com/egordev1/Cerebra-AI/actions/runs/51268028231/artifacts/17637716993) |
+| Uria [V20](https://github.com/egordev1/Cerebra-AI/actions/runs/51274547777) | 7,8 цикл | 900 | Нативные 128px; фигуры 6/16; heldout 2/8; объектный прокси 12/15 | Эксперимент; развёртывание не подтверждено | [журнал задания](https://github.com/egordev1/Cerebra-AI/actions/runs/51274547777/job/158387132556) · [PNG/отчёт](https://github.com/egordev1/Cerebra-AI/actions/runs/51274547777/artifacts/17639720103) · [архив](https://github.com/egordev1/Cerebra-AI/actions/runs/51274547777/artifacts/17638768844) |
 | Lexia [V1](https://github.com/egordev1/Cerebra-AI/actions/runs/51172226679) | 20,0 оптим. | 2 954 | C# 2/10, C++ 2/10; новые 0/18 | Экспериментальная; не развёрнута | [журнал задания](https://github.com/egordev1/Cerebra-AI/actions/runs/51172226679/job/158044799368) · [архив](https://github.com/egordev1/Cerebra-AI/actions/runs/51172226679/artifacts/17597258680) |
 | Lexia [V2](https://github.com/egordev1/Cerebra-AI/actions/runs/51178161506) | 20,0 оптим. | 2 517 | C#/C++ 4/10; новые константы 8/16; новые семейства 0/8 | Экспериментальная; не развёрнута | [журнал задания](https://github.com/egordev1/Cerebra-AI/actions/runs/51178161506/job/158065339629) · [архив](https://github.com/egordev1/Cerebra-AI/actions/runs/51178161506/artifacts/17600491028) |
 | Lexia [V3](https://github.com/egordev1/Cerebra-AI/actions/runs/51185287149) | 20,0 оптим. | 3 945 | C#/C++ 8/18; Python 11/18; fresh 0/16 | Экспериментальная; не развёрнута | [журнал задания](https://github.com/egordev1/Cerebra-AI/actions/runs/51185287149/job/158090073662) · [архив](https://github.com/egordev1/Cerebra-AI/actions/runs/51185287149/artifacts/17600919522) |
@@ -68,6 +69,7 @@
 | Lexia [V10](https://github.com/egordev1/Cerebra-AI/actions/runs/51242380689) | 20,0 оптим. | 2 740 | Замороженный тест 46/158; новые задачи 6/22; новые семейства 0/94 | Экспериментальная; не развёрнута | [журнал задания](https://github.com/egordev1/Cerebra-AI/actions/runs/51242380689/job/158281712059) · [архив](https://github.com/egordev1/Cerebra-AI/actions/runs/51242380689/artifacts/17626831998) |
 | Lexia [V11](https://github.com/egordev1/Cerebra-AI/actions/runs/51249640420) | 20,0 оптим. | 1 771 | Замороженный тест 53/180; новые задачи 5/22; новые AST 0/16; сигнатуры 8/22 | Экспериментальная; не развёрнута | [журнал задания](https://github.com/egordev1/Cerebra-AI/actions/runs/51249640420/job/158305609617) · [архив](https://github.com/egordev1/Cerebra-AI/actions/runs/51249640420/artifacts/17631615345) |
 | Lexia [V12](https://github.com/egordev1/Cerebra-AI/actions/runs/51258666562) | 20,0 оптим. | 2 368 | Замороженный тест 56/202; новые задачи 4/22; новые семейства 0/16; префиксный тест CI 1/16, после проверки семантики 0/16 | Экспериментальная; не развёрнута | [журнал задания](https://github.com/egordev1/Cerebra-AI/actions/runs/51258666562/job/158335219243) · [архив](https://github.com/egordev1/Cerebra-AI/actions/runs/51258666562/artifacts/17634337440) |
+| Lexia [V13](https://github.com/egordev1/Cerebra-AI/actions/runs/51268522918) | 20,0 оптим. | 1 441 | Замороженный тест 59/224; новые задачи 6/22; усиленный тест 6/22; новые семейства 0/16 | Экспериментальная; не развёрнута | [журнал задания](https://github.com/egordev1/Cerebra-AI/actions/runs/51268522918/job/158367422566) · [архив](https://github.com/egordev1/Cerebra-AI/actions/runs/51268522918/artifacts/17638114143) |
 
 ### 22.12.2026 — завершено (МСК)
 
@@ -92,10 +94,8 @@
 
 | Модель | Запуск | Статус снимка |
 |---|---|---|
-| Uria | [V14 Experimental](https://github.com/egordev1/Cerebra-AI/actions/runs/51241034895) | in_progress / не завершён; Длительный эксперимент: план 12 последовательных этапов (до 48 часов); этап 1 выполняется; проверенных итоговых отчётов 0. Планирование завершено успешно. Числовые итоги только после проверки реальных отчётов. · [этап 1](https://github.com/egordev1/Cerebra-AI/actions/runs/51241034895/job/158277379858) |
-| Uria | [V20](https://github.com/egordev1/Cerebra-AI/actions/runs/51274547777) | in_progress / не завершён |
+| Uria | [V14 Experimental](https://github.com/egordev1/Cerebra-AI/actions/runs/51241034895) | in_progress / не завершён; Этап 1 завершён и проверен: +41 265 обновлений, +255,0 мин цикла, 82 530 экспозиций; фигуры 16/16, фото класс+стиль fixed17/20 fresh4/10 (прокси). Этап 2: точный cache SHA проверен, выполняется. Эти частичные метрики отдельно, не в сумме завершённых версий. · [этап 1](https://github.com/egordev1/Cerebra-AI/actions/runs/51241034895/job/158277379858) · [этап 2](https://github.com/egordev1/Cerebra-AI/actions/runs/51241034895/job/158414744547) · [PNG/отчёт](https://github.com/egordev1/Cerebra-AI/actions/runs/51241034895/artifacts/17641561476) |
 | Lumina | [V18](https://github.com/egordev1/Cerebra-AI/actions/runs/51271957608) | in_progress / не завершён |
-| Lexia | [V13](https://github.com/egordev1/Cerebra-AI/actions/runs/51268522918) | in_progress / не завершён |
 
 ## Обновление
 
