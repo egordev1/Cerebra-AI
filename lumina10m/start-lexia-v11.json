@@ -1,0 +1,15 @@
+{
+  "model": "Synthesis Lexia V11",
+  "source": "exact own V8 candidate 1332910610ab1589c49eb6e3fe463b2a3f2d538e5b41eea603b6d7fd56793147",
+  "optimizer_min_seconds": 1200,
+  "free_cpu_only": true,
+  "deployment": false,
+  "actual_train_rollouts": 192,
+  "smoke": {
+    "updates": 3,
+    "actual_rejected_model_outputs": 16,
+    "cpp_reference_correct": 158,
+    "pass": true
+  },
+  "policy": "one trial; pause for review"
+}
