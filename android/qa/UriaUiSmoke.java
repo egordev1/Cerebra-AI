@@ -27,9 +27,18 @@ public final class UriaUiSmoke extends Instrumentation {
      success[0]=true;
     }catch(Exception e){throw new RuntimeException(e);}
    });waitForIdleSync();require(success[0],"test main");
-   Bitmap screen=getUiAutomation().takeScreenshot();require(screen!=null,"screenshot missing");
+   // Wait for actual layout/frame, then draw the native Android view tree and verify visible fixture pixels.
+   android.os.SystemClock.sleep(1800);waitForIdleSync();
+   final Bitmap[] nativeDrawing={null};
+   runOnMainSync(()->{
+    int w=app.root.getWidth(),h=app.root.getHeight();require(w>200&&h>200,"root layout incomplete");
+    Bitmap rendered=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);app.root.draw(new Canvas(rendered));nativeDrawing[0]=rendered;
+   });
+   Bitmap screen=nativeDrawing[0];int[] px=new int[screen.getWidth()*screen.getHeight()];screen.getPixels(px,0,screen.getWidth(),0,0,screen.getWidth(),screen.getHeight());
+   int red=0;for(int p:px)if(Color.red(p)>220&&Color.green(p)<60&&Color.blue(p)<60)red++;require(red>100,"red fixture not visible in native drawing: "+red);
    File f=new File(getTargetContext().getFilesDir(),"Uria-actual-render-test.png");try(OutputStream outP=new FileOutputStream(f)){screen.compress(Bitmap.CompressFormat.PNG,100,outP);}
-   out.putString("stream","URIA_UI_ACTUAL_RENDER_PASS: label, hint, PNG, inline ImageView, save/reload; synthetic fixture only; no model inference");
+   out.putInt("visible_fixture_red_pixels",red);
+   out.putString("stream","URIA_UI_ACTUAL_RENDER_PASS: label, hint, PNG, inline ImageView, save/reload, visible fixture pixels in native frame; synthetic fixture only; no model inference");
    finish(Activity.RESULT_OK,out);
   }catch(Throwable e){out.putString("stream","URIA_UI_FAIL: "+e);finish(Activity.RESULT_CANCELED,out);}
  }
