@@ -2056,11 +2056,29 @@
     {
       "model": "Uria",
       "version": "V28",
-      "status": "in_progress",
+      "status": "completed",
       "started_utc": "2026-12-23T17:11:04Z",
       "parameters": 21065379,
       "parent_sha256": "f77ca11f8dfc49716c1de36c640aaa2ccadae0a9d8262a08129610b57ef51e73",
-      "test": "Локальный CPU; две равные ветки с правильными и переставленными подписями, 51 проверенное фото (33/9/9), целевой бюджет 400 шагов на ветку; пока без итоговых метрик."
+      "test": "Равные 400+400 шагов на локальном CPU, 33 train фото из 51. Слепая независимая оценка: 0/16 у каждой из трёх моделей; 0/8 пар; преимущество верных подписей 0. Фото audit loss1,653→1,153/1,211, старые объекты0,201→0,290/0,308; обе ветки не прошли DEV. 3 старых визуальных контроля сохранены. Без развёртывания.",
+      "finished_utc": "2026-12-23T17:28:23Z",
+      "steps": 800,
+      "optimizer_seconds": 683.5257083050037,
+      "per_arm_steps": 400,
+      "matched_budget": true,
+      "selected_eligible": false,
+      "photo_blind_scores": {
+        "parent": "0/16",
+        "correct": "0/16",
+        "swapped": "0/16"
+      },
+      "paired_scores": {
+        "parent": "0/8",
+        "correct": "0/8",
+        "swapped": "0/8"
+      },
+      "final_correct_sha256": "a535dca80aa1784143e8f92d32d24f273457e447f3d638b5b5f016d660be9ef6",
+      "final_swapped_sha256": "8304b40b570a788f5d0917136d3ae9f7bce084f545c7a229e74f3fd2243d6acf"
     }
   ]
 }
