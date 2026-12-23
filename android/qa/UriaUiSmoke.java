@@ -28,7 +28,7 @@ public final class UriaUiSmoke extends Instrumentation {
     }catch(Exception e){throw new RuntimeException(e);}
    });waitForIdleSync();require(success[0],"test main");
    Bitmap screen=getUiAutomation().takeScreenshot();require(screen!=null,"screenshot missing");
-   File f=new File(getContext().getFilesDir(),"Uria-actual-render-test.png");try(OutputStream outP=new FileOutputStream(f)){screen.compress(Bitmap.CompressFormat.PNG,100,outP);}
+   File f=new File(getTargetContext().getFilesDir(),"Uria-actual-render-test.png");try(OutputStream outP=new FileOutputStream(f)){screen.compress(Bitmap.CompressFormat.PNG,100,outP);}
    out.putString("stream","URIA_UI_ACTUAL_RENDER_PASS: label, hint, PNG, inline ImageView, save/reload; synthetic fixture only; no model inference");
    finish(Activity.RESULT_OK,out);
   }catch(Throwable e){out.putString("stream","URIA_UI_FAIL: "+e);finish(Activity.RESULT_CANCELED,out);}
