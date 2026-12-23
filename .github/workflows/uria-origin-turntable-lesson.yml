@@ -1,0 +1,76 @@
+name: Synthesis Uria Origin | Turntable photo lesson
+on:
+  push:
+    branches: [synthesis-uria-origin-turntable-lesson]
+    paths:
+      - .github/workflows/uria-origin-turntable-lesson.yml
+      - origin-scratch/runner_io.py
+      - origin-scratch/public_paired_train.py
+      - origin-scratch/reviewed-manifest.json
+      - origin-scratch/reviewed-manifest.sha256
+      - origin-scratch/scratch_core.py
+      - origin-scratch/test_runner.py
+      - origin-scratch/test_scratch.py
+      - origin-scratch/uria_rgb64_model.py
+      - origin-scratch/uria_latent_model.py
+      - origin-scratch/uria_residual_model.py
+permissions:
+  contents: read
+jobs:
+  lesson:
+    if: github.repository == 'egordev1/Cerebra-AI' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      PYTHONHASHSEED: '0'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Confirm intended public free runner
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$(nproc)" -eq 4
+          test "$GITHUB_RUN_ATTEMPT" -eq 1
+          test "$GITHUB_REPOSITORY" = egordev1/Cerebra-AI
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --no-cache-dir torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --no-cache-dir pillow==11.3.0 numpy==1.26.4
+      - name: Syntax and synthetic tests
+        working-directory: origin-scratch
+        run: |
+          python -m py_compile *.py
+          python -m unittest -v test_runner test_scratch
+      - name: Exact reviewed public train/dev source bytes, no retries
+        working-directory: origin-scratch
+        run: |
+          test -f reviewed-manifest.json
+          test -f reviewed-manifest.sha256
+          test "$(cat reviewed-manifest.sha256)" = 8f52d51ad1462a5de10823d2b0abf286afa1a6499a0868b7044ebf0e9a071db4
+          timeout --signal=TERM --kill-after=5s 480 python runner_io.py --manifest reviewed-manifest.json --expected-sha "$(cat reviewed-manifest.sha256)" --out "$RUNNER_TEMP/approved-data"
+      - name: Matched 600 pair updates with generation only after freeze
+        working-directory: origin-scratch
+        run: |
+          timeout --signal=TERM --kill-after=10s 600 python public_paired_train.py --manifest reviewed-manifest.json --expected-sha "$(cat reviewed-manifest.sha256)" --data "$RUNNER_TEMP/approved-data" --decoder ../uria-residual-native128-candidate.pt --out "$RUNNER_TEMP/matched-output"
+      - name: Only new generated outputs and checkpoints
+        uses: actions/upload-artifact@v4
+        with:
+          name: Synthesis-Uria-Origin-matched-objective
+          path: |
+            ${{ runner.temp }}/matched-output/*-frozen.pt
+            ${{ runner.temp }}/matched-output/paired-report.json
+            ${{ runner.temp }}/matched-output/public-attribution.json
+            ${{ runner.temp }}/matched-output/blind-*.png
+            ${{ runner.temp }}/matched-output/blind-key.json
+            ${{ runner.temp }}/matched-output/A-*.png
+            ${{ runner.temp }}/matched-output/B-*.png
+            ${{ runner.temp }}/matched-output/actual-curves.png
+          retention-days: 1
+          if-no-files-found: error
