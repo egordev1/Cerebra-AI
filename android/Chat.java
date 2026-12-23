@@ -12,7 +12,8 @@ import java.net.*;
 import java.util.concurrent.*;
 import org.json.*;
 public class Chat extends Activity {
- static final int BUILD=8;
+ static final int BUILD=9;
+ static final String ACCOUNT_GATEWAY="https://cerebra-accounts-elif.onrender.com";
  boolean checking;long checked;String releaseState="Проверить обновления";
  int latest=0;TextView banner;
  static int releaseTag(String tag){return tag!=null&&tag.matches("android-[1-9][0-9]{0,8}")?Integer.parseInt(tag.substring(8)):0;}
@@ -94,8 +95,8 @@ public class Chat extends Activity {
  }
  void choose(){
   Dialog d=sheet(false);LinearLayout l=page(d,false);
-  heading(l,"Модель");action(d,l,"Synthesis Lumina · текст",()->{model="lumina";refresh();});
-  action(d,l,"Synthesis Uria · изображения",()->{model="uria";refresh();});
+  heading(l,"Модель");action(d,l,"Synthesis Lumina · текст",()->{model="lumina";prefs.edit().putString("model",model).apply();refresh();});
+  action(d,l,"Synthesis Uria · изображения",()->{model="uria";prefs.edit().putString("model",model).apply();refresh();if(history.length()==0)render();scrollBottom();});
  }
  void menu(){
   Dialog d=sheet(true);LinearLayout list=page(d,true);
@@ -112,8 +113,8 @@ public class Chat extends Activity {
    new AlertDialog.Builder(this).setMessage("Удалить только этот диалог?").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(a,b)->{history=new JSONArray();save();render();}).show();
   });
   heading(list,"Аккаунт"); action(d,list,"Аккаунт Cerebra · лимиты",this::accountPage); if(accountSession.configured())action(d,list,"Удалить сессию с устройства",()->new AlertDialog.Builder(this).setMessage("Серверный токен не будет отозван.").setNegativeButton("Отмена",null).setPositiveButton("Удалить",(x,y)->logout(false)).show());
-  heading(list,"Подключение без аккаунта (старый режим)");
-  action(d,list,"Подключение сервера Lumina",this::luminaSettings); action(d,list,"Подключение сервера Uria",this::uriaSettings);
+  heading(list,"Сервис");
+  list.addView(label("Lumina и Uria · единый аккаунт Cerebra",14,gray));
   heading(list,"Приложение  ·  "+BUILD);
   action(d,list,latest>BUILD?releaseState:"Проверить обновления",()->checkRelease(true));
   action(d,list,"Все выпуски  ↗",()->link("releases"));
@@ -193,15 +194,14 @@ public class Chat extends Activity {
   if(accountSession.configured()){loadAccountPage();return;}
   LinearLayout fields=box(1);fields.setPadding(dp(20),dp(10),dp(20),dp(12));
   fields.addView(label("Аккаунт Cerebra",21,white));
-  fields.addView(label("Тестовая система аккаунтов. Адрес отдельного сервера аккаунтов (HTTPS). Не вводи GitHub-токены. Рабочие ключи Lumina/Uria здесь не используются. Регистрация доступна только если сервер её разрешил.",14,gray));
-  EditText endpoint=authField("https://сервер-аккаунтов.onrender.com",false),username=authField("Имя пользователя",false),password=authField("Пароль",true);
-  fields.addView(endpoint);fields.addView(username);fields.addView(password);
+  fields.addView(label("Вход в Cerebra AI. Сервер уже настроен. Один аккаунт для Lumina и Uria.",14,gray));
+  EditText username=authField("Имя пользователя",false),password=authField("Пароль",true);
+  fields.addView(username);fields.addView(password);
   AlertDialog d=new AlertDialog.Builder(this).setTitle("Аккаунт Cerebra").setView(fields).setNegativeButton("Отмена",null).setNeutralButton("Регистрация",null).setPositiveButton("Войти",null).create();
   d.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
   d.setOnDismissListener(x->{password.getText().clear();username.getText().clear();});d.show();
   java.util.function.Consumer<Boolean> submit=(register)->{
-   String url=endpoint.getText().toString().trim(),u=username.getText().toString().trim(),p=password.getText().toString();
-   if(AccountApi.base(url)==null){endpoint.setError("Нужен HTTPS-адрес *.onrender.com");return;}
+   String url=ACCOUNT_GATEWAY,u=username.getText().toString().trim(),p=password.getText().toString();
    if(u.isEmpty()||p.isEmpty()){password.setError("Укажи имя и пароль");return;}
    d.dismiss();accountWork(()->{
     AccountApi api=new AccountApi(url);if(register)api.register(u,p);
@@ -275,28 +275,45 @@ public class Chat extends Activity {
    d.dismiss();accountWork(()->uriaServer.save(url,key),()->toast("Подключение сохранено"));
   });
  }
+ void scrollBottom(){
+  scroll.post(()->{scroll.fullScroll(View.FOCUS_DOWN);scroll.scrollTo(0,thread.getHeight());});
+ }
  void sendUria(String q){
-  if(!accountSession.configured()&&!uriaServer.configured()){uriaSettings();return;}
-  final byte[][] result=new byte[1][];accountWork(()->{
-   OwnCredentials.Credentials c=(accountSession.configured()?accountSession:uriaServer).load();
-   result[0]=UriaClient.generate(c.endpoint,c.apiToken,q);
-  },()->{
-   android.graphics.Bitmap image=android.graphics.BitmapFactory.decodeByteArray(result[0],0,result[0].length);
-   if(image==null||image.getWidth()!=32||image.getHeight()!=32){toast("Сервер прислал непроверенное изображение");return;}
-   if(history.length()==0)thread.removeAllViews();
-   history.put(new JSONArray().put(q).put(android.util.Base64.encodeToString(result[0],android.util.Base64.NO_WRAP)).put("Uria").put("uria-image"));
-   if(history.length()>80)history.remove(0); input.setText("");save();render();
+  if(!accountSession.configured()){accountPage();return;}
+  if(UriaClient.prompt(q)==null){input.setError("Пока только цвет, фигура и положение. Пример: красный круг слева.");toast("Uria пока поддерживает простые цветные фигуры 32×32.");return;}
+  ((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(input.getWindowToken(),0);
+  busy=true;refresh();if(history.length()==0)thread.removeAllViews();
+  LinearLayout pending=box(1);TextView qv=label(q,16,white);bg(qv,0xff23272a);pending.addView(qv);
+  LinearLayout line=box(0);ProgressBar spin=new ProgressBar(this,null,android.R.attr.progressBarStyleSmall);line.addView(spin,dp(28),dp(28));line.addView(label("Uria · генерирую… (обычно до минуты)",14,mint));pending.addView(line);thread.addView(pending);scrollBottom();
+  exec.execute(()->{
+   byte[] png=null;String error=null;
+   try{OwnCredentials.Credentials c=accountSession.load();if(!ACCOUNT_GATEWAY.equals(c.endpoint))throw new IOException();png=UriaClient.generate(c.endpoint,c.apiToken,q);}
+   catch(AccountApi.Error e){error=e.getMessage();}
+   catch(java.net.SocketTimeoutException e){error="Uria не успела сгенерировать изображение. Повтори попытку.";}
+   catch(Exception e){error="Не удалось получить изображение. Проверь интернет или повтори запрос.";}
+   final byte[] result=png;final String failure=error;
+   runOnUiThread(()->{
+    if(isDestroyed())return;busy=false;thread.removeView(pending);refresh();
+    if(failure!=null){TextView fail=label("Uria · "+failure+"   Повторить ↻",15,0xffffb4a9);fail.setOnClickListener(v->{thread.removeView(fail);sendUria(q);});thread.addView(fail);scrollBottom();return;}
+    android.graphics.Bitmap image=android.graphics.BitmapFactory.decodeByteArray(result,0,result.length);
+    if(image==null||image.getWidth()!=32||image.getHeight()!=32){thread.addView(label("Uria · сервер прислал непроверенное изображение.",15,0xffffb4a9));scrollBottom();return;}
+    history.put(new JSONArray().put(q).put(android.util.Base64.encodeToString(result,android.util.Base64.NO_WRAP)).put("Uria").put("uria-image"));
+    if(history.length()>80)history.remove(0);input.setText("");save();render();scrollBottom();
+   });
   });
  }
  void addUria(JSONArray row){
-  TextView title=label(row.optString(0),16,white);bg(title,0xff23272a);thread.addView(title);thread.addView(label("Synthesis Uria · 32×32",13,gray));
+  TextView title=label(row.optString(0),16,white);bg(title,0xff23272a);thread.addView(title);
+  thread.addView(label("Synthesis Uria · 32×32",13,mint));
   try{
    byte[] png=android.util.Base64.decode(row.optString(1),android.util.Base64.NO_WRAP);
-   if(png.length>131072)return;
+   if(png.length>131072)throw new IOException();
    android.graphics.Bitmap bmp=android.graphics.BitmapFactory.decodeByteArray(png,0,png.length);
-   if(bmp==null||bmp.getWidth()!=32||bmp.getHeight()!=32)return;
-   ImageView iv=new ImageView(this);iv.setImageBitmap(bmp);iv.setScaleType(ImageView.ScaleType.FIT_CENTER);thread.addView(iv,dp(224),dp(224));
-  }catch(Exception ignored){}
+   if(bmp==null||bmp.getWidth()!=32||bmp.getHeight()!=32)throw new IOException();
+   ImageView iv=new ImageView(this);iv.setImageBitmap(bmp);iv.setScaleType(ImageView.ScaleType.FIT_CENTER);iv.setContentDescription("Изображение Uria: "+row.optString(0));
+   if(iv.getDrawable() instanceof android.graphics.drawable.BitmapDrawable)((android.graphics.drawable.BitmapDrawable)iv.getDrawable()).setFilterBitmap(false);
+   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(240),dp(240));lp.gravity=Gravity.CENTER_HORIZONTAL;lp.bottomMargin=dp(12);thread.addView(iv,lp);
+  }catch(Exception ignored){thread.addView(label("Не удалось открыть сохранённое изображение Uria.",14,0xffffb4a9));}
  }
 
  int icon;
@@ -323,7 +340,7 @@ public class Chat extends Activity {
    empty.addView(avatar(66));
    TextView hello=label("Чем могу помочь?",25,white);hello.setTypeface(null,1);empty.addView(hello);
 
-   for(String q:new String[]{"Какие темы ты знаешь?","Что такое Unity?","Расскажи про гравитацию"}){
+   for(String q:(model.equals("uria")?new String[]{"Красный круг слева","Синий квадрат по центру","Зелёный треугольник справа"}:new String[]{"Какие темы ты знаешь?","Что такое Unity?","Расскажи про гравитацию"})){
     TextView t=label(q,15,0xffdedee0);t.setPadding(dp(16),dp(12),dp(16),dp(12));bg(t,0xff222224);
     LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2);lp.topMargin=dp(9);empty.addView(t,lp);
     t.setOnClickListener(v->send(q));
@@ -333,12 +350,12 @@ public class Chat extends Activity {
  }
  void refresh(){
   picker.setText("Cerebra  "+(model.equals("uria")?"Uria":"Lumina")+" ▾");picker.setEnabled(!busy);
-  status.setVisibility(View.VISIBLE);status.setText(busy?"Обрабатываю…":accountSession.configured()?"Аккаунт Cerebra · лимиты сервера":model.equals("uria")?"Uria · отдельное подключение (без аккаунта)":luminaStatus()); input.setHint(model.equals("uria")?"Опиши изображение":"Спросить Lumina");
+  status.setVisibility(View.VISIBLE);status.setText(busy?(model.equals("uria")?"Uria · генерирую изображение…":"Lumina · обрабатываю…"):accountSession.configured()?(model.equals("uria")?"Uria · 32×32 · цвет, фигура, положение":"Lumina · аккаунт Cerebra"):"Войди или зарегистрируйся"); input.setHint(model.equals("uria")?"Например: красный круг слева":"Спросить Lumina");
   go.setEnabled(!busy);go.setAlpha(busy?.45f:1f);
  }
  void send(String raw){
   String q=raw.trim();if(busy||q.isEmpty())return;
-  if(model.equals("uria")){sendUria(q);return;} if(!accountSession.configured()&&!server.configured()){accountPage();return;}
+  if(!accountSession.configured()){accountPage();return;} if(model.equals("uria")){sendUria(q);return;}
   ArrayList<String[]> prior=new ArrayList<>();
   // Older on-device Lumina chats and errors are deliberately not transmitted.
   for(int i=Math.max(0,history.length()-3);i<history.length();i++){
@@ -353,7 +370,7 @@ public class Chat extends Activity {
   exec.execute(()->{
    String a=null,error=null,connection=null;
    OwnCredentials.Credentials credential=null;
-   try{credential=(accountSession.configured()?accountSession:server).load();}
+   try{credential=accountSession.load();if(!ACCOUNT_GATEWAY.equals(credential.endpoint))throw new IOException();}
    catch(Exception ignored){error="Не удалось прочитать подключение. Открой настройки Lumina и введи ключ снова.";}
    if(credential!=null){
     connection=credential.revision;
@@ -385,7 +402,7 @@ public class Chat extends Activity {
   }
  }
  public void onCreate(Bundle b){
-  super.onCreate(b);prefs=getSharedPreferences("private",0);server=new OwnCredentials(this);accountSession=new OwnCredentials(this,"account");uriaServer=new OwnCredentials(this,"uria");
+  super.onCreate(b);prefs=getSharedPreferences("private",0);server=new OwnCredentials(this);accountSession=new OwnCredentials(this,"account");uriaServer=new OwnCredentials(this,"uria");model="uria".equals(prefs.getString("model","lumina"))?"uria":"lumina";
   getWindow().setStatusBarColor(0xff16181b);getWindow().setNavigationBarColor(0xff16181b);
   icon=getApplicationInfo().icon;
   loadHistory();
