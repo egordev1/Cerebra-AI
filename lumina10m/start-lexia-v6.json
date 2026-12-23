@@ -1,0 +1,9 @@
+{
+  "name": "Synthesis Lexia V6",
+  "source_v4_run": 51191677629,
+  "source_candidate_step": 2800,
+  "parameters": 19969600,
+  "minimum_optimizer_seconds": 1200,
+  "method": "byte-span focused literal/identifier/signature loss; independent named/number tasks; raw code",
+  "production_deployment": false
+}
