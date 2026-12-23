@@ -1,0 +1,44 @@
+name: Stop two authorized long experiments
+on:
+  push:
+    branches: [ops-stop-long-experiments-20261223]
+    paths: [.github/workflows/stop-authorized-long-experiments.yml]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  cancel:
+    if: github.repository == 'egordev1/Cerebra-AI'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: egordev1/Cerebra-AI
+    steps:
+      - name: Verify and cancel only the explicitly authorized run IDs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cancel_exact() {
+            local id="$1" workflow="$2" branch="$3"
+            local run
+            run="$(gh api "repos/egordev1/Cerebra-AI/actions/runs/$id")"
+            jq -e --argjson id "$id" --arg workflow "$workflow" --arg branch "$branch" '.id == $id and .repository.full_name == "egordev1/Cerebra-AI" and .path == $workflow and .head_branch == $branch' <<<"$run" >/dev/null
+            local status
+            status="$(jq -r '.status' <<<"$run")"
+            printf 'Verified run %s, status %s\n' "$id" "$status"
+            if [[ "$status" == completed ]]; then
+              jq -r '.conclusion' <<<"$run"
+              return 0
+            fi
+            gh api --method POST "repos/egordev1/Cerebra-AI/actions/runs/$id/cancel" --silent
+            printf 'Cancel requested: %s\n' "$id"
+          }
+          cancel_exact 51241034895 .github/workflows/uria-v14-long.yml synthesis-uria-v14-long &
+          uria_pid=$!
+          cancel_exact 51286412333 .github/workflows/lexia24h-main.yml synthesis-lexia-24h-experimental &
+          lexia_pid=$!
+          rc=0
+          wait "$uria_pid" || rc=1
+          wait "$lexia_pid" || rc=1
+          exit "$rc"
