@@ -267,8 +267,7 @@ def make_handler(store,test_registration=False,gateway=None):
                         body=self.body(None,16384 if path in ("/v1/chat","/v1/chat/completions") else 2048)
                         prepared=gateway.validate(path,body,secret)
                         # Recheck + charge atomically exactly once before one dispatch attempt, no retry/refund.
-                        store.authenticate(secret,True)
-                        ctype,raw,headers=gateway.forward(prepared,secret)
+                        ctype,raw,headers=gateway.forward(prepared,secret,charge=lambda:store.authenticate(secret,True))
                         return self.send_bytes(200,ctype,raw,headers)
                     p=self.principal(charge=True)
                     # Auth gate only. No inference, no forwarding, no real model access/token.
@@ -302,11 +301,23 @@ class BoundedHTTPServer(ThreadingHTTPServer):
 
 def main():
     parser=argparse.ArgumentParser(description="Loopback-only Cerebra test account service")
-    parser.add_argument("--db",required=True);parser.add_argument("--port",default=8765,type=int);parser.add_argument("--ttl",default=3600,type=int);parser.add_argument("--rate-limit",default=60,type=int);parser.add_argument("--rate-window",default=60,type=int)
+    dbgroup=parser.add_mutually_exclusive_group(required=True);dbgroup.add_argument("--db");dbgroup.add_argument("--postgres",action="store_true");parser.add_argument("--allow-local-postgres-test",action="store_true");parser.add_argument("--production",action="store_true");parser.add_argument("--port",default=8765,type=int);parser.add_argument("--ttl",default=3600,type=int);parser.add_argument("--rate-limit",default=60,type=int);parser.add_argument("--rate-window",default=60,type=int)
     parser.add_argument("--enable-model-gateway",action="store_true");parser.add_argument("--allow-test-registration",action="store_true");provision=parser.add_mutually_exclusive_group();provision.add_argument("--create-test-admin",metavar="USERNAME");provision.add_argument("--create-test-owner",metavar="USERNAME")
     args=parser.parse_args()
     if min(args.ttl,args.rate_limit,args.rate_window)<1:parser.error("Positive TTL and rate limits required")
-    os.umask(0o077);store=Store(args.db,ttl=args.ttl,limit=args.rate_limit,window=args.rate_window)
+    os.umask(0o077)
+    if args.production:
+        if not args.postgres or not os.environ.get("CEREBRA_DATABASE_URL"):
+            parser.error("Production requires durable PostgreSQL; SQLite or missing database forbidden")
+        parser.error("External production serving disabled pending real PostgreSQL and HTTPS review")
+    if args.postgres:
+        try:
+            from postgres_store import PostgresStore
+            store=PostgresStore(os.environ.get("CEREBRA_DATABASE_URL"),allow_local_test=args.allow_local_postgres_test,ttl=args.ttl,limit=args.rate_limit,window=args.rate_window)
+        except Exception:parser.error("Durable database unavailable or invalid; SQLite fallback forbidden")
+    else:
+        if args.allow_local_postgres_test:parser.error("Local PostgreSQL test flag requires --postgres")
+        store=Store(args.db,ttl=args.ttl,limit=args.rate_limit,window=args.rate_window)
     if args.create_test_admin or args.create_test_owner:
         # Explicit terminal-only provisioning. No default privileged credentials.
         role="owner" if args.create_test_owner else "admin";username=args.create_test_owner or args.create_test_admin
