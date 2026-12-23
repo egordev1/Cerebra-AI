@@ -19,9 +19,22 @@ jobs:
           curl -fL --retry 2 https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar -o json-test.jar
           echo "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed  json-test.jar" | sha256sum -c
           mkdir checks
-          javac -encoding UTF-8 -cp json-test.jar -d checks android/OwnLumina.java android/OwnTest.java android/AccountApi.java android/AccountTest.java android/UriaClient.java
+          javac -encoding UTF-8 -cp json-test.jar -d checks android/OwnLumina.java android/OwnTest.java android/AccountApi.java android/AccountTest.java android/UriaClient.java android/AccountHttpTest.java
           java -cp checks:json-test.jar dev.egor.cerebra.OwnTest
           java -cp checks:json-test.jar dev.egor.cerebra.AccountTest
+      - name: Run actual HTTP account contract on pinned loopback backend
+        run: |
+          set -eu
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/egordev1/Cerebra-AI/0e3db7cd0d41110280f84cc0e4fdab1dace391bd/account_auth/auth_server.py -o auth_server.py
+          export DUMMY_AUTH_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_hex(18))')"
+          python3 -c 'import os; from auth_server import Store; Store("test-accounts.sqlite",limit=2,window=120).create_account("dummy-owner",os.environ["DUMMY_AUTH_PASSWORD"],"owner")'
+          python3 auth_server.py --db test-accounts.sqlite --port 0 --rate-limit 2 --rate-window 120 --allow-test-registration > backend.ready &
+          backend_pid=$!
+          trap 'kill "$backend_pid" 2>/dev/null || true; rm -f test-accounts.sqlite*' EXIT
+          for i in $(seq 1 50); do grep -q '^READY ' backend.ready && break; sleep .1; done
+          port=$(awk '/^READY /{print $2}' backend.ready)
+          test -n "$port"
+          java -cp checks:json-test.jar dev.egor.cerebra.AccountHttpTest "$port"
       - name: Compile Android and sign isolated installable preview
         run: |
           set -eu
