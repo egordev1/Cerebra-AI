@@ -1,0 +1,62 @@
+name: Synthesis Uria · V25 native512 transfer experiment
+on:
+  push:
+    branches: [synthesis-uria-v25-native512]
+    paths: ['.github/workflows/uria-v25.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: uria-v25-short
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51339365466
+          name: Uria-V24-native128-best-and-final-fp16
+          path: parent-model
+      - name: Verify exact parent selected by independent native512 Dev
+        run: |
+          echo 'f77ca11f8dfc49716c1de36c640aaa2ccadae0a9d8262a08129610b57ef51e73  parent-model/uria-21m-v24-best-dev-fp16.pt' | sha256sum -c
+          nproc
+      - name: Install CPU-only framework
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6 pillow==11.3.0
+      - name: Train genuine native512 direct raster and save exact candidate before final evaluation
+        run: |
+          timeout --signal=TERM --kill-after=20s 3300 python uria/native512_v25.py --train-only --parent parent-model/uria-21m-v24-best-dev-fp16.pt --sha f77ca11f8dfc49716c1de36c640aaa2ccadae0a9d8262a08129610b57ef51e73 --out uria-v25-output --threads 4 --steps 120 --train-seconds 2100
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Uria-V25-native512-best-and-final-fp16
+          path: |
+            uria-v25-output/*.pt
+            uria-v25-output/training-complete.json
+          retention-days: 1
+          if-no-files-found: warn
+      - name: Independent fixed native128 vs native512 evaluation
+        run: |
+          timeout --signal=TERM --kill-after=20s 1500 python uria/native512_v25.py --evaluate-only --parent parent-model/uria-21m-v24-best-dev-fp16.pt --sha f77ca11f8dfc49716c1de36c640aaa2ccadae0a9d8262a08129610b57ef51e73 --out uria-v25-output --threads 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Uria-V25-native512-raw-samples
+          path: |
+            uria-v25-output/*.png
+            uria-v25-output/*.json
+          retention-days: 7
+          if-no-files-found: warn
