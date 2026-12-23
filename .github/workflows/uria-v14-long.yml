@@ -1,0 +1,196 @@
+name: Synthesis Uria V14 — Experimental Image Generation
+on:
+  push:
+    branches: [synthesis-uria-v14-long]
+    paths: ['uria/v14-launch.json']
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: uria-v14-long
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      parent_run: ${{ steps.pick.outputs.run }}
+      parent_artifact: ${{ steps.pick.outputs.artifact }}
+      parent_filename: ${{ steps.pick.outputs.filename }}
+      parent_sha: ${{ steps.pick.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Select reviewed parent
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = refs/heads/synthesis-uria-v14-long
+          PARENT="$(python -c 'import json; d=json.load(open("uria/v14-launch.json")); assert d["approved_long_experiment"] is True and d["wall_hours"]==48; print(d["parent"])')"
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = public
+          case "$PARENT" in
+            v8) run=51187561041; artifact=Uria-V8-native64-equivariance-candidate-fp16; filename=uria-20m-v8-equivariance-fp16.pt; sha=01906019d9fd31cccce89d496926383379ad5e9b3474f582d35c255992ebfab4 ;;
+            v12) run=51217424883; artifact=Uria-V12-native64-robust-candidate-fp16; filename=uria-21m-v12-robust-fp16.pt; sha=896939d042296f84edee7cf9d6a6415ca8ebdb6c1075a53dccc52a474541a3cd ;;
+            v13) run=51235303009; artifact=Uria-V13-native64-fashion-candidate-fp16; filename=uria-21m-v13-fashion-fp16.pt; sha=a032cf8553683de8001662dd0371421b585165148024568131fcd471102e7bf0 ;;
+            *) exit 1 ;;
+          esac
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "artifact=$artifact" >> "$GITHUB_OUTPUT"
+          echo "filename=$filename" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+  s01:
+    needs: [plan]
+    uses: ./.github/workflows/uria-v14-segment.yml
+    with:
+      stage: 1
+      parent_run: ${{ fromJSON(needs.plan.outputs.parent_run) }}
+      parent_artifact: ${{ needs.plan.outputs.parent_artifact }}
+      parent_filename: ${{ needs.plan.outputs.parent_filename }}
+      parent_sha: ${{ needs.plan.outputs.parent_sha }}
+  s02:
+    needs: [plan, s01]
+    if: needs.s01.outputs.done != 'true'
+    uses: ./.github/workflows/uria-v14-segment.yml
+    with:
+      stage: 2
+      previous_key: ${{ needs.s01.outputs.cache_key }}
+      previous_state_sha: ${{ needs.s01.outputs.state_sha }}
+      deadline: ${{ needs.s01.outputs.deadline }}
+      parent_run: ${{ fromJSON(needs.plan.outputs.parent_run) }}
+      parent_artifact: ${{ needs.plan.outputs.parent_artifact }}
+      parent_filename: ${{ needs.plan.outputs.parent_filename }}
+      parent_sha: ${{ needs.plan.outputs.parent_sha }}
+  s03:
+    needs: [plan, s02]
+    if: needs.s02.outputs.done != 'true'
+    uses: ./.github/workflows/uria-v14-segment.yml
+    with:
+      stage: 3
+      previous_key: ${{ needs.s02.outputs.cache_key }}
+      previous_state_sha: ${{ needs.s02.outputs.state_sha }}
+      deadline: ${{ needs.s02.outputs.deadline }}
+      parent_run: ${{ fromJSON(needs.plan.outputs.parent_run) }}
+      parent_artifact: ${{ needs.plan.outputs.parent_artifact }}
+      parent_filename: ${{ needs.plan.outputs.parent_filename }}
+      parent_sha: ${{ needs.plan.outputs.parent_sha }}
+  s04:
+    needs: [plan, s03]
+    if: needs.s03.outputs.done != 'true'
+    uses: ./.github/workflows/uria-v14-segment.yml
+    with:
+      stage: 4
+      previous_key: ${{ needs.s03.outputs.cache_key }}
+      previous_state_sha: ${{ needs.s03.outputs.state_sha }}
+      deadline: ${{ needs.s03.outputs.deadline }}
+      parent_run: ${{ fromJSON(needs.plan.outputs.parent_run) }}
+      parent_artifact: ${{ needs.plan.outputs.parent_artifact }}
+      parent_filename: ${{ needs.plan.outputs.parent_filename }}
+      parent_sha: ${{ needs.plan.outputs.parent_sha }}
+  s05:
+    needs: [plan, s04]
+    if: needs.s04.outputs.done != 'true'
+    uses: ./.github/workflows/uria-v14-segment.yml
+    with:
+      stage: 5
+      previous_key: ${{ needs.s04.outputs.cache_key }}
+      previous_state_sha: ${{ needs.s04.outputs.state_sha }}
+      deadline: ${{ needs.s04.outputs.deadline }}
+      parent_run: ${{ fromJSON(needs.plan.outputs.parent_run) }}
+      parent_artifact: ${{ needs.plan.outputs.parent_artifact }}
+      parent_filename: ${{ needs.plan.outputs.parent_filename }}
+      parent_sha: ${{ needs.plan.outputs.parent_sha }}
+  s06:
+    needs: [plan, s05]
+    if: needs.s05.outputs.done != 'true'
+    uses: ./.github/workflows/uria-v14-segment.yml
+    with:
+      stage: 6
+      previous_key: ${{ needs.s05.outputs.cache_key }}
+      previous_state_sha: ${{ needs.s05.outputs.state_sha }}
+      deadline: ${{ needs.s05.outputs.deadline }}
+      parent_run: ${{ fromJSON(needs.plan.outputs.parent_run) }}
+      parent_artifact: ${{ needs.plan.outputs.parent_artifact }}
+      parent_filename: ${{ needs.plan.outputs.parent_filename }}
+      parent_sha: ${{ needs.plan.outputs.parent_sha }}
+  s07:
+    needs: [plan, s06]
+    if: needs.s06.outputs.done != 'true'
+    uses: ./.github/workflows/uria-v14-segment.yml
+    with:
+      stage: 7
+      previous_key: ${{ needs.s06.outputs.cache_key }}
+      previous_state_sha: ${{ needs.s06.outputs.state_sha }}
+      deadline: ${{ needs.s06.outputs.deadline }}
+      parent_run: ${{ fromJSON(needs.plan.outputs.parent_run) }}
+      parent_artifact: ${{ needs.plan.outputs.parent_artifact }}
+      parent_filename: ${{ needs.plan.outputs.parent_filename }}
+      parent_sha: ${{ needs.plan.outputs.parent_sha }}
+  s08:
+    needs: [plan, s07]
+    if: needs.s07.outputs.done != 'true'
+    uses: ./.github/workflows/uria-v14-segment.yml
+    with:
+      stage: 8
+      previous_key: ${{ needs.s07.outputs.cache_key }}
+      previous_state_sha: ${{ needs.s07.outputs.state_sha }}
+      deadline: ${{ needs.s07.outputs.deadline }}
+      parent_run: ${{ fromJSON(needs.plan.outputs.parent_run) }}
+      parent_artifact: ${{ needs.plan.outputs.parent_artifact }}
+      parent_filename: ${{ needs.plan.outputs.parent_filename }}
+      parent_sha: ${{ needs.plan.outputs.parent_sha }}
+  s09:
+    needs: [plan, s08]
+    if: needs.s08.outputs.done != 'true'
+    uses: ./.github/workflows/uria-v14-segment.yml
+    with:
+      stage: 9
+      previous_key: ${{ needs.s08.outputs.cache_key }}
+      previous_state_sha: ${{ needs.s08.outputs.state_sha }}
+      deadline: ${{ needs.s08.outputs.deadline }}
+      parent_run: ${{ fromJSON(needs.plan.outputs.parent_run) }}
+      parent_artifact: ${{ needs.plan.outputs.parent_artifact }}
+      parent_filename: ${{ needs.plan.outputs.parent_filename }}
+      parent_sha: ${{ needs.plan.outputs.parent_sha }}
+  s10:
+    needs: [plan, s09]
+    if: needs.s09.outputs.done != 'true'
+    uses: ./.github/workflows/uria-v14-segment.yml
+    with:
+      stage: 10
+      previous_key: ${{ needs.s09.outputs.cache_key }}
+      previous_state_sha: ${{ needs.s09.outputs.state_sha }}
+      deadline: ${{ needs.s09.outputs.deadline }}
+      parent_run: ${{ fromJSON(needs.plan.outputs.parent_run) }}
+      parent_artifact: ${{ needs.plan.outputs.parent_artifact }}
+      parent_filename: ${{ needs.plan.outputs.parent_filename }}
+      parent_sha: ${{ needs.plan.outputs.parent_sha }}
+  s11:
+    needs: [plan, s10]
+    if: needs.s10.outputs.done != 'true'
+    uses: ./.github/workflows/uria-v14-segment.yml
+    with:
+      stage: 11
+      previous_key: ${{ needs.s10.outputs.cache_key }}
+      previous_state_sha: ${{ needs.s10.outputs.state_sha }}
+      deadline: ${{ needs.s10.outputs.deadline }}
+      parent_run: ${{ fromJSON(needs.plan.outputs.parent_run) }}
+      parent_artifact: ${{ needs.plan.outputs.parent_artifact }}
+      parent_filename: ${{ needs.plan.outputs.parent_filename }}
+      parent_sha: ${{ needs.plan.outputs.parent_sha }}
+  s12:
+    needs: [plan, s11]
+    if: needs.s11.outputs.done != 'true'
+    uses: ./.github/workflows/uria-v14-segment.yml
+    with:
+      stage: 12
+      previous_key: ${{ needs.s11.outputs.cache_key }}
+      previous_state_sha: ${{ needs.s11.outputs.state_sha }}
+      deadline: ${{ needs.s11.outputs.deadline }}
+      parent_run: ${{ fromJSON(needs.plan.outputs.parent_run) }}
+      parent_artifact: ${{ needs.plan.outputs.parent_artifact }}
+      parent_filename: ${{ needs.plan.outputs.parent_filename }}
+      parent_sha: ${{ needs.plan.outputs.parent_sha }}
