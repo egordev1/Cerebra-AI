@@ -1,0 +1,56 @@
+name: Lexia V14 Teacher ordinary
+on:
+  push:
+    branches: [synthesis-lexia-v14-teacher-ordinary]
+    paths: [lumina10m/start-lexia-v14-teacher-lesson.json]
+permissions:
+  contents: read
+  actions: read
+concurrency: lexia-v14-teacher-ordinary-lesson
+jobs:
+  lesson:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - name: Verify public standard-runner free scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = refs/heads/synthesis-lexia-v14-teacher-ordinary
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = public
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51222380017
+          name: Synthesis-Lexia-20M-span-alignment-0.8
+          path: previous-lexia-v8
+      - name: Install CPU-only framework and native compilers
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6
+          dotnet --list-sdks
+          g++ --version
+      - name: One bounded 20 minute measured optimizer lesson
+        env:
+          PYTHONHASHSEED: '0'
+        run: |
+          echo "aad5b5e47c3303a2df466b74eb43eddd501c859c58af4fbd403f3cb0a3e7242c  previous-lexia-v8/lexia20-v8-candidate.pt" | sha256sum -c
+          python -m lumina10m.lexia_v14_teacher_train --previous previous-lexia-v8 --out lexia14-teacher --min-seconds 1200 --max-steps 10000 --eval-every 900 --threads 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Synthesis-Lexia-V14-Teacher-ordinary
+          path: lexia14-teacher/
+          retention-days: 7
+          if-no-files-found: warn
