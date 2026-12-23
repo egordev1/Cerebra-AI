@@ -1,0 +1,93 @@
+name: Synthesis Uria Origin | Dataset diversity lesson
+on:
+  push:
+    branches: [synthesis-uria-origin-diversity-lesson]
+    paths:
+      - .github/workflows/uria-origin-diversity-lesson.yml
+      - origin-scratch/diversity_core.py
+      - origin-scratch/diversity_train.py
+      - origin-scratch/test_diversity.py
+      - origin-scratch/expanded-manifest.json
+      - origin-scratch/expanded-manifest.sha256
+permissions:
+  contents: read
+jobs:
+  lesson:
+    if: github.repository == 'egordev1/Cerebra-AI' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      PYTHONHASHSEED: '0'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Confirm intended public free runner
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$(nproc)" -eq 4
+          test "$GITHUB_RUN_ATTEMPT" -eq 1
+          test "$GITHUB_REPOSITORY" = egordev1/Cerebra-AI
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c21808e848c1b1531759399632a417c75dcc5d25
+          path: control-pin
+          persist-credentials: false
+          sparse-checkout: |
+            /uria-origin-turntable-control.pt
+            /control-report.json
+          sparse-checkout-cone-mode: false
+      - name: Verify immutable published control and source code
+        run: |
+          test "$(git -C control-pin rev-parse HEAD)" = c21808e848c1b1531759399632a417c75dcc5d25
+          echo 'a684759ca4b77cbcce4a4177666b30dcf1da07104d154c4c4682c30793360863  control-pin/uria-origin-turntable-control.pt' | sha256sum --check
+          echo '03f70b54d4a17c8e0f5a7fe8883ec57d98a0e2ec7e6b147cf5d65c47da33c7a2  control-pin/control-report.json' | sha256sum --check
+          echo '359e285e680318ed7d084399f36cf7afb90593bfc013e6998e72d1f36bbaed12  uria-residual-native128-candidate.pt' | sha256sum --check
+          cd origin-scratch
+          echo '8f52d51ad1462a5de10823d2b0abf286afa1a6499a0868b7044ebf0e9a071db4  reviewed-manifest.json' | sha256sum --check
+          echo '40a19945362243270e38c438f35dbd25ebed972667c5bc38f52691ebea521eda  runner_io.py' | sha256sum --check
+          echo '41f9ca990ab026ef3f64299a2c057d555b31f6c2a7b94335a77ac16f88e24500  scratch_core.py' | sha256sum --check
+          echo '0100ecb74ba28019307954a0777cf7daa625465c8148dbf8bea43fa94914303b  uria_rgb64_model.py' | sha256sum --check
+          echo 'd29aeca53f92028b8fb7b2f5e16b4cf905a6ecc5ada13bcde7bd680c3417d81d  uria_latent_model.py' | sha256sum --check
+          echo 'be5e823996e02b6a049796d92208d72f255b47d2e48cbd191269f9c45f423344  uria_residual_model.py' | sha256sum --check
+          echo '6d573e183430475d0f52debe00e17f32fdaacdde347fdd1873e9c36a9e58d20e  test_runner.py' | sha256sum --check
+          echo '2a7fd7e56509a9999f816321e50e6e647134e5a8c518423aa01ce42ad934b673  test_scratch.py' | sha256sum --check
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --no-cache-dir torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --no-cache-dir pillow==11.3.0 numpy==1.26.4
+      - name: Syntax and synthetic tests
+        working-directory: origin-scratch
+        run: |
+          python -m py_compile *.py
+          python -m unittest -v test_diversity test_runner test_scratch
+      - name: Exact reviewed public train/dev source bytes, no retries
+        working-directory: origin-scratch
+        run: |
+          test "$(cat expanded-manifest.sha256)" = 18610771e55115106f583bbdc5930e5de60f945da22f403bb71d95574e4ea94c
+          timeout --signal=TERM --kill-after=5s 720 python runner_io.py --manifest expanded-manifest.json --expected-sha "$(cat expanded-manifest.sha256)" --out "$RUNNER_TEMP/approved-data"
+      - name: Only new B dataset comparison after exact old A input/schedule preflight
+        working-directory: origin-scratch
+        run: |
+          timeout --signal=TERM --kill-after=10s 360 python diversity_train.py --manifest expanded-manifest.json --manifest-sha "$(cat expanded-manifest.sha256)" --old-manifest reviewed-manifest.json --data "$RUNNER_TEMP/approved-data" --decoder ../uria-residual-native128-candidate.pt --old-a ../control-pin/uria-origin-turntable-control.pt --old-report ../control-pin/control-report.json --out "$RUNNER_TEMP/diversity-output"
+      - name: New checkpoint and generated-only artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Synthesis-Uria-Origin-dataset-diversity
+          path: |
+            ${{ runner.temp }}/diversity-output/B-expanded-frozen.pt
+            ${{ runner.temp }}/diversity-output/diversity-report.json
+            ${{ runner.temp }}/diversity-output/public-attribution.json
+            ${{ runner.temp }}/diversity-output/blind-*.png
+            ${{ runner.temp }}/diversity-output/blind-key.json
+            ${{ runner.temp }}/diversity-output/A-*.png
+            ${{ runner.temp }}/diversity-output/B-*.png
+            ${{ runner.temp }}/diversity-output/actual-curves.png
+          retention-days: 1
+          if-no-files-found: error
