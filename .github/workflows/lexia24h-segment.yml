@@ -1,0 +1,227 @@
+name: Lexia 24h bounded FP32 segment
+on:
+  workflow_call:
+    inputs:
+      stage: {required: true, type: number}
+      previous_stage: {required: false, type: number, default: 0}
+      previous_key: {required: false, type: string, default: ''}
+      previous_state_sha: {required: false, type: string, default: ''}
+      deadline: {required: false, type: string, default: ''}
+    outputs:
+      done:
+        value: ${{ jobs.segment.outputs.done }}
+      deadline:
+        value: ${{ jobs.segment.outputs.deadline }}
+      cache_key:
+        value: ${{ jobs.segment.outputs.cache_key }}
+      state_sha:
+        value: ${{ jobs.segment.outputs.state_sha }}
+      step:
+        value: ${{ jobs.segment.outputs.step }}
+permissions:
+  contents: read
+  actions: write
+jobs:
+  segment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    outputs:
+      done: ${{ steps.train.outputs.done || steps.preflight.outputs.done }}
+      deadline: ${{ steps.preflight.outputs.deadline }}
+      cache_key: ${{ steps.cachekey.outputs.key || inputs.previous_key }}
+      state_sha: ${{ steps.train.outputs.state_sha || inputs.previous_state_sha }}
+      step: ${{ steps.train.outputs.step }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      STAGE: ${{ inputs.stage }}
+      PREV_KEY: ${{ inputs.previous_key }}
+      PREV_SHA: ${{ inputs.previous_state_sha }}
+      PYTHONHASHSEED: '0'
+    steps:
+      - name: Verify public free standard runner and immutable global wall deadline
+        id: preflight
+        env:
+          PROVIDED_DEADLINE: ${{ inputs.deadline }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = refs/heads/synthesis-lexia-24h-experimental
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = public
+          created="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)"
+          fixed_deadline=$(( $(date -u -d "$created" +%s) + 86400 ))
+          if [ -n "$PROVIDED_DEADLINE" ]; then test "$PROVIDED_DEADLINE" = "$fixed_deadline"; fi
+          echo "deadline=$fixed_deadline" >> "$GITHUB_OUTPUT"
+          echo "LEXIA24H_CREATED_AT=$created"
+          date -u -d "@$fixed_deadline" +"LEXIA24H_DEADLINE_UTC=%Y-%m-%dT%H:%M:%SZ"
+          now=$(date +%s)
+          if [ "$now" -ge "$((fixed_deadline-2700))" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "done=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Per-stage cutoff bounded from the first job step: 4h15m, then 45m for
+          # native evaluations, exact state/checkpoint checks, and safe upload.
+          cut=$((now+15300))
+          bound=$((fixed_deadline-1800))
+          if [ "$cut" -gt "$bound" ]; then cut="$bound"; fi
+          echo "train_until=$cut" >> "$GITHUB_OUTPUT"
+          bytes="$(gh api "repos/$GITHUB_REPOSITORY/actions/cache/usage" --jq .active_caches_size_in_bytes)"
+          [[ "$bytes" =~ ^[0-9]+$ ]]
+          test "$bytes" -lt 7516192768
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "done=false" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.preflight.outputs.skip != 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        if: steps.preflight.outputs.skip != 'true'
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-dotnet@v4
+        if: steps.preflight.outputs.skip != 'true'
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/cache/restore@v4
+        id: restore
+        if: steps.preflight.outputs.skip != 'true' && inputs.stage > 1
+        with:
+          path: lexia24h-checkpoint
+          key: ${{ inputs.previous_key }}
+      - uses: actions/download-artifact@v4
+        if: steps.preflight.outputs.skip != 'true' && inputs.stage > 1 && steps.restore.outputs.cache-hit != 'true'
+        with:
+          name: Lexia-24h-exact-resume-stage-${{ inputs.previous_stage }}
+          path: lexia24h-checkpoint
+      - name: Verify exact predecessor state
+        if: steps.preflight.outputs.skip != 'true' && inputs.stage > 1
+        run: |
+          set -euo pipefail
+          test "$PREV_KEY" = "lexia24h-$GITHUB_RUN_ID-stage-$((STAGE-1))"
+          [[ "$PREV_SHA" =~ ^[0-9a-f]{64}$ ]]
+          echo "$PREV_SHA  lexia24h-checkpoint/state.pt" | sha256sum -c
+          python - <<'PY'
+          import json,os
+          d=json.load(open("lexia24h-checkpoint/state.json"))
+          assert d["stage"]==int(os.environ["STAGE"])-1 and d["state_sha"]==os.environ["PREV_SHA"]
+          PY
+      - uses: actions/download-artifact@v4
+        if: steps.preflight.outputs.skip != 'true' && inputs.stage == 1
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51222380017
+          name: Synthesis-Lexia-20M-span-alignment-0.8
+          path: lexia24h-parent-v8
+      - name: Install CPU-only dependencies and native compilers
+        if: steps.preflight.outputs.skip != 'true'
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6
+          dotnet --list-sdks
+          g++ --version
+      - name: Train one bounded exact segment
+        if: steps.preflight.outputs.skip != 'true'
+        id: train
+        env:
+          DEADLINE: ${{ steps.preflight.outputs.deadline }}
+          TRAIN_UNTIL: ${{ steps.preflight.outputs.train_until }}
+        run: |
+          set -euo pipefail
+          opts=()
+          threads=$(nproc)
+          if [ "$threads" -gt 4 ]; then threads=4; fi
+          if [ "$STAGE" = 1 ]; then
+            echo "aad5b5e47c3303a2df466b74eb43eddd501c859c58af4fbd403f3cb0a3e7242c  lexia24h-parent-v8/lexia20-v8-candidate.pt" | sha256sum -c
+            opts=(--parent lexia24h-parent-v8)
+          else
+            # Same thread count as the original exact checkpoint.
+            threads="$(python -c 'import json; print(json.load(open("lexia24h-checkpoint/state.json"))["threads"])')"
+            [[ "$threads" =~ ^[1-4]$ ]]
+          fi
+          remaining=$((DEADLINE-$(date +%s)-180))
+          test "$remaining" -gt 0
+          timeout --signal=TERM --kill-after=20s "$remaining" python -m lumina10m.lexia24h_train "${opts[@]}" --state lexia24h-checkpoint --out lexia24h-output --stage "$STAGE" --deadline "$DEADLINE" --train-until "$TRAIN_UNTIL" --threads "$threads"
+      - name: Verify saved state and define run-scoped cache key
+        if: steps.preflight.outputs.skip != 'true'
+        id: cachekey
+        env:
+          STATE_SHA: ${{ steps.train.outputs.state_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$STATE_SHA" =~ ^[0-9a-f]{64}$ ]]
+          echo "$STATE_SHA  lexia24h-checkpoint/state.pt" | sha256sum -c
+          size=$(du -sb lexia24h-checkpoint | cut -f1)
+          test "$size" -lt 650000000
+          echo "key=lexia24h-$GITHUB_RUN_ID-stage-$STAGE" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/save@v4
+        if: steps.preflight.outputs.skip != 'true'
+        with:
+          path: lexia24h-checkpoint
+          key: ${{ steps.cachekey.outputs.key }}
+      - uses: actions/upload-artifact@v4
+        id: exactbackup
+        if: steps.preflight.outputs.skip != 'true'
+        with:
+          name: Lexia-24h-exact-resume-stage-${{ inputs.stage }}
+          path: lexia24h-checkpoint/
+          retention-days: 2
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: steps.preflight.outputs.skip != 'true'
+        with:
+          name: Lexia-24h-stage-${{ inputs.stage }}-report-and-best-fp32
+          path: |
+            lexia24h-output/*.json
+            lexia24h-checkpoint/best.pt
+            lexia24h-checkpoint/tokenizer.json
+            lexia24h-checkpoint/state.json
+          retention-days: 3
+          if-no-files-found: error
+      - name: Verify successor cache and exact backup before retiring only previous same-run rolling copies
+        if: steps.preflight.outputs.skip != 'true'
+        env:
+          KEY: ${{ steps.cachekey.outputs.key }}
+          BACKUP_ID: ${{ steps.exactbackup.outputs.artifact-id }}
+        run: |
+          set -euo pipefail
+          [[ "$BACKUP_ID" =~ ^[0-9]+$ ]]
+          ok=0
+          for n in 1 2 3 4; do
+            gh api -X GET "repos/$GITHUB_REPOSITORY/actions/caches" -f key="$KEY" -f ref="$GITHUB_REF" > cachecheck.json
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$BACKUP_ID" > backupcheck.json
+            if python - <<'PY'
+          import json,os
+          a=json.load(open("cachecheck.json"))["actions_caches"]
+          assert any(x["key"]==os.environ["KEY"] and x["ref"]==os.environ["GITHUB_REF"] and x["size_in_bytes"]>1000000 for x in a)
+          b=json.load(open("backupcheck.json"))
+          assert b["name"]=="Lexia-24h-exact-resume-stage-"+os.environ["STAGE"] and not b["expired"] and b["size_in_bytes"]>1000000
+          assert b["workflow_run"]["id"]==int(os.environ["GITHUB_RUN_ID"])
+          PY
+            then ok=1;break;fi
+            sleep 7
+          done
+          test "$ok" = 1 || { echo "Successor not verified: preserve predecessor and stop";exit 1; }
+          if [ -n "$PREV_KEY" ]; then
+            test "$PREV_KEY" = "lexia24h-$GITHUB_RUN_ID-stage-$((STAGE-1))"
+            gh cache delete "$PREV_KEY" --ref "$GITHUB_REF" --repo "$GITHUB_REPOSITORY" || true
+            old="Lexia-24h-exact-resume-stage-$((STAGE-1))"
+            gh api -X GET "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" -f name="$old" > old-backup.json
+            oldid="$(python - <<'PY'
+          import json,os
+          want="Lexia-24h-exact-resume-stage-"+str(int(os.environ["STAGE"])-1)
+          matches=[a["id"] for a in json.load(open("old-backup.json"))["artifacts"] if a["name"]==want and a["workflow_run"]["id"]==int(os.environ["GITHUB_RUN_ID"])]
+          assert len(matches)<=1
+          print(matches[0] if matches else "")
+          PY
+          )"
+            if [ -n "$oldid" ]; then [[ "$oldid" =~ ^[0-9]+$ ]];gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$oldid" || true;fi
+          fi
+      - uses: actions/upload-artifact@v4
+        if: failure() && steps.preflight.outputs.skip != 'true'
+        with:
+          name: Lexia-24h-failed-stage-${{ inputs.stage }}-recovery
+          path: |
+            lexia24h-checkpoint/
+            lexia24h-output/
+          retention-days: 2
+          if-no-files-found: warn
