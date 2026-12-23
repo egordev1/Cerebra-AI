@@ -1,0 +1,47 @@
+name: Android client / local model gateway contract
+on:
+  push:
+    branches: [cerebra-android-accounts-preview]
+    paths: [.github/workflows/test-android-gateway-preview.yml]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Actual Java client parsing of loopback gateway fixture only
+        run: |
+          set -eu
+          curl -fsSL --retry 2 https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar -o json-test.jar
+          echo "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed  json-test.jar" | sha256sum -c
+          mkdir checks gateway
+          javac -encoding UTF-8 -cp json-test.jar -d checks android/OwnLumina.java android/AccountApi.java android/UriaClient.java android/GatewayHttpTest.java
+          for name in auth_server.py model_gateway.py stub_upstream.py; do curl -fsSL --retry 2 "https://raw.githubusercontent.com/egordev1/Cerebra-AI/703d98ed97cc2a7bc146b8f594f1d6bc6006584e/account_auth/$name" -o "gateway/$name"; done
+          export DUMMY_AUTH_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_hex(18))')"
+          export STUB_LUMINA_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+          export STUB_URIA_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+          python3 gateway/stub_upstream.py --port 0 > stub.ready &
+          stub_pid=$!
+          backend_pid=
+          trap 'kill "$stub_pid" 2>/dev/null || true; if test -n "$backend_pid"; then kill "$backend_pid" 2>/dev/null || true; fi; rm -f test-gateway.sqlite*' EXIT
+          for i in $(seq 1 50); do grep -q '^READY ' stub.ready && break; sleep .1; done
+          stub_port=$(awk '/^READY /{print $2}' stub.ready)
+          test -n "$stub_port"
+          export CEREBRA_GATEWAY_TEST_STUB=1
+          export CEREBRA_LUMINA_UPSTREAM_URL="http://127.0.0.1:$stub_port"
+          export CEREBRA_URIA_UPSTREAM_URL="$CEREBRA_LUMINA_UPSTREAM_URL"
+          export CEREBRA_LUMINA_UPSTREAM_TOKEN="$STUB_LUMINA_TOKEN"
+          export CEREBRA_URIA_UPSTREAM_TOKEN="$STUB_URIA_TOKEN"
+          export CEREBRA_LUMINA_UPSTREAM_REVISION="$(awk '/^READY /{print $3}' stub.ready)"
+          export CEREBRA_URIA_UPSTREAM_REVISION="$(awk '/^READY /{print $4}' stub.ready)"
+          PYTHONPATH=gateway python3 -c 'import os; from auth_server import Store; Store("test-gateway.sqlite",limit=2,window=120).create_account("dummy-owner",os.environ["DUMMY_AUTH_PASSWORD"],"owner")'
+          python3 gateway/auth_server.py --db test-gateway.sqlite --port 0 --rate-limit 2 --rate-window 120 --allow-test-registration --enable-model-gateway > backend.ready &
+          backend_pid=$!
+          for i in $(seq 1 50); do grep -q '^READY ' backend.ready && break; sleep .1; done
+          port=$(awk '/^READY /{print $2}' backend.ready)
+          test -n "$port"
+          java -cp checks:json-test.jar dev.egor.cerebra.GatewayHttpTest "$port"
