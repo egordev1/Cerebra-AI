@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T13:06:05.831788Z",
+  "as_of_utc": "2026-12-23T13:08:12.404444Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -1500,25 +1500,68 @@
       "optimizer_minutes": null,
       "training_loop_minutes": null,
       "steps": null,
-      "test": "Отдельный 24-часовой эксперимент: 6 последовательных этапов, этап 1 выполняется, проверенных итоговых отчётов 0. Дедлайн 24.12.2026 11:26:27 МСК. Не является обычной V14; не включён в завершённые версии.",
+      "test": "Этап 1 завершён: +12 831 обновлений / 215,5205 мин оптимизатора. Frozen62/246, fresh3/30, новые семейства0/24, предсказание выполнения35/60. Этап 2 точное состояние проверено, выполняется. Не учтён в сумме завершённых обычных версий.",
       "decision": "Ожидает проверки",
       "stage_progress": {
         "planned_stages": 6,
         "plan_status": "completed",
         "plan_conclusion": "success",
-        "successful_stage_jobs": 0,
-        "verified_stage_reports": 0,
-        "active_stage": 1,
+        "successful_stage_jobs": 1,
+        "verified_stage_reports": 1,
+        "active_stage": 2,
         "stage_jobs": [
           {
             "number": 1,
             "job_id": 158426548004,
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 2,
+            "job_id": 158605448556,
             "status": "in_progress",
             "conclusion": null
           }
         ]
       },
-      "stage_reports": []
+      "stage_reports": [
+        {
+          "stage": 1,
+          "job_id": 158426548004,
+          "final_utc": "2026-12-23T13:03:36.8142948Z",
+          "segment_steps": 12831,
+          "global_steps": 12831,
+          "segment_optimizer_seconds": 12931.232284403064,
+          "optimizer_seconds_total": 12931.232284403064,
+          "exact_state_sha256": "bcd0b94b67d0b3ec7cf896669c3f5b348ae3a3056bbceee76509019f429b8900",
+          "heldout": {
+            "frozen": {
+              "passed": 62,
+              "total": 246
+            },
+            "fresh": {
+              "passed": 3,
+              "total": 30
+            }
+          }
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 17666050444,
+          "name": "Lexia-24h-exact-resume-stage-1",
+          "digest": "sha256:00a8c77e3f52ec58cb932beac0a31000bc2f61df78979ff39f8aa39ead91cb9a",
+          "expires_at": "2026-12-25T13:03:40Z",
+          "expired": false
+        },
+        {
+          "id": 17664817588,
+          "name": "Lexia-24h-stage-1-report-and-best-fp32",
+          "digest": "sha256:0707b42332492e562691a41156089cc8b6a406976059dcf30c1631e2fa3d4f26",
+          "expires_at": "2026-12-26T13:03:54Z",
+          "expired": false
+        }
+      ]
     },
     {
       "model": "Uria",
@@ -1624,6 +1667,31 @@
       "job_id": 158561141054,
       "marker": "V20_FINAL_SUMMARY",
       "schema": "lumina",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T12:54:59.6782342Z",
+      "optimizer_minutes": 45.002209786866764,
+      "training_loop_minutes": null,
+      "steps": 4631,
+      "test": "Диагностика: свободный аудит1/10, операции41/200, TyDi2/136, контекст33/72, естественная связность0/72. Нет прошедшего DEV-кандидата.",
+      "decision": "V6 сохранена: нет допустимого DEV-кандидата",
+      "artifacts": [
+        {
+          "id": 17665385374,
+          "name": "Lumina-10M-response-discrimination-2.0",
+          "digest": "sha256:7ece85fd6058472249fa7c1b167bd1d92fa2e0ebbfa3296d5b86e4793d3dbc06",
+          "expires_at": "2026-12-30T12:55:00Z",
+          "expired": false
+        }
+      ]
+    },
+    {
+      "model": "Uria",
+      "version": "V24",
+      "run_id": 51339365466,
+      "job_id": 158606362350,
+      "marker": "URIA_V24_FINAL",
+      "schema": "uria",
       "status": "in_progress",
       "conclusion": null,
       "final_utc": null,
@@ -1634,12 +1702,12 @@
       "decision": "Ожидает проверки"
     },
     {
-      "model": "Uria",
-      "version": "V24",
-      "run_id": 51339365466,
-      "job_id": 158606362350,
-      "marker": "URIA_V24_FINAL",
-      "schema": "uria",
+      "model": "Lumina",
+      "version": "V21",
+      "run_id": 51338963943,
+      "job_id": 158605021711,
+      "marker": "V21_FINAL_SUMMARY",
+      "schema": "lumina",
       "status": "in_progress",
       "conclusion": null,
       "final_utc": null,
