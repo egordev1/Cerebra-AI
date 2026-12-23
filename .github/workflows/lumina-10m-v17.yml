@@ -1,0 +1,142 @@
+name: Synthesis Lumina 10M V17 human prompt relevance contrastive fine-tune
+on:
+  push:
+    branches: [lumina-10m-v17]
+    paths: ['.github/workflows/lumina-10m-v17.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+concurrency: lumina-v17-training
+jobs:
+  train:
+    if: github.ref == 'refs/heads/lumina-10m-v17'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      PIN_ARTIFACT: '17605505522'
+      PIN_RUN: '51188253355'
+      PIN_COMMIT: 'e9138f47d87c68903cb31c0672d4b523a89c9c68'
+      PIN_ARCHIVE: 'ba4537f39db6f7da73abd0ef9b75e6c2387f9272aed2a950ce5d7df6785d38d3'
+      PIN_HUMAN: '0b22f1d702f9c6f9b25de04c9edd1cd0bb13e12c515f7e554416bdcde83bf2a2'
+      PIN_TATOEBA: '139733b9ff578032cd0f92bb4b4833d85c8cc47de03c77a573da45bae1726484'
+      PIN_TYDI: 'f6eb7e3460ebb18ae1c2d1afb0a682b9674e308178d22a0463fe7d8ddaa282f5'
+      PIN_INSTRUCTIONS: 'd172f1868721f0c95e6b6e4565ecfae97cbbc26e952876ba8fd68bb25385fa54'
+      PIN_BLOCKED: '28c5c2365cffcee5c3b6d33574ee23b27bd5fd2d6a639caa5bdd707c7f431dc4'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Fetch exact archived original V11 grammar candidate and V6 anchor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PIN_ARTIFACT" > "$RUNNER_TEMP/v11-meta.json"
+          python - <<'PY'
+          import json,os,pathlib
+          m=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"v11-meta.json").read_text())
+          assert m["id"]==int(os.environ["PIN_ARTIFACT"]) and m["workflow_run"]["id"]==int(os.environ["PIN_RUN"])
+          assert m["workflow_run"]["head_sha"]==os.environ["PIN_COMMIT"]
+          assert m["digest"]=="sha256:"+os.environ["PIN_ARCHIVE"] and not m["expired"]
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PIN_ARTIFACT/zip" > "$RUNNER_TEMP/v11.zip"
+          echo "$PIN_ARCHIVE  $RUNNER_TEMP/v11.zip" | sha256sum -c
+          python - <<'PY'
+          import zipfile,pathlib,os
+          d=pathlib.Path(os.environ["RUNNER_TEMP"]);target=d/"previous";target.mkdir()
+          with zipfile.ZipFile(d/"v11.zip") as z:
+              for n in ("candidate-dialog.pt","lumina10-dialog-weights.pt","v1-rollback.pt","lumina10-base.pt","tokenizer.json","train-dialogues.json","effective-corpus.jsonl","tatoeba-ru-neutral.jsonl","tatoeba-manifest.json"):
+                  z.extract(n,target)
+          PY
+          echo "$PIN_HUMAN  lumina10m/v10-data/oasst_ru_reviewed.json" | sha256sum -c
+          echo "$PIN_TATOEBA  $RUNNER_TEMP/previous/tatoeba-ru-neutral.jsonl" | sha256sum -c
+          echo "$PIN_BLOCKED  lumina10m/v11-data/blocked.json" | sha256sum -c
+      - name: Prepare exact licensed grounded instruction datasets and heldout groups
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --max-time 120 'https://huggingface.co/datasets/khalidalt/tydiqa-goldp/resolve/7d69b53c9c8187ae7e21d8441362efa1a7e3013d/train/russian-train.jsonl' -o "$RUNNER_TEMP/tydiqa-russian-train.jsonl"
+          echo "$PIN_TYDI  $RUNNER_TEMP/tydiqa-russian-train.jsonl" | sha256sum -c
+          python lumina10m/prepare_qa.py --tydi "$RUNNER_TEMP/tydiqa-russian-train.jsonl" --tatoeba "$RUNNER_TEMP/previous/tatoeba-ru-neutral.jsonl" --blocked lumina10m/v11-data/blocked.json --out "$RUNNER_TEMP/instructions"
+          echo "$PIN_INSTRUCTIONS  $RUNNER_TEMP/instructions/instruction-v12.jsonl" | sha256sum -c
+      - name: Fetch and verify exact V14 diagnostic checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17616429420" > "$RUNNER_TEMP/v14-meta.json"
+          python - <<'PY'
+          import json,os,pathlib
+          d=pathlib.Path(os.environ["RUNNER_TEMP"])
+          m=json.loads((d/"v14-meta.json").read_text())
+          assert m["id"]==17616429420 and m["workflow_run"]["id"]==51217134004
+          assert m["workflow_run"]["head_sha"]=="cb28a6b5de26e478591db182d2321540abb5a896"
+          assert m["digest"]=="sha256:fae6d58c5b77bdcdbe2de3a5d8d82189aeb84d277451f722811c855cfc9c9497" and not m["expired"]
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17616429420/zip" > "$RUNNER_TEMP/v14.zip"
+          echo "fae6d58c5b77bdcdbe2de3a5d8d82189aeb84d277451f722811c855cfc9c9497  $RUNNER_TEMP/v14.zip" | sha256sum -c
+          python - <<'PY'
+          import zipfile,pathlib,os
+          d=pathlib.Path(os.environ["RUNNER_TEMP"]);target=d/"v14";target.mkdir()
+          with zipfile.ZipFile(d/"v14.zip") as z:
+              for n in ("diagnostic-dev.pt","report.json"):
+                  z.extract(n,target)
+          PY
+      - name: Mandatory V17 data and real checkpoint backprop smoke
+        run: |
+          set -euo pipefail
+          pip install pyarrow==19.0.1 numpy==2.3.5
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          curl -fsSL --retry 3 --max-time 180 'https://huggingface.co/datasets/OpenAssistant/oasst1/resolve/fdf72ae0827c1cda404aff25b6603abec9e3399b/data/train-00000-of-00001-b42a775f407cee45.parquet' -o "$RUNNER_TEMP/oasst1.parquet"
+          curl -fsSL --retry 3 --max-time 180 'https://huggingface.co/datasets/OpenAssistant/oasst2/resolve/179dd21fc55192153d94adb0e0ce8f69e222bf75/data/train-00000-of-00001-88ba0162028a73fc.parquet' -o "$RUNNER_TEMP/oasst2.parquet"
+          echo "bbfadf5ed1278ba2208c837fdcad865adf65f5df55d80abadab2745db13fcb5e  $RUNNER_TEMP/oasst1.parquet" | sha256sum -c
+          echo "9638227b41b0a4fb69afa5d5c4b52e3fb6abfd56c9870d81bae32c9981e769b1  $RUNNER_TEMP/oasst2.parquet" | sha256sum -c
+          python -m py_compile lumina10m/v17_train.py lumina10m/prepare_v16_dialog.py
+          python -m lumina10m.prepare_v16_dialog --oasst1 "$RUNNER_TEMP/oasst1.parquet" --oasst2 "$RUNNER_TEMP/oasst2.parquet" --prior lumina10m/v10-data/oasst_ru_reviewed.json --out "$RUNNER_TEMP/extended-oasst.json"
+          python - <<'PY'
+          import torch,random,os,pathlib,json
+          from lumina10m import v17_train as t
+          torch.set_num_threads(2)
+          d=pathlib.Path(os.environ["RUNNER_TEMP"]);tok=t.ByteBPE.load(d/"previous/tokenizer.json")
+          ck=t.load_previous(d/"v14/diagnostic-dev.pt",t.sha(d/"previous/tokenizer.json"),"dialog")
+          model=t.Model();model.load_state_dict(ck["weights"])
+          assert t.model_hash(model)=="1623a8a7e97092e336aade78d23c68554d8174a553bd2797c388374ab174e2a0"
+          records=json.loads((d/"extended-oasst.json").read_text());trees=set();prompts=set();rows=[];roles=[];counts={}
+          for rec in records:
+              assert rec["tree"] not in trees;trees.add(rec["tree"])
+              qs={t.normalized(q) for q,a in rec["dialog"]};assert not qs&prompts;prompts.update(qs)
+              counts[rec["split"]]=counts.get(rec["split"],0)+1
+              dialog=rec["dialog"]
+              while dialog and not t.encode_dialog(tok,dialog):dialog=dialog[:-1]
+              if dialog and rec["split"]=="train" and len(rows)<8:
+                  rows.append(t.encode_dialog(tok,dialog))
+                  if z:=t.role_lm_row(tok,dialog):roles.append(z)
+          assert len(rows)>=4 and len(roles)>=4
+          x,y=t.collate(rows);model.train();loss=t.answer_loss(model,x,y);loss.backward()
+          assert torch.isfinite(loss) and any(p.grad is not None and p.grad.abs().max()>0 for p in model.parameters())
+          assert all(torch.isfinite(p.grad).all() for p in model.parameters() if p.grad is not None)
+          model.zero_grad(set_to_none=True);x,y,w=t.role_batch(roles,random.Random(1),4);rl=t.role_loss(model,x,y,w);rl.backward();assert torch.isfinite(rl)
+          pools={k:t.prompt_pairs(tok,[rec for rec in records if rec["split"]==k]) for k in ("train","dev","audit")}
+          assert len(pools["train"])>=20 and len(pools["dev"])>=2 and len(pools["audit"])>=2
+          model.zero_grad(set_to_none=True);pl,px,py=t.prompt_pair_loss(model,pools["train"][:4]);pl.backward()
+          assert torch.isfinite(pl) and any(p.grad is not None and p.grad.abs().max()>0 for p in model.parameters())
+          assert all(torch.isfinite(p.grad).all() for p in model.parameters() if p.grad is not None)
+          print("V17_REAL_SMOKE",json.dumps({"answer_loss":float(loss.detach()),"role_loss":float(rl.detach()),"prompt_pair_loss":float(pl.detach()),"tree_disjoint":True,"split_counts":counts,"relevance_pairs":{k:len(v) for k,v in pools.items()},"own_v14":True}))
+          PY
+      - name: Actual V17 own human prompt relevance contrastive fine-tune (20 optimizer minutes)
+        run: |
+          python -m lumina10m.v17_train --previous "$RUNNER_TEMP/previous" --v14 "$RUNNER_TEMP/v14/diagnostic-dev.pt" --v14-report "$RUNNER_TEMP/v14/report.json" --natural lumina10m/v10-data/oasst_ru_reviewed.json --extended "$RUNNER_TEMP/extended-oasst.json" --sentences "$RUNNER_TEMP/previous/tatoeba-ru-neutral.jsonl" --instructions "$RUNNER_TEMP/instructions/instruction-v12.jsonl" --out lumina-v17-output --min-seconds 1200 --max-steps 40000 --eval-every 1000 --threads 2
+          cp lumina10m/v10-data/{NOTICE-OASST.txt,OASST-LICENSE.txt,oasst_ru_reviewed.json} lumina-v17-output/
+          cp "$RUNNER_TEMP/extended-oasst.json" lumina-v17-output/
+          cp lumina10m/v16-data/NOTICE-EXTENDED-OASST.txt lumina-v17-output/
+          cp lumina10m/v11-data/NOTICE-TATOEBA.txt "$RUNNER_TEMP/previous/"{tatoeba-ru-neutral.jsonl,tatoeba-manifest.json} lumina-v17-output/
+          cp lumina10m/v12-data/{NOTICE-TYDIQA.txt,TYDIQA-LICENSE.txt} "$RUNNER_TEMP/instructions/"{instruction-v12.jsonl,instruction-manifest.json} lumina-v17-output/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Lumina-10M-grounded-instructions-1.7
+          path: lumina-v17-output/
+          retention-days: 7
+          if-no-files-found: error
