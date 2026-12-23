@@ -1,0 +1,47 @@
+name: Cerebra Android account preview (isolated)
+on:
+  push:
+    branches: [cerebra-android-accounts-preview]
+    paths: [.github/workflows/build-android-accounts-preview.yml]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify client contract and existing own Lumina
+        run: |
+          set -eu
+          curl -fL --retry 2 https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar -o json-test.jar
+          echo "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed  json-test.jar" | sha256sum -c
+          mkdir checks
+          javac -encoding UTF-8 -cp json-test.jar -d checks android/OwnLumina.java android/OwnTest.java android/AccountApi.java android/AccountTest.java android/UriaClient.java
+          java -cp checks:json-test.jar dev.egor.cerebra.OwnTest
+          java -cp checks:json-test.jar dev.egor.cerebra.AccountTest
+      - name: Compile Android and sign isolated installable preview
+        run: |
+          set -eu
+          mkdir classes dex output
+          BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | grep -E '/[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          export PATH="$BT:$PATH"
+          API="$ANDROID_HOME/platforms/android-35/android.jar"
+          javac --release 8 -encoding UTF-8 -cp "$API" -d classes android/Guide.java android/OwnLumina.java android/OwnCredentials.java android/Chat.java android/AccountApi.java android/UriaClient.java
+          d8 --min-api 26 --lib "$API" --output dex classes/dev/egor/cerebra/*.class
+          aapt package -f -M android/AndroidManifest.xml -I "$API" -S android/res -F base.apk
+          (cd dex && zip ../base.apk classes.dex)
+          zipalign -f 4 base.apk aligned.apk
+          zipalign -c -v 4 aligned.apk
+          keytool -genkeypair -storetype PKCS12 -keystore preview.p12 -storepass preview-test-only -keypass preview-test-only -alias preview -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Cerebra isolated preview"
+          apksigner sign --ks preview.p12 --ks-pass pass:preview-test-only --key-pass pass:preview-test-only --out output/Cerebra-Android-0.8-preview.apk aligned.apk
+          apksigner verify --verbose --print-certs output/Cerebra-Android-0.8-preview.apk
+          aapt dump badging output/Cerebra-Android-0.8-preview.apk | head -15
+          sha256sum output/Cerebra-Android-0.8-preview.apk > output/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cerebra-Android-accounts-preview
+          path: output/
+          retention-days: 7
