@@ -158,7 +158,7 @@ jobs:
           assert all(torch.isfinite(p.grad).all() for p in model.parameters() if p.grad is not None)
           print("V18_REAL_SMOKE",json.dumps({"answer_loss":float(loss.detach()),"role_loss":float(rl.detach()),"foundation_lm_loss":float(fl.detach()),"tree_disjoint":True,"split_counts":counts,"packed_blocks_smoke":len(packets),"own_v17":True}))
           PY
-      - name: Actual V18 own foundational Russian language and conversation fine-tune (45 optimizer minutes: 30 foundation + 15 conversation)
+      - name: Actual V18 own foundational Russian language and conversation fine-tune (45 optimizer minutes, 30 foundation + 15 conversation)
         run: |
           python -m lumina10m.v18_train --previous "$RUNNER_TEMP/previous" --v14 "$RUNNER_TEMP/v14/diagnostic-dev.pt" --v14-report "$RUNNER_TEMP/v14/report.json" --v17 "$RUNNER_TEMP/v17/diagnostic-dev.pt" --v17-report "$RUNNER_TEMP/v17/report.json" --foundation "$RUNNER_TEMP/foundation/tatoeba-foundation.jsonl" --foundation-seconds 1800 --natural lumina10m/v10-data/oasst_ru_reviewed.json --extended "$RUNNER_TEMP/extended-oasst.json" --sentences "$RUNNER_TEMP/previous/tatoeba-ru-neutral.jsonl" --instructions "$RUNNER_TEMP/instructions/instruction-v12.jsonl" --out lumina-v18-output --min-seconds 2700 --max-steps 40000 --eval-every 1000 --threads 2
           mkdir lumina-v18-release
