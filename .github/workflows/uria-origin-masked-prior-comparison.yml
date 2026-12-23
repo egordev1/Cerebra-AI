@@ -1,0 +1,109 @@
+name: Synthesis Uria Origin | Masked bidirectional code prior lesson
+on:
+  push:
+    branches: [synthesis-uria-origin-masked-prior-comparison]
+    paths:
+      - .github/workflows/uria-origin-masked-prior-comparison.yml
+      - origin-scratch/masked_prior_core.py
+      - origin-scratch/masked_prior_train.py
+      - origin-scratch/test_masked_prior.py
+permissions:
+  contents: read
+jobs:
+  lesson:
+    if: github.repository == 'egordev1/Cerebra-AI' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      PYTHONHASHSEED: '0'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Confirm intended public free runner
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$(nproc)" -eq 4
+          test "$GITHUB_RUN_ATTEMPT" -eq 1
+          test "$GITHUB_REPOSITORY" = egordev1/Cerebra-AI
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ea7fdff1e35719fa3789235a2feda59c956072ac
+          path: codec-pin
+          persist-credentials: false
+          sparse-checkout: |
+            /codec-frozen.pt
+            /vq_core.py
+            /codec-report.json
+          sparse-checkout-cone-mode: false
+      - name: Verify unchanged published model and dependencies
+        run: |
+          test "$(git -C codec-pin rev-parse HEAD)" = ea7fdff1e35719fa3789235a2feda59c956072ac
+          echo '0b15193de9b4197d8a6fc98e133ff09ade846cab5a739452f0f2cc9a9b65c6ab  codec-pin/codec-frozen.pt' | sha256sum --check
+          echo 'f2a7c0945a3575d633f6f19b29ca763465131fc318750d8796ef01e51f286d8d  codec-pin/vq_core.py' | sha256sum --check
+          echo '5b68d0a9a34ec40e7ed1e016337bcb47d2a06ceab2d19fca2681a632f421f300  codec-pin/codec-report.json' | sha256sum --check
+          echo '359e285e680318ed7d084399f36cf7afb90593bfc013e6998e72d1f36bbaed12  uria-residual-native128-candidate.pt' | sha256sum --check
+          cd origin-scratch
+          echo '8f52d51ad1462a5de10823d2b0abf286afa1a6499a0868b7044ebf0e9a071db4  reviewed-manifest.json' | sha256sum --check
+          echo '40a19945362243270e38c438f35dbd25ebed972667c5bc38f52691ebea521eda  runner_io.py' | sha256sum --check
+          echo '41f9ca990ab026ef3f64299a2c057d555b31f6c2a7b94335a77ac16f88e24500  scratch_core.py' | sha256sum --check
+          echo '0100ecb74ba28019307954a0777cf7daa625465c8148dbf8bea43fa94914303b  uria_rgb64_model.py' | sha256sum --check
+          echo 'd29aeca53f92028b8fb7b2f5e16b4cf905a6ecc5ada13bcde7bd680c3417d81d  uria_latent_model.py' | sha256sum --check
+          echo 'be5e823996e02b6a049796d92208d72f255b47d2e48cbd191269f9c45f423344  uria_residual_model.py' | sha256sum --check
+          echo '6d573e183430475d0f52debe00e17f32fdaacdde347fdd1873e9c36a9e58d20e  test_runner.py' | sha256sum --check
+          echo '2a7fd7e56509a9999f816321e50e6e647134e5a8c518423aa01ce42ad934b673  test_scratch.py' | sha256sum --check
+          echo 'e78536ad7921e1d33129906efa2480d83ca36c9ad8935783be39f3042490a158  diversity_core.py' | sha256sum --check
+          echo '8a029daa14d9d9184d16adc516bf41cf88bb2fe4a24b903ab0287a8d33910754  test_diversity.py' | sha256sum --check
+          echo 'f2a7c0945a3575d633f6f19b29ca763465131fc318750d8796ef01e51f286d8d  vq_core.py' | sha256sum --check
+          echo '8891f8e742cb42d7d3f5b49bc4ab22585bc10bcc0ef1796f54c91b870d188094  test_vq.py' | sha256sum --check
+          echo '23b3171adb1f4e957fb712008dbd9b4465a1842b772727c939e7ce5d94385238  prior_core.py' | sha256sum --check
+          echo '6e3bd852f2c67a19b1fbed631ecd58c0c95d89dba2d41574dfeb99ef188a790f  test_prior.py' | sha256sum --check
+          echo '18610771e55115106f583bbdc5930e5de60f945da22f403bb71d95574e4ea94c  expanded-manifest.json' | sha256sum --check
+          echo '63b9f93556fca5d85290fc0c2dac9bf6ad0a2a6539981a8c6d6f60ad7073d462  chair_prior_core.py' | sha256sum --check
+          echo '11f7cdd089c5c4e64c95c7b10981cf715bc90f32d13fff3ad2097eb4c0fda823  chair_prior_train.py' | sha256sum --check
+          echo 'def9aa604af02b39f688c48d1529c9964f89a4fe9f8c72a62001d4f7f42f54d2  test_chair_prior.py' | sha256sum --check
+          echo '74af16c33f92600d5bfbf5b2ea32d252171a4c916dd2d7c780045c0c9445e778  chair-prior-manifest.json' | sha256sum --check
+          echo '2abea8abee939cdff0f913a617a4c82bc570a215220a8a7cfd38c5c982a19067  chair-dev-manifest.json' | sha256sum --check
+          echo '03560260ec27ef2dcc0d6eeee07a47e43ddf3abd05bfb3a4e43cd189302e8a99  masked_prior_core.py' | sha256sum --check
+          echo 'bd466c413a6893f85bcca64b6268c9a081fa2b6a57ff074e2d9c8927570896f2  masked_prior_train.py' | sha256sum --check
+          echo 'f2484bf4af2b1e1b23469e667029a6fc8900979b912b00798c9fb527df7d7ffc  test_masked_prior.py' | sha256sum --check
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --no-cache-dir torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --no-cache-dir pillow==11.3.0 numpy==1.26.4
+      - name: Syntax and synthetic tests
+        working-directory: origin-scratch
+        run: |
+          python -m py_compile *.py
+          python -m unittest -v test_masked_prior test_chair_prior test_prior test_vq test_diversity test_runner test_scratch
+      - name: Exact public chair train64 and NEW DEV12, no retries
+        working-directory: origin-scratch
+        run: |
+          test "$(cat chair-prior-manifest.sha256)" = 74af16c33f92600d5bfbf5b2ea32d252171a4c916dd2d7c780045c0c9445e778
+          timeout --signal=TERM --kill-after=5s 720 python masked_prior_train.py --fetch-only --manifest chair-prior-manifest.json --old-manifest expanded-manifest.json --dev-manifest chair-dev-manifest.json --data "$RUNNER_TEMP/approved-data" --out "$RUNNER_TEMP/chair-prior-output"
+      - name: Same-host causal vs masked priors, then free categorical generation
+        working-directory: origin-scratch
+        run: |
+          timeout --signal=TERM --kill-after=10s 540 python masked_prior_train.py --manifest chair-prior-manifest.json --old-manifest expanded-manifest.json --dev-manifest chair-dev-manifest.json --data "$RUNNER_TEMP/approved-data" --codec ../codec-pin/codec-frozen.pt --decoder ../uria-residual-native128-candidate.pt --out "$RUNNER_TEMP/chair-prior-output"
+      - name: Prior checkpoints and genuine generated-only artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Synthesis-Uria-Origin-masked-prior
+          path: |
+            ${{ runner.temp }}/chair-prior-output/A-frozen.pt
+            ${{ runner.temp }}/chair-prior-output/B-frozen.pt
+            ${{ runner.temp }}/chair-prior-output/prior-report.json
+            ${{ runner.temp }}/chair-prior-output/public-attribution.json
+            ${{ runner.temp }}/chair-prior-output/blind-*.png
+            ${{ runner.temp }}/chair-prior-output/blind-key.json
+            ${{ runner.temp }}/chair-prior-output/A-*.png
+            ${{ runner.temp }}/chair-prior-output/B-*.png
+            ${{ runner.temp }}/chair-prior-output/actual-curves.png
+          retention-days: 1
+          if-no-files-found: error
