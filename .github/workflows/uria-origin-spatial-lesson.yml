@@ -1,0 +1,64 @@
+name: Synthesis Uria Origin | Spatial detail lesson
+on:
+  push:
+    branches: [synthesis-uria-origin-spatial-lesson]
+    paths:
+      - .github/workflows/uria-origin-spatial-lesson.yml
+      - rgb64/spatial-*
+permissions:
+  contents: read
+concurrency:
+  group: uria-origin-spatial-lesson
+  cancel-in-progress: false
+jobs:
+  lesson:
+    if: github.repository == 'egordev1/Cerebra-AI' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      PYTHONUNBUFFERED: '1'
+      PYTHONHASHSEED: '0'
+    steps:
+      - name: Confirm standard public runner
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$(nproc)" -eq 4
+          test "$GITHUB_RUN_ATTEMPT" -eq 1
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install --no-cache-dir torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --no-cache-dir pillow==11.3.0 numpy==1.26.4
+      - name: Syntax preflight
+        run: python -m py_compile rgb64/spatial-fetch.py rgb64/spatial-train.py
+      - name: Confirm original public checkpoints
+        run: |
+          echo 'c88b4661e82ceacd479f896ed91b8d1ed21c5bf0543ab8bb85e2de0a499702ef  rgb64/uria-rgb64-detail-candidate.pt' | sha256sum --check
+          echo '359e285e680318ed7d084399f36cf7afb90593bfc013e6998e72d1f36bbaed12  uria-residual-native128-candidate.pt' | sha256sum --check
+      - name: Verify exactly two new sources without retries
+        run: timeout --signal=TERM --kill-after=5s 65 python rgb64/spatial-fetch.py
+      - name: Bounded spatial training and independent oracle gate
+        run: timeout --signal=TERM --kill-after=10s 760 python rgb64/spatial-train.py
+      - name: Save new checkpoint and actual generated artifacts only
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Synthesis-Uria-Origin-spatial-detail-candidate
+          path: |
+            rgb64/runs/uria-origin-spatial-lesson/uria-spatial-adapter.pt
+            rgb64/runs/uria-origin-spatial-lesson/report.json
+            rgb64/runs/uria-origin-spatial-lesson/blind-generation-*.png
+            rgb64/runs/uria-origin-spatial-lesson/blind-key.json
+            rgb64/runs/uria-origin-spatial-lesson/base-*.png
+            rgb64/runs/uria-origin-spatial-lesson/adapter-*.png
+          retention-days: 1
+          if-no-files-found: error
