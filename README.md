@@ -18,7 +18,7 @@ Lumina имеет контекст 512 токенов, Byte-BPE словарь 2
 
 [![Календарь тренировок Cerebra AI](docs/training-calendar/calendar.svg)](docs/training-calendar/README.md)
 
-[**Открыть календарь с версиями, тестами, журналами и артефактами**](docs/training-calendar/README.md) · [Интерактивная версия (исходник)](docs/training-calendar/index.html) · [GitHub Actions](https://github.com/egordev1/Cerebra-AI/actions)
+[**Открыть календарь с версиями, тестами, журналами и артефактами**](docs/training-calendar/README.md) · [**Интерактивный календарь (GitHub Pages)**](https://egordev1.github.io/Cerebra-AI/training-calendar/) · [GitHub Actions](https://github.com/egordev1/Cerebra-AI/actions)
 
 Календарь считает только проверенные завершённые запуски, измеренное время и шаги обновления весов — не количество коммитов. Отдельно показываются экспериментальные запуски, которые ещё не завершились. Временная зона — МСК. 
 Версия принимается в рабочую среду только после оценки качества и отдельного решения; публикация кода обучения сама по себе не меняет сервер.

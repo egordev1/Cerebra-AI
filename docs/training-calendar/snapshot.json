@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T03:33:49.798Z",
+  "as_of_utc": "2026-12-23T03:45:53.216Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -859,16 +859,32 @@
       "version": "V13",
       "run_id": 51235303009,
       "job_id": 158258307955,
-      "status": "in_progress",
-      "conclusion": null,
-      "final_utc": null,
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T03:43:00.3626314Z",
       "optimizer_minutes": null,
-      "training_loop_minutes": null,
-      "steps": null,
-      "test": "В процессе; не включён в итог",
-      "decision": "Ожидает проверки",
+      "training_loop_minutes": 21.714605514633334,
+      "steps": 2400,
+      "test": "Фигуры 14/16; Heldout 8/8; объекты 16/30, photo style+class 10/24 (proxy)",
+      "decision": "Экспериментальная версия, не автоматически развёрнута",
       "marker": "URIA_V13_FINAL",
-      "schema": "uria"
+      "schema": "uria",
+      "artifacts": [
+        {
+          "id": 17623756842,
+          "name": "Uria-V13-native64-fashion-candidate-fp16",
+          "expired": false,
+          "expires_at": "2026-12-24T03:43:02Z",
+          "digest": "sha256:32e72ba66238d5e72d505fc8080354023ff436fbfe8ca41ad00db827a03af8d7"
+        },
+        {
+          "id": 17622089856,
+          "name": "Uria-V13-native64-raw-samples",
+          "expired": false,
+          "expires_at": "2026-12-30T03:43:00Z",
+          "digest": "sha256:679a743d1070ea1ca740d9371104a470493d856ad33f3d70b416383c4770cc50"
+        }
+      ]
     },
     {
       "model": "Lexia",
