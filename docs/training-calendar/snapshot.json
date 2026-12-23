@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T13:08:12.404444Z",
+  "as_of_utc": "2026-12-23T13:59:06.272765Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -1500,7 +1500,7 @@
       "optimizer_minutes": null,
       "training_loop_minutes": null,
       "steps": null,
-      "test": "Этап 1 завершён: +12 831 обновлений / 215,5205 мин оптимизатора. Frozen62/246, fresh3/30, новые семейства0/24, предсказание выполнения35/60. Этап 2 точное состояние проверено, выполняется. Не учтён в сумме завершённых обычных версий.",
+      "test": "Этап 1 завершён: +12 831 обновлений / 215,5205 мин оптимизатора. Frozen62/246, fresh3/30, новые семейства0/24, номинальное предсказание выполнения35/60, но независимый аудит выявил языковой shortcut: bool32/32→0/32 при смене языка, поэтому не доказано понимание выполнения (целые ответы3/28). Этап 2 точное состояние проверено, выполняется. Не учтён в сумме завершённых обычных версий.",
       "decision": "Ожидает проверки",
       "stage_progress": {
         "planned_stages": 6,
@@ -1692,14 +1692,30 @@
       "job_id": 158606362350,
       "marker": "URIA_V24_FINAL",
       "schema": "uria",
-      "status": "in_progress",
-      "conclusion": null,
-      "final_utc": null,
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T13:54:55.2136802Z",
       "optimizer_minutes": null,
-      "training_loop_minutes": null,
-      "steps": null,
-      "test": "В процессе; не включён в итог",
-      "decision": "Ожидает проверки"
+      "training_loop_minutes": 35.01116091065001,
+      "steps": 2985,
+      "test": "Нативные 128px; фигуры12/16, heldout5/8; объекты RGB-прокси12/15, heldout1/4; DEV15→19. Компромисс между V22 и V23.",
+      "decision": "Экспериментальная версия, не развёрнута",
+      "artifacts": [
+        {
+          "id": 17667649653,
+          "name": "Uria-V24-native128-raw-samples",
+          "expired": false,
+          "expires_at": "2026-12-30T13:54:55Z",
+          "digest": "sha256:5596ca003435d8b0bab98e2c4a81e2bf6705215c93b3402f78ed5508b3cd4bf0"
+        },
+        {
+          "id": 17667528751,
+          "name": "Uria-V24-native128-best-and-final-fp16",
+          "expired": false,
+          "expires_at": "2026-12-24T13:47:25Z",
+          "digest": "sha256:77aa46aac8ca7aa13b015af9607499425b634b174b4c88dc7e186b1bf9370949"
+        }
+      ]
     },
     {
       "model": "Lumina",
@@ -1708,13 +1724,54 @@
       "job_id": 158605021711,
       "marker": "V21_FINAL_SUMMARY",
       "schema": "lumina",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T13:46:06.6377938Z",
+      "optimizer_minutes": 30.002143334099955,
+      "training_loop_minutes": null,
+      "steps": 9481,
+      "test": "Диагностика: свободный аудит1/10, операции43/200, TyDi2/136, контекст38/72, естественный контекст0/72. Нет прошедшего DEV-кандидата.",
+      "decision": "V6 сохранена: нет допустимого DEV-кандидата",
+      "artifacts": [
+        {
+          "id": 17667833021,
+          "name": "Lumina-10M-gradient-projection-2.1",
+          "expired": false,
+          "expires_at": "2026-12-30T13:46:07Z",
+          "digest": "sha256:20d68710f3444cb89dc32e143f9ae5148e65a07d1e0d2297105adc7a2bb7e539"
+        }
+      ]
+    },
+    {
+      "model": "Uria",
+      "version": "V25",
+      "run_id": 51349840614,
+      "job_id": 158642354681,
+      "marker": "URIA_V25_FINAL",
+      "schema": "uria",
       "status": "in_progress",
       "conclusion": null,
       "final_utc": null,
       "optimizer_minutes": null,
       "training_loop_minutes": null,
       "steps": null,
-      "test": "В процессе; не включён в итог",
+      "test": "Эксперимент нативных 512px, родитель V24 выбран независимым DEV (1 против0 V22); обучение выполняется; не в итогах.",
+      "decision": "Ожидает проверки"
+    },
+    {
+      "model": "Lumina",
+      "version": "V22",
+      "run_id": 51349869867,
+      "job_id": 158642454329,
+      "marker": "V22_FINAL_SUMMARY",
+      "schema": "lumina",
+      "status": "in_progress",
+      "conclusion": null,
+      "final_utc": null,
+      "optimizer_minutes": null,
+      "training_loop_minutes": null,
+      "steps": null,
+      "test": "Эксперимент расширения 19 969 600 параметров, глубина 7→15; обучение продолжается, итоговых метрик нет.",
       "decision": "Ожидает проверки"
     }
   ],
