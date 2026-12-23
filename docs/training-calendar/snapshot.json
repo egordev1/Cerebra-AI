@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T15:14:58.825190Z",
+  "as_of_utc": "2026-12-23T15:33:26.645944Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -1819,14 +1819,30 @@
       "job_id": 158697141027,
       "marker": "URIA_V26_FINAL",
       "schema": "uria",
-      "status": "in_progress",
-      "conclusion": null,
-      "final_utc": null,
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T15:29:18.1723438Z",
       "optimizer_minutes": null,
-      "training_loop_minutes": null,
-      "steps": null,
-      "test": "В процессе: отдельный нативный128 иллюстративный эксперимент персонажа-шишки, не фото. Не включён в итог.",
-      "decision": "Ожидает проверки"
+      "training_loop_minutes": 14.054742518283348,
+      "steps": 1500,
+      "test": "Нативный128, персонаж-шишка: 2/4 новых формулировок дали узнаваемую шишку без глаз/усов (визуально); персонаж 0/4. DEV denoise2,016→0,741; независимый audit1,544→0,645. Выбран шаг1200. Не фото.",
+      "decision": "Узкий эксперимент, не развёрнут",
+      "artifacts": [
+        {
+          "id": 17678051196,
+          "name": "Uria-V26-native128-cone-raw-samples",
+          "expired": false,
+          "expires_at": "2026-12-30T15:29:18Z",
+          "digest": "sha256:df2ca6cabd28eca4cba462475bc6aa26f4de778b3a8736c9bff705c9e365addf"
+        },
+        {
+          "id": 17677822921,
+          "name": "Uria-V26-native128-cone-best-and-final-fp16",
+          "expired": false,
+          "expires_at": "2026-12-24T15:28:06Z",
+          "digest": "sha256:e206ec9cf8f34255b16db874a7b4cae55b8c1acc2329da9f5a834fc7b8e5e675"
+        }
+      ]
     }
   ],
   "production": {
