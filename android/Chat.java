@@ -232,10 +232,28 @@ public class Chat extends Activity {
   if(role.equals("owner"))action(d,l,unlimited?"Включить мои лимиты":"Отключить только мои лимиты",()->accountWork(()->{
    OwnCredentials.Credentials c=accountSession.load();new AccountApi(c.endpoint).selfLimit(c.apiToken,!unlimited);
   },this::loadAccountPage));
+  if(role.equals("owner")||role.equals("admin"))action(d,l,"Управление пользователями",this::adminPage);
   action(d,l,"Обновить статус",this::loadAccountPage);
   action(d,l,"Выйти и отозвать токен",()->logout(true));
   action(d,l,"Удалить сессию только с устройства",()->new AlertDialog.Builder(this).setMessage("Серверный токен не будет отозван, если выбрать этот вариант.").setNegativeButton("Отмена",null).setPositiveButton("Удалить", (x,y)->logout(false)).show());
   l.addView(label("Серверный прототип может только проверить авторизацию; если модель не подключена, приложение не выдумывает результат.",13,gray));
+ }
+ void adminPage(){
+  LinearLayout fields=box(1);fields.setPadding(dp(20),dp(10),dp(20),dp(12));
+  fields.addView(label("Управление пользователями. Сервер проверяет твою роль и не позволяет обычному аккаунту изменить чужие лимиты.",14,gray));
+  EditText user=authField("Имя пользователя",false),limit=authField("Лимит: 1–600",false);limit.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+  fields.addView(user);fields.addView(limit);
+  AlertDialog d=new AlertDialog.Builder(this).setTitle("Администрирование").setView(fields).setNegativeButton("Отмена",null).setPositiveButton("Установить лимит",null).setNeutralButton("Заблокировать",null).create();d.show();
+  d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+   final String name=user.getText().toString().trim();final int value;
+   try{value=Integer.parseInt(limit.getText().toString());}catch(Exception e){limit.setError("Нужно число 1–600");return;}
+   if(name.isEmpty()||value<1||value>600){limit.setError("Укажи пользователя и лимит 1–600");return;}
+   d.dismiss();accountWork(()->{OwnCredentials.Credentials c=accountSession.load();new AccountApi(c.endpoint).setLimit(c.apiToken,name,value);},()->{toast("Сервер подтвердил лимит");loadAccountPage();});
+  });
+  d.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{
+   final String name=user.getText().toString().trim();if(name.isEmpty()){user.setError("Укажи пользователя");return;}d.dismiss();
+   new AlertDialog.Builder(this).setTitle("Заблокировать аккаунт?").setMessage("Все токены аккаунта "+name+" будут отозваны сервером.").setNegativeButton("Отмена",null).setPositiveButton("Заблокировать",(x,y)->accountWork(()->{OwnCredentials.Credentials c=accountSession.load();new AccountApi(c.endpoint).block(c.apiToken,name);},()->{toast("Сервер подтвердил блокировку");loadAccountPage();})).show();
+  });
  }
  void logout(boolean revoke){
   accountWork(()->{
