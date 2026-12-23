@@ -1,0 +1,9 @@
+{
+  "pairs": 16,
+  "learned_structure_recognition": 16,
+  "baseline_structure_recognition": 16,
+  "learned_preferred": 16,
+  "baseline_preferred": 0,
+  "ties": 0,
+  "method": "Independent blind source reconstruction comparison. A/B randomization held by evaluator, not visual reviewer."
+}

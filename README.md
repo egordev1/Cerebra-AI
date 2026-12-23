@@ -1,67 +1,15 @@
-# Cerebra AI
+# Synthesis Uria — native 128 residual codec (Local Experimental 1)
 
-**Cerebra** — экспериментальная система собственных нейросетей Synthesis. Проект развивается как текстовый помощник, генератор изображений и модель для программирования. Модели обучаются на собственных весах; работающие серверы не используют сторонние API генерации ответов.
+**Own experimental reconstruction model, not text-to-image and not a production release.** Trained locally on AMD Ryzen 5 5600 (4 CPU threads), 2026-12-23. The model learns residual detail from a fixed 64×64 RGB bottleneck represented as 12×32×32. It has 48,108 trainable parameters; no pretrained model or external AI service.
 
-> Это исследовательский проект. Небольшие модели могут ошибаться, не понимать вопрос, генерировать неточный код или изображения. Успешное обучение и успешный тест не означают, что версия автоматически стала рабочей.
+## Verified experiment
+- 2,700 optimizer updates, 51 licensed training photos, 8 internal development sources, 16 independent final reconstruction sources. Training and evaluation wall time: 42.484 s.
+- Final mean PSNR 27.679 dB vs 25.026 dB bilinear baseline (+2.653 dB); SSIM 0.86225 vs 0.75464 (+0.10761); edge error 0.9026× baseline. All 16 images non-worse on both PSNR and SSIM.
+- Independent blinded visual evaluation: both recognizable 16/16, learned model preferred 16/16; the evaluator did not have the A/B key.
+- These are reconstructions of supplied images, not generation from a text prompt. Results do not establish photorealistic face or architecture generation. The scalar bottleneck comparison is not a compressed byte-rate claim.
 
-## Модели Synthesis
+## Run (Python 3.12, PyTorch 2.4.1 CPU)
+`python inference.py input.png output.png`
+The full FP32 checkpoint is `uria-residual-native128-candidate.pt`, SHA-256 `359e285e680318ed7d084399f36cf7afb90593bfc013e6998e72d1f36bbaed12`. Model source and actual training script are included. The private train/validation manifest, source image bytes, per-image audit results and comparison images are not published; training therefore does not automatically run on this branch. Licensed photo provenance was selected from the previous verified public-source manifest: https://github.com/egordev1/Cerebra-AI/tree/5f2009d9b6d966672cd405a0b4e940dfa3726cc6/uria/ae-feasibility-r2 .
 
-| Модель | Назначение | Параметры | Статус |
-|---|---|---:|---|
-| **Synthesis Lumina** | Текст и диалог | 10 105 920 | Рабочая V6; более новые версии проходят отдельные эксперименты |
-| **Synthesis Uria** | Генерация небольших изображений | 20 871 843 | Рабочая компактная V3; 32×32, ограниченные описания цвета, формы и положения |
-| **Synthesis Lexia** | Программирование, синтаксис и задачи | 20 010 881 (V8) | Экспериментальная; не подключена к рабочему серверу |
-
-Lumina имеет контекст 512 токенов, Byte-BPE словарь 2048 и 7 блоков Transformer (320, 10 голов). В ответе сервера максимум 128 токенов. Uria V3 использует собственную компактную диффузионную архитектуру с x0-предсказанием и CFG2. Lexia обучается на задачах C#, C++ и Python; это не гарантия компилируемого или безопасного кода.
-
-## Календарь фактического обучения
-
-[![Календарь тренировок Cerebra AI](docs/training-calendar/calendar.svg)](docs/training-calendar/README.md)
-
-[**Открыть календарь с версиями, тестами, журналами и артефактами**](docs/training-calendar/README.md) · [**Интерактивный календарь (GitHub Pages)**](https://egordev1.github.io/Cerebra-AI/training-calendar/) · [GitHub Actions](https://github.com/egordev1/Cerebra-AI/actions)
-
-Календарь считает только проверенные завершённые запуски, измеренное время и шаги обновления весов — не количество коммитов. Отдельно показываются экспериментальные запуски, которые ещё не завершились. Временная зона — МСК. 
-Версия принимается в рабочую среду только после оценки качества и отдельного решения; публикация кода обучения сама по себе не меняет сервер.
-
-## Клиенты и серверы
-
-- **Windows Cerebra v0.5** — разработанная переносимая версия интерфейса с выбором Lumina и Uria и раздельными настройками подключения. Сборка приложения не равна публикации публичного релиза.
-- **Android v0.7** — поддерживаемый онлайн-клиент Lumina (согласованный протокол); фактическая доступность сборки зависит от канала распространения.
-- Серверы моделей выделены в отдельные ветки. Они исполняют собственные проверенные веса на CPU, а не перенаправляют запросы в сторонние ИИ-сервисы. Бесплатное размещение может засыпать или иметь лимиты; круглосуточное обучение и постоянная доступность не гарантируются.
-- Параметры доступа и токены не хранятся в репозитории. Используйте HTTPS, не публикуйте ключи в Issues, логах или README.
-
-| Сервер | Ветка и документация | Контракт |
-|---|---|---|
-| Lumina | [lumina-serving-10m](https://github.com/egordev1/Cerebra-AI/tree/lumina-serving-10m/server10m) | `GET /health`, `POST /v1/chat` (алиас `/v1/chat/completions`) |
-| Uria | [uria-serving-58m](https://github.com/egordev1/Cerebra-AI/tree/uria-serving-58m/serveruria) | `GET /health`, `POST /v1/images/generate` (алиас `/generate`) |
-
-Оба POST требуют отдельный Bearer-токен соответствующего сервера. Lumina принимает JSON `model: "lumina"`, `messages`, `max_tokens` (1–128) и возвращает ответ с `choices`, `revision`, необязательными `usage` и `timings` (реально измеренное время генерации). Uria принимает `model: "uria"`, `prompt`, необязательный `seed` (uint32) и возвращает PNG. Поддерживаемые изображения Uria V3 — ограниченные запросы с цветом, формой и положением, не произвольное рисование.
-
-### Обучение и исходные материалы
-
-Ветки экспериментов отделены от веток обслуживания. Отчёты и контрольные точки доступны в артефактах соответствующих Actions до окончания срока хранения. Некоторые наборы учебных данных включают опубликованные лицензированные предложения Tatoeba, OpenAssistant, TyDiQA и Wikipedia; условия и атрибуция сохранены в соответствующих материалах и отчётах. Исходные синтетические данные и собственные веса имеют отдельно описанное происхождение. Заимствованные материалы сохраняют свои первоначальные лицензии; этот README не устанавливает новую общую лицензию.
-
-## Исторический Python-проект (Synthesis-L1)
-
-Исходная установка и режимы ранней текстовой системы сохранены для истории репозитория. Это **не** инструкция запуска нынешних онлайн-серверов Lumina/Uria.
-
-### Установка
-
-```bash
-pip install -r requirements.txt
-python setup.py develop
-```
-
-### Запуск
-
-```bash
-python run_cerebra.py
-```
-
-Ранний проект поддерживал:
-
-1. Консольный текстовый интерфейс.
-2. Графический интерфейс с историей чата.
-3. Расширенный консольный режим с меню и обучением.
-
-Возможности прежнего GUI: сохранение истории, отдельное окно обучения, информация о системе и многопоточность для плавного интерфейса.
+Рабочая Uria не изменена. Эта ветка хранит отдельный полный экспериментальный checkpoint, архитектуру и подтверждённые сводные результаты.
