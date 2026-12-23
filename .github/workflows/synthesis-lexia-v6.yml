@@ -1,0 +1,46 @@
+name: Synthesis Lexia V6 token-specific code copying
+on:
+  push:
+    branches: [synthesis-lexia-v6]
+    paths: [lumina10m/start-lexia-v6.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: synthesis-lexia-v6
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51191677629
+          name: Synthesis-Lexia-20M-semantic-plans-0.4
+          path: previous-lexia-v4
+      - name: Install CPU dependencies and inspect native compilers
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6
+          dotnet --list-sdks
+          g++ --version
+      - name: Train weighted byte-span code objective and evaluate raw generated functions
+        run: |
+          python -m lumina10m.lexia_v6_train --previous previous-lexia-v4 --out lexia20-v6 --min-seconds 1200 --max-seconds 1500 --max-steps 10000 --eval-every 900
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Synthesis-Lexia-20M-token-focus-0.6
+          path: lexia20-v6/
+          retention-days: 7
+          if-no-files-found: warn
