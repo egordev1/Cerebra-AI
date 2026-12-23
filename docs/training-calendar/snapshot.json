@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T22:40:00Z",
+  "as_of_utc": "2026-12-23T23:00:00Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -2317,6 +2317,56 @@
           "digest": "sha256:58b7862463b011079c4d1a7824776a71932e5439d637fcd8f8c1c2a24ed94f2c",
           "expired": false,
           "expires_at": "2026-12-24T22:36:18Z"
+        }
+      ]
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — урок дискретного кодека",
+      "run_id": 51456398671,
+      "job_id": 159010416096,
+      "marker": "ORIGIN_VQ_FINAL",
+      "schema": "uria_ae",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T22:46:30.9880069Z",
+      "optimizer_minutes": 0.1735434388166695,
+      "training_loop_minutes": null,
+      "steps": 800,
+      "test": "Только реконструкция известных DEV, не генерация. 91 763 параметра, 1536 бит/кадр, 48 train/16 DEV; VQ PSNR22,2502 против21,0545 (+1,196 дБ), SSIM0,81408 против0,74541, edge0,9284×. 48/64 train и47/64 DEV занятых кодов. Слепая узнаваемость VQ15/16 (7/8 кресла,8/8 лампы), palette также15/16. Числовой и визуальный допуск кодека пройден.",
+      "decision": "Кодек сохранён отдельно, не генератор",
+      "artifacts": [
+        {
+          "id": 17715310547,
+          "name": "Synthesis-Uria-Origin-vq-codec",
+          "digest": "sha256:380e1c5ecf9c33e9b7f20d9bb73fee4bbc71380ce7f5fdfcfba3add31803fe89",
+          "expired": false,
+          "expires_at": "2026-12-24T22:46:31Z"
+        }
+      ]
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — урок авторегрессионного генератора",
+      "run_id": 51458064625,
+      "job_id": 159016058223,
+      "marker": "ORIGIN_PRIOR_FINAL",
+      "schema": "uria_prior",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T22:56:32.8927030Z",
+      "optimizer_minutes": 0.44547251979999686,
+      "training_loop_minutes": null,
+      "steps": 1000,
+      "test": "Собственный prior373 024 параметра, frozen VQ+residual, 48 train; 1000 обновлений. Свободная генерация только класс+BOS и случайная выборка: слепой тест2/16 (кресла0/8, лампы2/8), пары0/8, две грубые формы. Все16 сеток разные, точных train-копий0, близость одной лампы к шаблону отмечена. Условный DEV NLL2,0868/1,6119 ниже позиционного baseline, но строгий генеративный допуск не пройден. Второй набор seed не запускался.",
+      "decision": "Кандидат не принят, без развёртывания",
+      "artifacts": [
+        {
+          "id": 17715097134,
+          "name": "Synthesis-Uria-Origin-code-prior",
+          "digest": "sha256:3bbbfa94b684ab11688d0ca12c3eebfda7724eb64e67e9fce31762272107875a",
+          "expired": false,
+          "expires_at": "2026-12-24T22:56:33Z"
         }
       ]
     }

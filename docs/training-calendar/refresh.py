@@ -9,7 +9,7 @@ HERE=pathlib.Path(__file__).resolve().parent
 REPO="egordev1/Cerebra-AI"
 MODEL=("Lumina","Uria","Lexia")
 TZ=dt.timezone(dt.timedelta(hours=3))
-SCHEMAS={"lumina","lumina_v6","lumina_v1","uria","lexia","uria_long","lexia_long","uria_ae","uria_rgb64","uria_matched","uria_foreground","uria_diagnostic"}
+SCHEMAS={"lumina","lumina_v6","lumina_v1","uria","lexia","uria_long","lexia_long","uria_ae","uria_rgb64","uria_matched","uria_foreground","uria_diagnostic","uria_prior"}
 BASE=f"https://github.com/{REPO}"
 COLORS={"Lumina":"#69e7bb","Uria":"#e6b3ff","Lexia":"#80baff"}
 def num(v):
@@ -97,6 +97,8 @@ def update_from_log(row,log):
         test="Два сопоставимых рукава; оценка отдельно";decision="Эксперимент, не развёрнут"
     elif s=="uria_diagnostic":
         row["optimizer_minutes"]=0;row["steps"]=0;test="Только диагностика";decision="Не обучение"
+    elif s=="uria_prior":
+        sec=num(q.get("optimizer_seconds"));row["optimizer_minutes"]=sec/60 if sec is not None else None;row["steps"]=num(q.get("steps"));test="Авторегрессионный prior, независимая оценка отдельно";decision="Эксперимент, не развёрнут"
     elif s in ("uria_ae","uria_rgb64"):
         sec=num(q.get("optimizer_seconds"))
         row["optimizer_minutes"]=sec/60 if sec is not None else None
