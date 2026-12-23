@@ -20,12 +20,30 @@ def features(r):
  vals=[len(q)/512,len(s)/512,s.count('(')/10,s.count(')')/10,s.count('{')-s.count('}'),s.count('(')-s.count(')'),s.count('return')/4,s.count(';')/4,len(a&b)/max(1,len(a)),len(b-a)/10,float('return' in s),float(s.rstrip().endswith('}')),float(r['language']=='cpp'),float(r['language']=='csharp'),float(r['language']=='python'),s.count('&&')/5,s.count('||')/5,s.count('?')/5,s.count('%')/5,s.count('=')/10]
  x[-20:]=np.clip(vals,-2,2)
  return x
+def invalid_reason(row):
+ if not isinstance(row,dict): return "input_not_object"
+ if not isinstance(row.get('output'),str) or not row['output'].strip(): return "missing_generated_code"
+ if row.get('language') not in ('cpp','csharp','python'): return "unsupported_language"
+ if not isinstance(row.get('prompt'),str) or not row['prompt'].strip(): return "missing_prompt"
+ return None
+
+def predict(rows,weights,threshold=.7):
+ result=[None]*len(rows);valid=[]
+ for i,row in enumerate(rows):
+  reason=invalid_reason(row)
+  if reason is not None:
+   result[i]={'prediction':'out_of_scope','raw_prediction':None,'score':None,'probabilities':None,'reason':reason,'scored':False,'requires_actual_tests':True,'auto_deploy':False}
+  else: valid.append(i)
+ # All invalid input returns without opening weights or calculating feature vectors.
+ if valid:
+  w=np.load(weights,allow_pickle=False)
+  X=np.stack([features(rows[i]) for i in valid]);h=np.maximum(X@w['A']+w['B'],0);y=h@w['C']+w['E'];y-=y.max(1,keepdims=True);q=np.exp(y);q/=q.sum(1,keepdims=True)
+  for j,prob in zip(valid,q):
+   i=int(prob.argmax());v=float(prob.max());result[j]={'prediction':labels[i] if v>=threshold else 'uncertain','raw_prediction':labels[i],'score':v,'probabilities':dict(zip(labels,map(float,prob))),'requires_actual_tests':True,'auto_deploy':False}
+ return result
+
 if __name__=='__main__':
  import sys
- p=argparse.ArgumentParser();p.add_argument('--weights',default=str(Path(__file__).with_name('lexia_critic_weights.npz')));p.add_argument('--threshold',type=float,default=.7);a=p.parse_args()
- data=json.load(sys.stdin);rows=data if isinstance(data,list) else [data];w=np.load(a.weights,allow_pickle=False)
- X=np.stack([features(r) for r in rows]);h=np.maximum(X@w['A']+w['B'],0);y=h@w['C']+w['E'];y-=y.max(1,keepdims=True);q=np.exp(y);q/=q.sum(1,keepdims=True)
- result=[]
- for row,prob in zip(rows,q):
-  i=int(prob.argmax());v=float(prob.max());result.append({'prediction':labels[i] if v>=a.threshold else 'uncertain','raw_prediction':labels[i],'score':v,'probabilities':dict(zip(labels,map(float,prob))),'requires_actual_tests':True,'auto_deploy':False})
+ p=argparse.ArgumentParser(description="Synthesis Hidi - read-only Lexia error critic");p.add_argument('--weights',default=str(Path(__file__).with_name('lexia_critic_weights.npz')));p.add_argument('--threshold',type=float,default=.7);a=p.parse_args()
+ data=json.load(sys.stdin);rows=data if isinstance(data,list) else [data];result=predict(rows,a.weights,a.threshold)
  print(json.dumps(result if isinstance(data,list) else result[0],indent=2))
