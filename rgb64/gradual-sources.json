@@ -1,0 +1,85 @@
+{
+  "schema": "uria-rgb64-four-source-v1",
+  "rows": [
+    {
+      "id": "fl-16793198472",
+      "split": "train",
+      "group": "author2-38dcdd33147cf286",
+      "source_url": "https://live.staticflickr.com/8562/16793198472_0f9b8a6686_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/131260238@N08/16793198472",
+      "source_sha256": "42c5c276b8ad3b283ffaf74c921987163814eb054a19f100662c7f25221a4117",
+      "normalized_sha256": "2ff743371fc150b862bd916b53a7de447f1fea0494dfcf1937cb891d82085323",
+      "source_bytes": 47780,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "DLG Images",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "apple",
+      "role": "parent"
+    },
+    {
+      "id": "fl-282363160",
+      "split": "train",
+      "group": "author2-ec3891c5811689cb",
+      "source_url": "https://live.staticflickr.com/84/282363160_79c42b730a_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/69024001@N00/282363160",
+      "source_sha256": "a36470ec7887a649e91796de5f9d4bcc446257c5766f138c147f666583abd418",
+      "normalized_sha256": "060b73520861dca4efdefb8258fbffbb689adf11da37744df21d5ad321a48994",
+      "source_bytes": 337262,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "In Memoriam: Andy / Andrew Fogg",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "apple",
+      "role": "new"
+    },
+    {
+      "id": "fl-71787480",
+      "split": "train",
+      "group": "author2-bd36958336cc60bd",
+      "source_url": "https://live.staticflickr.com/35/71787480_2a2ea422e0_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/69388755@N00/71787480",
+      "source_sha256": "2e11b58901668cce563e884af0e1ca3f75502c841ea6ffa13363ef21b643d120",
+      "normalized_sha256": "5407c57ae2a12e8372c158164f80840bff3bd0b6cd73cba7f8bae528694a941a",
+      "source_bytes": 120417,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Paul Prins",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "cup",
+      "role": "parent"
+    },
+    {
+      "id": "fl-6121797456",
+      "split": "train",
+      "group": "author2-ec3b4e8c7d390353",
+      "source_url": "https://live.staticflickr.com/6065/6121797456_ef14f75b8b_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/39435232@N00/6121797456",
+      "source_sha256": "9a550d506ad34c280eb5c2eccec7ebb6211caa3bb05e407d139744044cbf2f0a",
+      "normalized_sha256": "b7517bf1192c9ccebcb28af21db4540c2a986c3be855eed745e772cbc3b1b7d3",
+      "source_bytes": 161362,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Ged Carroll",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "cup",
+      "role": "new"
+    }
+  ]
+}
