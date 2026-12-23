@@ -1,0 +1,184 @@
+name: Synthesis Lumina 10M V18 foundational Russian language and conversation fine-tune
+on:
+  push:
+    branches: [lumina-10m-v18]
+    paths: ['.github/workflows/lumina-10m-v18.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+concurrency: lumina-v18-training
+jobs:
+  train:
+    if: github.ref == 'refs/heads/lumina-10m-v18'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      PIN_ARTIFACT: '17605505522'
+      PIN_RUN: '51188253355'
+      PIN_COMMIT: 'e9138f47d87c68903cb31c0672d4b523a89c9c68'
+      PIN_ARCHIVE: 'ba4537f39db6f7da73abd0ef9b75e6c2387f9272aed2a950ce5d7df6785d38d3'
+      PIN_HUMAN: '0b22f1d702f9c6f9b25de04c9edd1cd0bb13e12c515f7e554416bdcde83bf2a2'
+      PIN_TATOEBA: '139733b9ff578032cd0f92bb4b4833d85c8cc47de03c77a573da45bae1726484'
+      PIN_TYDI: 'f6eb7e3460ebb18ae1c2d1afb0a682b9674e308178d22a0463fe7d8ddaa282f5'
+      PIN_INSTRUCTIONS: 'd172f1868721f0c95e6b6e4565ecfae97cbbc26e952876ba8fd68bb25385fa54'
+      PIN_BLOCKED: '28c5c2365cffcee5c3b6d33574ee23b27bd5fd2d6a639caa5bdd707c7f431dc4'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Fetch exact archived original V11 grammar candidate and V6 anchor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PIN_ARTIFACT" > "$RUNNER_TEMP/v11-meta.json"
+          python - <<'PY'
+          import json,os,pathlib
+          m=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"v11-meta.json").read_text())
+          assert m["id"]==int(os.environ["PIN_ARTIFACT"]) and m["workflow_run"]["id"]==int(os.environ["PIN_RUN"])
+          assert m["workflow_run"]["head_sha"]==os.environ["PIN_COMMIT"]
+          assert m["digest"]=="sha256:"+os.environ["PIN_ARCHIVE"] and not m["expired"]
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PIN_ARTIFACT/zip" > "$RUNNER_TEMP/v11.zip"
+          echo "$PIN_ARCHIVE  $RUNNER_TEMP/v11.zip" | sha256sum -c
+          python - <<'PY'
+          import zipfile,pathlib,os
+          d=pathlib.Path(os.environ["RUNNER_TEMP"]);target=d/"previous";target.mkdir()
+          with zipfile.ZipFile(d/"v11.zip") as z:
+              for n in ("candidate-dialog.pt","lumina10-dialog-weights.pt","v1-rollback.pt","lumina10-base.pt","tokenizer.json","train-dialogues.json","effective-corpus.jsonl","tatoeba-ru-neutral.jsonl","tatoeba-manifest.json"):
+                  z.extract(n,target)
+          PY
+          echo "$PIN_HUMAN  lumina10m/v10-data/oasst_ru_reviewed.json" | sha256sum -c
+          echo "$PIN_TATOEBA  $RUNNER_TEMP/previous/tatoeba-ru-neutral.jsonl" | sha256sum -c
+          echo "$PIN_BLOCKED  lumina10m/v11-data/blocked.json" | sha256sum -c
+      - name: Prepare exact licensed grounded instruction datasets and heldout groups
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --max-time 120 'https://huggingface.co/datasets/khalidalt/tydiqa-goldp/resolve/7d69b53c9c8187ae7e21d8441362efa1a7e3013d/train/russian-train.jsonl' -o "$RUNNER_TEMP/tydiqa-russian-train.jsonl"
+          echo "$PIN_TYDI  $RUNNER_TEMP/tydiqa-russian-train.jsonl" | sha256sum -c
+          python lumina10m/prepare_qa.py --tydi "$RUNNER_TEMP/tydiqa-russian-train.jsonl" --tatoeba "$RUNNER_TEMP/previous/tatoeba-ru-neutral.jsonl" --blocked lumina10m/v11-data/blocked.json --out "$RUNNER_TEMP/instructions"
+          echo "$PIN_INSTRUCTIONS  $RUNNER_TEMP/instructions/instruction-v12.jsonl" | sha256sum -c
+      - name: Fetch and verify exact V14 diagnostic checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17616429420" > "$RUNNER_TEMP/v14-meta.json"
+          python - <<'PY'
+          import json,os,pathlib
+          d=pathlib.Path(os.environ["RUNNER_TEMP"])
+          m=json.loads((d/"v14-meta.json").read_text())
+          assert m["id"]==17616429420 and m["workflow_run"]["id"]==51217134004
+          assert m["workflow_run"]["head_sha"]=="cb28a6b5de26e478591db182d2321540abb5a896"
+          assert m["digest"]=="sha256:fae6d58c5b77bdcdbe2de3a5d8d82189aeb84d277451f722811c855cfc9c9497" and not m["expired"]
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17616429420/zip" > "$RUNNER_TEMP/v14.zip"
+          echo "fae6d58c5b77bdcdbe2de3a5d8d82189aeb84d277451f722811c855cfc9c9497  $RUNNER_TEMP/v14.zip" | sha256sum -c
+          python - <<'PY'
+          import zipfile,pathlib,os
+          d=pathlib.Path(os.environ["RUNNER_TEMP"]);target=d/"v14";target.mkdir()
+          with zipfile.ZipFile(d/"v14.zip") as z:
+              for n in ("diagnostic-dev.pt","report.json"):
+                  z.extract(n,target)
+          PY
+      - name: Fetch and verify exact V17 diagnostic checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17634854730" > "$RUNNER_TEMP/v17-meta.json"
+          python - <<'PY'
+          import json,os,pathlib
+          d=pathlib.Path(os.environ["RUNNER_TEMP"])
+          m=json.loads((d/"v17-meta.json").read_text())
+          assert m["id"]==17634854730 and m["workflow_run"]["id"]==51260633301
+          assert m["workflow_run"]["head_sha"]=="560bcc87746ade266564dbdd2e26c6aaf36dc85f"
+          assert m["digest"]=="sha256:731beb51491413bd2afc0895f0f7cefe603e7879f58fef6489bf47ea1efbc2e2" and not m["expired"]
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17634854730/zip" > "$RUNNER_TEMP/v17.zip"
+          echo "731beb51491413bd2afc0895f0f7cefe603e7879f58fef6489bf47ea1efbc2e2  $RUNNER_TEMP/v17.zip" | sha256sum -c
+          python - <<'PY'
+          import zipfile,pathlib,os
+          d=pathlib.Path(os.environ["RUNNER_TEMP"]);target=d/"v17";target.mkdir()
+          with zipfile.ZipFile(d/"v17.zip") as z:
+              for n in ("diagnostic-dev.pt","report.json"):
+                  z.extract(n,target)
+          PY
+          echo "c51358aff9e77bdd14ee321dff57685005767d3aad577cebeb1058b52af40ab1  $RUNNER_TEMP/v17/diagnostic-dev.pt" | sha256sum -c
+      - name: Mandatory V18 data and real checkpoint backprop smoke
+        run: |
+          set -euo pipefail
+          pip install pyarrow==19.0.1 numpy==2.3.5
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          curl -fsSL --retry 3 --max-time 180 'https://huggingface.co/datasets/OpenAssistant/oasst1/resolve/fdf72ae0827c1cda404aff25b6603abec9e3399b/data/train-00000-of-00001-b42a775f407cee45.parquet' -o "$RUNNER_TEMP/oasst1.parquet"
+          curl -fsSL --retry 3 --max-time 180 'https://huggingface.co/datasets/OpenAssistant/oasst2/resolve/179dd21fc55192153d94adb0e0ce8f69e222bf75/data/train-00000-of-00001-88ba0162028a73fc.parquet' -o "$RUNNER_TEMP/oasst2.parquet"
+          echo "bbfadf5ed1278ba2208c837fdcad865adf65f5df55d80abadab2745db13fcb5e  $RUNNER_TEMP/oasst1.parquet" | sha256sum -c
+          echo "9638227b41b0a4fb69afa5d5c4b52e3fb6abfd56c9870d81bae32c9981e769b1  $RUNNER_TEMP/oasst2.parquet" | sha256sum -c
+          python -m py_compile lumina10m/v18_train.py lumina10m/prepare_v16_dialog.py lumina10m/prepare_v18_foundation.py
+          python -m lumina10m.prepare_v16_dialog --oasst1 "$RUNNER_TEMP/oasst1.parquet" --oasst2 "$RUNNER_TEMP/oasst2.parquet" --prior lumina10m/v10-data/oasst_ru_reviewed.json --out "$RUNNER_TEMP/extended-oasst.json"
+          curl -fsSL --retry 3 --max-time 240 'https://huggingface.co/datasets/vpermilp/tatoeba-sentences/resolve/d55076aef5d04c4fc007b87bdc37a52a0b57ee50/data/train-00000-of-00001.parquet' -o "$RUNNER_TEMP/tatoeba-full.parquet"
+          echo "135fd7b994f03b8a624e04331b75333365cacde8a1172bc38e0ce753657b7086  $RUNNER_TEMP/tatoeba-full.parquet" | sha256sum -c
+          python -m lumina10m.prepare_v18_foundation --source "$RUNNER_TEMP/tatoeba-full.parquet" --prior "$RUNNER_TEMP/previous/tatoeba-ru-neutral.jsonl" --blocked lumina10m/v11-data/blocked.json --natural lumina10m/v10-data/oasst_ru_reviewed.json --extended "$RUNNER_TEMP/extended-oasst.json" --instructions "$RUNNER_TEMP/instructions/instruction-v12.jsonl" --out "$RUNNER_TEMP/foundation"
+          python - <<'PY'
+          import torch,random,os,pathlib,json
+          from lumina10m import v18_train as t
+          torch.set_num_threads(2)
+          d=pathlib.Path(os.environ["RUNNER_TEMP"]);tok=t.ByteBPE.load(d/"previous/tokenizer.json")
+          ck=t.load_previous(d/"v17/diagnostic-dev.pt",t.sha(d/"previous/tokenizer.json"),"dialog")
+          model=t.Model();model.load_state_dict(ck["weights"])
+          assert t.model_hash(model)=="835978a1c99682e5f902f536650e8529edfe2efcc176c06447bbc430aa4a037f"
+          records=json.loads((d/"extended-oasst.json").read_text());trees=set();prompts=set();rows=[];roles=[];counts={}
+          for rec in records:
+              assert rec["tree"] not in trees;trees.add(rec["tree"])
+              qs={t.normalized(q) for q,a in rec["dialog"]};assert not qs&prompts;prompts.update(qs)
+              counts[rec["split"]]=counts.get(rec["split"],0)+1
+              dialog=rec["dialog"]
+              while dialog and not t.encode_dialog(tok,dialog):dialog=dialog[:-1]
+              if dialog and rec["split"]=="train" and len(rows)<8:
+                  rows.append(t.encode_dialog(tok,dialog))
+                  if z:=t.role_lm_row(tok,dialog):roles.append(z)
+          assert len(rows)>=4 and len(roles)>=4
+          x,y=t.collate(rows);model.train();loss=t.answer_loss(model,x,y);loss.backward()
+          assert torch.isfinite(loss) and any(p.grad is not None and p.grad.abs().max()>0 for p in model.parameters())
+          assert all(torch.isfinite(p.grad).all() for p in model.parameters() if p.grad is not None)
+          model.zero_grad(set_to_none=True);x,y,w=t.role_batch(roles,random.Random(1),4);rl=t.role_loss(model,x,y,w);rl.backward();assert torch.isfinite(rl)
+          foundation=[]
+          for line in open(d/"foundation/tatoeba-foundation.jsonl",encoding="utf-8"):
+              rec=json.loads(line)
+              if rec["split"]=="train":foundation.append(rec)
+              if len(foundation)>=128:break
+          packets=t.pack_foundation(t.sentence_rows(tok,foundation));assert len(packets)>=8
+          assert all(len(x)==len(y) and 16<=len(x)<=128 for x,y in packets)
+          model.train();model.zero_grad(set_to_none=True);fx,fy=t.collate(packets[:8]);fl=t.loss(model,fx,fy);fl.backward()
+          assert torch.isfinite(fl) and any(p.grad is not None and p.grad.abs().max()>0 for p in model.parameters())
+          assert all(torch.isfinite(p.grad).all() for p in model.parameters() if p.grad is not None)
+          print("V18_REAL_SMOKE",json.dumps({"answer_loss":float(loss.detach()),"role_loss":float(rl.detach()),"foundation_lm_loss":float(fl.detach()),"tree_disjoint":True,"split_counts":counts,"packed_blocks_smoke":len(packets),"own_v17":True}))
+          PY
+      - name: Actual V18 own foundational Russian language and conversation fine-tune (45 optimizer minutes: 30 foundation + 15 conversation)
+        run: |
+          python -m lumina10m.v18_train --previous "$RUNNER_TEMP/previous" --v14 "$RUNNER_TEMP/v14/diagnostic-dev.pt" --v14-report "$RUNNER_TEMP/v14/report.json" --v17 "$RUNNER_TEMP/v17/diagnostic-dev.pt" --v17-report "$RUNNER_TEMP/v17/report.json" --foundation "$RUNNER_TEMP/foundation/tatoeba-foundation.jsonl" --foundation-seconds 1800 --natural lumina10m/v10-data/oasst_ru_reviewed.json --extended "$RUNNER_TEMP/extended-oasst.json" --sentences "$RUNNER_TEMP/previous/tatoeba-ru-neutral.jsonl" --instructions "$RUNNER_TEMP/instructions/instruction-v12.jsonl" --out lumina-v18-output --min-seconds 2700 --max-steps 40000 --eval-every 1000 --threads 2
+          mkdir lumina-v18-release
+          # Include every NEW checkpoint/report/data file. Omit only upstream immutable
+          # V11/V6/base/V1 copies already archived and exactly pinned in source.
+          for f in lumina-v18-output/*; do
+            case "$(basename "$f")" in lumina10-base.pt|v1-rollback.pt|lumina10-dialog-weights.pt) ;; *) cp "$f" lumina-v18-release/ ;; esac
+          done
+          if ! cmp -s lumina-v18-output/lumina10-dialog-weights.pt "$RUNNER_TEMP/previous/lumina10-dialog-weights.pt"; then cp lumina-v18-output/lumina10-dialog-weights.pt lumina-v18-release/; fi
+          cp lumina10m/v10-data/{NOTICE-OASST.txt,OASST-LICENSE.txt,oasst_ru_reviewed.json} lumina-v18-release/
+          cp "$RUNNER_TEMP/extended-oasst.json" lumina-v18-release/
+          cp lumina10m/v16-data/NOTICE-EXTENDED-OASST.txt lumina-v18-release/
+          cp lumina10m/v11-data/NOTICE-TATOEBA.txt "$RUNNER_TEMP/previous/"{tatoeba-ru-neutral.jsonl,tatoeba-manifest.json} lumina-v18-release/
+          cp lumina10m/v12-data/{NOTICE-TYDIQA.txt,TYDIQA-LICENSE.txt} "$RUNNER_TEMP/instructions/"{instruction-v12.jsonl,instruction-manifest.json} lumina-v18-release/
+          cp "$RUNNER_TEMP/foundation/foundation-manifest.json" lumina-v18-release/
+          gzip -n -c "$RUNNER_TEMP/foundation/tatoeba-foundation.jsonl" > lumina-v18-release/tatoeba-foundation.jsonl.gz
+          cp lumina10m/v18-data/NOTICE-FOUNDATION.txt lumina-v18-release/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Lumina-10M-foundational-language-1.8
+          path: lumina-v18-release/
+          retention-days: 7
+          if-no-files-found: error
