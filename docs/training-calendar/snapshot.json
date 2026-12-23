@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T18:55:00Z",
+  "as_of_utc": "2026-12-23T19:16:55Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -2280,6 +2280,37 @@
       "trainable_parameters": 181697,
       "parent": "V19 frozen",
       "test": "Локально, CE против CE+KL на замороженном V19: DEV60/96 8/24→68/96 10/24; закрытый аудит62/96 6/24→64/96 7/24. Consistency DEV64→62, audit63→57. Строгий допуск не пройден, без развёртывания."
+    },
+    {
+      "model": "Uria",
+      "version": "Residual codec native128 V1",
+      "status": "completed",
+      "steps": 2700,
+      "optimizer_seconds": null,
+      "wall_seconds": 42.484,
+      "wall_definition": "optimizer plus validation wall; optimizer-only unmeasured",
+      "trainable_parameters": 48108,
+      "training_source_count": 51,
+      "internal_dev_count": 8,
+      "independent_final_groups": 16,
+      "latent_shape": [
+        12,
+        32,
+        32
+      ],
+      "published_commit": "941648156e08f60598f152b1875187079712d824",
+      "published_branch": "synthesis-uria-native128-residual-local-v1",
+      "test": "Реконструкция native128, не генерация. Локально CPU4: 2700 обновлений; 42,484 с обучение + валидация (чистый оптимизатор не измерен). 48 108 параметров, 51 train / 8 DEV / 16 независимых финальных групп; фиксированный равный по числу величин код12×32×32. PSNR27,679 против25,026 (+2,653 дБ), SSIM0,86225 против0,75464 (+0,10761), края×0,9026; 16/16 не хуже по обоим критериям. Слепая оценка предпочла модель16/16, resize узнаваем16/16. Собственный полный кодек опубликован отдельно, без заявления генерации."
+    },
+    {
+      "model": "Uria",
+      "version": "V24 native128 local demo",
+      "status": "completed",
+      "steps": null,
+      "optimizer_seconds": null,
+      "wall_seconds": 14.48,
+      "denoise_steps": 32,
+      "test": "Только фактическая локальная генерация изображения V24: 32 шага удаления шума за14,48 с. Это инференс; 0 новых оптимизаторных обновлений, не обучение."
     }
   ]
 }
