@@ -1,0 +1,61 @@
+name: Cerebra Android 0.9 gateway preview
+on:
+  push:
+    branches: [cerebra-android-v09-gateway-preview]
+    paths: [.github/workflows/build-android-v09-gateway.yml]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify client contract and existing own Lumina
+        run: |
+          set -eu
+          curl -fL --retry 2 https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar -o json-test.jar
+          echo "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed  json-test.jar" | sha256sum -c
+          mkdir checks
+          javac -encoding UTF-8 -cp json-test.jar -d checks android/OwnLumina.java android/OwnTest.java android/AccountApi.java android/AccountTest.java android/UriaClient.java android/AccountHttpTest.java
+          java -cp checks:json-test.jar dev.egor.cerebra.OwnTest
+          java -cp checks:json-test.jar dev.egor.cerebra.AccountTest
+      - name: Run actual HTTP account contract on pinned loopback backend
+        run: |
+          set -eu
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/egordev1/Cerebra-AI/0e3db7cd0d41110280f84cc0e4fdab1dace391bd/account_auth/auth_server.py -o auth_server.py
+          export DUMMY_AUTH_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_hex(18))')"
+          python3 -c 'import os; from auth_server import Store; Store("test-accounts.sqlite",limit=2,window=120).create_account("dummy-owner",os.environ["DUMMY_AUTH_PASSWORD"],"owner")'
+          python3 auth_server.py --db test-accounts.sqlite --port 0 --rate-limit 2 --rate-window 120 --allow-test-registration > backend.ready &
+          backend_pid=$!
+          trap 'kill "$backend_pid" 2>/dev/null || true; rm -f test-accounts.sqlite*' EXIT
+          for i in $(seq 1 50); do grep -q '^READY ' backend.ready && break; sleep .1; done
+          port=$(awk '/^READY /{print $2}' backend.ready)
+          test -n "$port"
+          java -cp checks:json-test.jar dev.egor.cerebra.AccountHttpTest "$port"
+      - name: Compile Android and sign isolated installable preview
+        run: |
+          set -eu
+          mkdir classes dex output
+          BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | grep -E '/[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          export PATH="$BT:$PATH"
+          API="$ANDROID_HOME/platforms/android-35/android.jar"
+          javac --release 8 -encoding UTF-8 -cp "$API" -d classes android/Guide.java android/OwnLumina.java android/OwnCredentials.java android/Chat.java android/AccountApi.java android/UriaClient.java
+          d8 --min-api 26 --lib "$API" --output dex classes/dev/egor/cerebra/*.class
+          aapt package -f -M android/AndroidManifest.xml -I "$API" -S android/res -F base.apk
+          (cd dex && zip ../base.apk classes.dex)
+          zipalign -f 4 base.apk aligned.apk
+          zipalign -c -v 4 aligned.apk
+          keytool -genkeypair -storetype PKCS12 -keystore preview.p12 -storepass preview-test-only -keypass preview-test-only -alias preview -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Cerebra isolated preview"
+          apksigner sign --ks preview.p12 --ks-pass pass:preview-test-only --key-pass pass:preview-test-only --out output/Cerebra-Android-0.9-preview.apk aligned.apk
+          apksigner verify --verbose --print-certs output/Cerebra-Android-0.9-preview.apk
+          aapt dump badging output/Cerebra-Android-0.9-preview.apk | head -15
+          cp aligned.apk output/Android-v09-aligned-unsigned.apk
+          sha256sum output/Cerebra-Android-0.9-preview.apk output/Android-v09-aligned-unsigned.apk > output/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cerebra-Android-v09-preview
+          path: output/
+          retention-days: 7
