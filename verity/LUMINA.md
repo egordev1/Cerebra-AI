@@ -1,0 +1,7 @@
+# Synthesis Hidi 0.2 — Lumina exact-task experimental critic
+
+Separate network, 24,674 parameters. Trained locally (no GitHub job) on 271 exact-match diagnostic rows V15–V16 (12 groups); validation65 V17 (4 groups), test84 V18 (5 held-out prompt/template groups), normalized prompts disjoint. 62/84 =73.8% accuracy vs always-failure baseline 67/84=79.8%; macro F1 .705 vs .444. 45/67 errors detected, 17/17 passes recognized, 22 wrong answers predicted pass; 19 false passes even at 0.7 confidence. NOT acceptable for correctness certification, general chat, or autonomous model changes. Predict only possible error; real verification mandatory. Russian explanations are deterministic templates from supplied verified reference, generated answer and exact-test label, never invented as neural prose. Unsupported / missing text returns out_of_scope before weights are opened. Actual 84/84 CLI score and prediction reproduction passed.
+
+Private archive has dataset, NPZ weights, measured learning curve and tests. Put these next to Python scripts. `python train_lumina_critic.py` (NumPy only), `python test_predict_lumina.py`, `python predict_lumina.py` via stdin JSON `{kind:'operation'|'binding',prompt,context,output}`. Optional verified_evidence requires verified=true, actual exact_match criterion, source, reference, label0/1; caller owns evidence. Model's own output never becomes a source of instructions. No deployment.
+
+Existing Lexia critic and guard preserved. Uria and Lumina free chat still require actual independent tests. Historical V01 branch unchanged.
