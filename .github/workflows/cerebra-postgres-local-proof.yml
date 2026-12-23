@@ -1,0 +1,70 @@
+name: Cerebra isolated PostgreSQL proof
+on:
+  push:
+    branches: [cerebra-postgres-ci-prototype]
+    paths: ['.github/workflows/cerebra-postgres-local-proof.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  disposable-db:
+    if: github.ref == 'refs/heads/cerebra-postgres-ci-prototype'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: cerebra_ci
+          POSTGRES_PASSWORD: local_fixture_only_not_a_secret
+          POSTGRES_DB: cerebra_test_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cerebra_ci -d cerebra_test_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      CEREBRA_PG_TEST_URL: postgresql://cerebra_ci:local_fixture_only_not_a_secret@127.0.0.1:5432/cerebra_test_ci?sslmode=disable
+      CEREBRA_PG_CONTRACT_URL: postgresql://cerebra_ci:local_fixture_only_not_a_secret@127.0.0.1:5432/cerebra_test_contract?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pinned driver, disposable databases only
+        run: |
+          python -m pip install --disable-pip-version-check 'psycopg[binary]==3.2.9'
+          python - <<'PY'
+          import os,psycopg
+          with psycopg.connect(os.environ['CEREBRA_PG_TEST_URL'],autocommit=True) as conn:
+              print('PostgreSQL:',conn.execute('SHOW server_version').fetchone()[0])
+              for name in ('contract','races','expiry','budget','global'):
+                  conn.execute('CREATE DATABASE cerebra_test_'+name)
+          PY
+      - name: Real PostgreSQL persistence and concurrent quota
+        working-directory: account_auth
+        run: python postgres_test.py
+      - name: Full PostgreSQL HTTP auth contract
+        working-directory: account_auth
+        run: python postgres_contract_test.py
+      - name: Full PostgreSQL HTTP mutation races
+        working-directory: account_auth
+        run: python postgres_race_test.py
+      - name: SQLite regressions and synthetic gateway
+        working-directory: account_auth
+        run: |
+          python integration_test.py
+          python race_test.py
+          python gateway_test.py
+          python deadline_test.py
+      - name: Fail-closed production guard
+        working-directory: account_auth
+        run: |
+          if python auth_server.py --db /tmp/never-create-cerebra.db --production; then exit 1; fi
+          test ! -f /tmp/never-create-cerebra.db
+          if python auth_server.py --postgres --production; then exit 1; fi
+          echo PASS production remains disabled
