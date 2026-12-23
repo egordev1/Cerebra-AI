@@ -1,4 +1,5 @@
 """Cerebra account/token access prototype. Local test service, not a model gateway."""
+import sys
 import argparse, contextlib, getpass, hashlib, hmac, json, os, re, secrets, sqlite3, time, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -207,28 +208,31 @@ class Store:
             if actor["role"] not in ("admin","owner"):raise APIError(403,"admin_required")
             return [dict(row) for row in c.execute("SELECT created_at,actor_id,target_id,action,detail FROM audit_events ORDER BY id DESC LIMIT 100")]
 
-def make_handler(store,test_registration=False):
+def make_handler(store,test_registration=False,gateway=None):
     class Handler(BaseHTTPRequestHandler):
         server_version="CerebraAuthPrototype";sys_version=""
         def log_message(self,*args):pass # No request path, parameters, headers, body or credentials in logs.
-        def send_json(self,status,payload):
-            body=json.dumps(payload,ensure_ascii=False,separators=(",",":")).encode()
-            self.send_response(status);self.send_header("Content-Type","application/json; charset=utf-8");self.send_header("Content-Length",str(len(body)));self.send_header("Cache-Control","no-store");self.send_header("Pragma","no-cache");self.send_header("X-Content-Type-Options","nosniff")
+        def send_bytes(self,status,ctype,body,headers=None):
+            self.send_response(status);self.send_header("Content-Type",ctype);self.send_header("Content-Length",str(len(body)));self.send_header("Cache-Control","no-store");self.send_header("Pragma","no-cache");self.send_header("X-Content-Type-Options","nosniff")
+            for k,v in (headers or {}).items():self.send_header(k,v)
             self.end_headers();self.wfile.write(body)
-        def body(self,keys):
+        def send_json(self,status,payload):
+            body=json.dumps(payload,ensure_ascii=False,separators=(",",":")).encode();self.send_bytes(status,"application/json; charset=utf-8",body)
+        def body(self,keys,max_bytes=32768):
             if self.headers.get("Transfer-Encoding"):raise APIError(400,"transfer_encoding_unsupported")
             if self.headers.get_content_type()!="application/json":raise APIError(415,"json_required")
             try:n=int(self.headers.get("Content-Length",""))
             except ValueError:raise APIError(411,"length_required")
-            if n<1 or n>32768:raise APIError(413,"request_size_invalid")
+            if n<1 or n>max_bytes:raise APIError(413,"request_size_invalid")
             try:obj=json.loads(self.rfile.read(n).decode("utf-8"))
             except (UnicodeError,json.JSONDecodeError):raise APIError(400,"invalid_json")
-            if not isinstance(obj,dict) or set(obj)!=set(keys):raise APIError(400,"invalid_fields")
+            if not isinstance(obj,dict) or (keys is not None and set(obj)!=set(keys)):raise APIError(400,"invalid_fields")
             return obj
-        def principal(self,charge=False):
+        def bearer(self):
             header=self.headers.get("Authorization","");parts=header.split(" ",1)
             if len(parts)!=2 or parts[0].lower()!="bearer":raise APIError(401,"invalid_token")
-            return store.authenticate(parts[1],charge)
+            return parts[1]
+        def principal(self,charge=False):return store.authenticate(self.bearer(),charge)
         def do_GET(self):self.route("GET")
         def do_POST(self):self.route("POST")
         def route(self,method):
@@ -236,7 +240,7 @@ def make_handler(store,test_registration=False):
                 url=urlsplit(self.path)
                 if url.query or url.fragment:raise APIError(400,"query_not_supported")
                 path=url.path
-                if method=="GET" and path=="/health":return self.send_json(200,{"status":"ok","mode":"local_auth_prototype_only","model_inference":False})
+                if method=="GET" and path=="/health":return self.send_json(200,{"status":"ok","mode":"local_gateway_configured" if gateway else "local_auth_prototype_only","model_inference":False,"upstream_configured":sorted(gateway.endpoints) if gateway else []})
                 if method=="POST" and path=="/auth/register":
                     if not test_registration:raise APIError(403,"registration_disabled")
                     body=self.body(("username","password"));store.auth_budget("register",self.client_address[0]);return self.send_json(201,store.create_account(body["username"],body["password"]))
@@ -257,6 +261,15 @@ def make_handler(store,test_registration=False):
                 if method=="POST" and path=="/admin/accounts/block":
                     b=self.body(("username",));p=self.principal();return self.send_json(200,store.block(p,b["username"]))
                 if method=="POST" and path in ("/v1/chat","/v1/chat/completions","/v1/images/generate","/generate"):
+                    if gateway is not None:
+                        # Early auth rejects invalid credentials without charging. Validate body before reserve.
+                        secret=self.bearer();store.authenticate(secret,False)
+                        body=self.body(None,16384 if path in ("/v1/chat","/v1/chat/completions") else 2048)
+                        prepared=gateway.validate(path,body,secret)
+                        # Recheck + charge atomically exactly once before one dispatch attempt, no retry/refund.
+                        store.authenticate(secret,True)
+                        ctype,raw,headers=gateway.forward(prepared,secret)
+                        return self.send_bytes(200,ctype,raw,headers)
                     p=self.principal(charge=True)
                     # Auth gate only. No inference, no forwarding, no real model access/token.
                     return self.send_json(200,{"authorized":True,"model_inference":False,"mode":"local_auth_prototype_only","route":path})
@@ -290,7 +303,7 @@ class BoundedHTTPServer(ThreadingHTTPServer):
 def main():
     parser=argparse.ArgumentParser(description="Loopback-only Cerebra test account service")
     parser.add_argument("--db",required=True);parser.add_argument("--port",default=8765,type=int);parser.add_argument("--ttl",default=3600,type=int);parser.add_argument("--rate-limit",default=60,type=int);parser.add_argument("--rate-window",default=60,type=int)
-    parser.add_argument("--allow-test-registration",action="store_true");provision=parser.add_mutually_exclusive_group();provision.add_argument("--create-test-admin",metavar="USERNAME");provision.add_argument("--create-test-owner",metavar="USERNAME")
+    parser.add_argument("--enable-model-gateway",action="store_true");parser.add_argument("--allow-test-registration",action="store_true");provision=parser.add_mutually_exclusive_group();provision.add_argument("--create-test-admin",metavar="USERNAME");provision.add_argument("--create-test-owner",metavar="USERNAME")
     args=parser.parse_args()
     if min(args.ttl,args.rate_limit,args.rate_window)<1:parser.error("Positive TTL and rate limits required")
     os.umask(0o077);store=Store(args.db,ttl=args.ttl,limit=args.rate_limit,window=args.rate_window)
@@ -298,9 +311,18 @@ def main():
         # Explicit terminal-only provisioning. No default privileged credentials.
         role="owner" if args.create_test_owner else "admin";username=args.create_test_owner or args.create_test_admin
         pw=getpass.getpass("Test privileged account password: ");store.create_account(username,pw,role);print("Test privileged account created",flush=True);return
-    server=BoundedHTTPServer(("127.0.0.1",args.port),make_handler(store,args.allow_test_registration))
+    gateway=None
+    if args.enable_model_gateway:
+        from model_gateway import Gateway
+        try:gateway=Gateway.from_env()
+        except ValueError:parser.error("Invalid model gateway configuration; no service started")
+    server=BoundedHTTPServer(("127.0.0.1",args.port),make_handler(store,args.allow_test_registration,gateway))
     print("READY "+str(server.server_address[1]),flush=True)
     try:server.serve_forever()
     except KeyboardInterrupt:pass
     finally:server.server_close()
-if __name__=="__main__":main()
+if __name__=="__main__":
+    # Gateway and HTTP handler must share the same exception class in CLI use.
+    sys.modules.setdefault("auth_server",sys.modules[__name__])
+    main()
+
