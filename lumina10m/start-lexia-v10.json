@@ -1,0 +1,17 @@
+{
+  "model": "Synthesis Lexia V10",
+  "source": "exact own V8 candidate 1332910610ab1589c49eb6e3fe463b2a3f2d538e5b41eea603b6d7fd56793147",
+  "optimizer_min_seconds": 1200,
+  "typed_ast_forms": 3347,
+  "repair_exercises": 1600,
+  "free_cpu_only": true,
+  "deployment": false,
+  "smoke": {
+    "updates": 3,
+    "alignment_targets": 104,
+    "cpp_reference_correct": 138,
+    "cpp_wrong_and_correct_repair_pairs": 16,
+    "pass": true
+  },
+  "policy": "one trial; pause for review"
+}
