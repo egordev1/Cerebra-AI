@@ -9,7 +9,7 @@ HERE=pathlib.Path(__file__).resolve().parent
 REPO="egordev1/Cerebra-AI"
 MODEL=("Lumina","Uria","Lexia")
 TZ=dt.timezone(dt.timedelta(hours=3))
-SCHEMAS={"lumina","lumina_v6","lumina_v1","uria","lexia"}
+SCHEMAS={"lumina","lumina_v6","lumina_v1","uria","lexia","uria_long"}
 BASE=f"https://github.com/{REPO}"
 COLORS={"Lumina":"#69e7bb","Uria":"#e6b3ff","Lexia":"#80baff"}
 def num(v):
@@ -101,9 +101,36 @@ def update_from_log(row,log):
     if row["steps"] is not None:
         if int(row["steps"])!=row["steps"]:raise ValueError("noninteger optimizer steps")
         row["steps"]=int(row["steps"])
+def refresh_long(row,run):
+    """One parent row for a long sequential workflow, never count partial jobs as models.
+    Numerical stage accounting remains pending until first actual URIA_V14_SEGMENT report is retrieved and verified.
+    Do not use CI wall-clock durations or planned updates as optimizer measurements.
+    """
+    rid=row["run_id"];jid=row["job_id"]
+    jobs=gh_json(f"repos/{REPO}/actions/runs/{rid}/jobs?per_page=100").get("jobs",[])
+    if not any(j.get("id")==jid and j.get("run_id")==rid for j in jobs):
+        raise ValueError(f"long parent/first segment mismatch: {rid}/{jid}")
+    stages=[]
+    for j in jobs:
+        match=re.fullmatch(r"s(\d{2}) / segment",str(j.get("name","")))
+        if match and isinstance(j.get("id"),int) and j.get("run_id")==rid:
+            stages.append({"number":int(match[1]),"job_id":j["id"],"status":j.get("status"),"conclusion":j.get("conclusion")})
+    stages.sort(key=lambda x:x["number"])
+    if len({s["number"] for s in stages})!=len(stages):raise ValueError("duplicate long segment number")
+    pg=row.get("stage_progress") or {};planned=pg.get("planned_stages")
+    success=sum(s["status"]=="completed" and s["conclusion"]=="success" for s in stages)
+    active=next((s["number"] for s in stages if s["status"]=="in_progress"),None)
+    plan=next((j for j in jobs if j.get("name")=="plan"),{})
+    row.update(status=run.get("status"),conclusion=run.get("conclusion"),final_utc=None,optimizer_minutes=None,training_loop_minutes=None,steps=None)
+    row["stage_progress"]={"planned_stages":planned,"plan_status":plan.get("status"),"plan_conclusion":plan.get("conclusion"),"successful_stage_jobs":success,"verified_stage_reports":len(row.get("stage_reports",[])),"active_stage":active,"stage_jobs":stages}
+    row["test"]=f"Длительный эксперимент: план {planned or '—'} этапов; "+(f"этап {active} выполняется; " if active else "")+f"CI завершённых этапов {success}; проверенных отчётов {row['stage_progress']['verified_stage_reports']}. Числовые итоги только после проверки реальных отчётов."
+    row["decision"]="Ожидает проверки"
+    return row
 def refresh(row):
     rid,jid=row["run_id"],row["job_id"]
     run=gh_json(f"repos/{REPO}/actions/runs/{rid}")
+    if run.get("id")!=rid:raise ValueError("run mismatch")
+    if row["schema"]=="uria_long":return refresh_long(row,run)
     job=gh_json(f"repos/{REPO}/actions/jobs/{jid}")
     if run.get("id")!=rid or job.get("id")!=jid or job.get("run_id")!=rid:
         raise ValueError(f"run/job mismatch: {rid}/{jid}")
@@ -127,7 +154,7 @@ def validate(rows):
     for r in rows:
         assert r["model"] in MODEL and r["schema"] in SCHEMAS
         assert type(r["run_id"]) is int and r["run_id"]>0 and type(r["job_id"]) is int and r["job_id"]>0
-        assert (r["run_id"],r["job_id"]) not in seen;seen.add((r["run_id"],r["job_id"]))
+        assert r["run_id"] not in seen;seen.add(r["run_id"])
         assert not any(c in r["version"] for c in "<>\r\n")
         if r["status"]!="completed" or r.get("conclusion")!="success":
             assert r.get("optimizer_minutes") is None and r.get("training_loop_minutes") is None and r.get("steps") is None
@@ -202,8 +229,8 @@ def render_svg(snap):
             v=totals(by.get((m,day),[]));mins=v["optimizer"]+v["loop"]
             lab=f"{fmt(mins)} мин · {v['runs']} зап." if v["runs"] else "—"
             text(340+j*300,y,lab,16,COLORS[m] if v["runs"] else "#8097a8")
-    active=[r for r in rows if r["status"]!="completed"]
-    text(52,943,"В процессе: "+(", ".join(r["model"]+" "+r["version"] for r in active) or "нет"),15,"#a7bccb")
+    active=[r for r in rows if r["status"]!="completed" or not r.get("final_utc")]
+    text(52,943,"В процессе: "+(", ".join(r["model"]+" "+r["version"]+(f" (этап {r['stage_progress']['active_stage']}/{r['stage_progress']['planned_stages']})" if (r.get("stage_progress") or {}).get("active_stage") else "") for r in active) or "нет"),15,"#a7bccb")
     y=984
     text(36,y,"Интенсивность",16,"#adbfcc",700)
     for i,f in enumerate((0,.30,.50,.72,1.0)):rect(192+i*21,y-14,16,16,"#26323d" if f==0 else shade(COLORS["Lumina"],f),3)
@@ -226,7 +253,7 @@ def artifacts(r):
 def mdcell(s):return str(s).replace("|","／").replace("\n"," ")
 def render_md(snap):
     rows=snap["runs"];asof=dt.datetime.fromisoformat(snap["as_of_utc"].replace("Z","+00:00")).astimezone(TZ);t=totals(rows)
-    lines=["# Календарь обучения Cerebra AI","","![Годовой календарь обучения](calendar.svg)","",f"**Обновлено: {asof:%d.%m.%Y %H:%M} МСК (UTC+3).**", "",
+    lines=["# Календарь обучения Cerebra AI","","![Годовой календарь обучения](calendar.svg)","","[**Открыть интерактивный календарь (GitHub Pages)**](https://egordev1.github.io/Cerebra-AI/training-calendar/)","",f"**Обновлено: {asof:%d.%m.%Y %H:%M} МСК (UTC+3).**", "",
       f"Подтверждено **{t['runs']} успешных запусков**, **{integer(t['steps'])}** измеренных обновлений весов. Чистое время оптимизатора Lumina/Lexia — **{fmt(t['optimizer'])} мин**; Uria отдельно — **{fmt(t['loop'])} мин** измеренного цикла обучения.","",
       "Это календарь **реального обучения**, а не GitHub commits. При переходе через полночь весь запуск отнесён к дате итогового отчёта: точное распределение времени по дням не измерено. Серый день означает отсутствие проверенного отчёта в этом реестре, не отсутствие обучения. Исторический реестр неполный. Неизмеренные минуты или шаги показаны как «—». Активные/неуспешные запуски не включаются в суммы.","",
       "## Итог по моделям","", "| Модель | Завершено | Оптимизатор, мин | Цикл обучения, мин | Подтверждённые шаги |","|---|---:|---:|---:|---:|"]
@@ -251,8 +278,14 @@ def render_md(snap):
             lines.append(f"| {r['model']} {rowlink(r)} | {fmt(minute)}{kind} | {step} | {mdcell(r['test'])} | {release_label(r,snap)} | {report} · {artifacts(r)} |")
     lines+=["","¹ Чистый оптимизатор и цикл обучения — разные определения времени.","","## Активные/ожидающие проверки","", "| Модель | Запуск | Статус снимка |","|---|---|---|"]
     for r in rows:
-        if r["status"]!="completed" or r.get("conclusion")!="success":lines.append(f"| {r['model']} | {rowlink(r)} | {r['status']} / {r.get('conclusion') or 'не завершён'} |")
-    lines+=["","## Обновление","", "Без Python-пакетов и без запуска обучения: из корня репозитория:", "", "```bash","python docs/training-calendar/refresh.py","python docs/training-calendar/refresh.py --fetch","python docs/training-calendar/refresh.py --fetch --only 51235180504 --only 51235303009 --only 51235452990","```","","`--fetch` использует установленный GitHub CLI (`gh`) и текущий доступ только для чтения метаданных, журналов и артефактов. В коде нет токенов. Для добавления нового проверяемого запуска:", "", "```bash","python docs/training-calendar/refresh.py --add Lumina V16 RUN_ID JOB_ID V16_FINAL_SUMMARY lumina --fetch","```","","Замените RUN_ID и JOB_ID на точные числовые ID. Схемы: `lumina`, `lexia`, `uria`; маркер берётся из фактической строки финального JSON-отчёта. Повторный запуск с тем же ID не дублирует запись. Если журнал недоступен, новая метрика остаётся неизвестной; ранее проверенные данные сохраняются. Поле `production` в снимке меняется отдельно после подтверждённого развёртывания; refresh не назначает рабочие версии. Скрипт обновляет только локальные `snapshot.json`, `README.md`, `calendar.svg`, не выполняет Git push, workflow dispatch или deploy.","","**Источники:** [журнал Actions репозитория]("+BASE+"/actions), первичные отчёты и ссылки выше. JSON-снимок — [snapshot.json](snapshot.json)."]
+        if r["status"]!="completed" or r.get("conclusion")!="success" or not r.get("final_utc"):
+            status=f"{r['status']} / {r.get('conclusion') or 'не завершён'}"
+            if r.get("stage_progress"):
+                status+="; "+mdcell(r.get("test",""))
+                for st in r["stage_progress"].get("stage_jobs",[]):
+                    status+=f" · [этап {st['number']}]({BASE}/actions/runs/{r['run_id']}/job/{st['job_id']})"
+            lines.append(f"| {r['model']} | {rowlink(r)} | {status} |")
+    lines+=["","## Обновление","", "Без Python-пакетов и без запуска обучения: из корня репозитория:", "", "```bash","python docs/training-calendar/refresh.py","python docs/training-calendar/refresh.py --fetch","python docs/training-calendar/refresh.py --fetch --only 51235180504 --only 51241034895 --only 51235452990","```","","`--fetch` использует установленный GitHub CLI (`gh`) и текущий доступ только для чтения метаданных, журналов и артефактов. В коде нет токенов. Для добавления нового проверяемого запуска:", "", "```bash","python docs/training-calendar/refresh.py --add Lumina V16 RUN_ID JOB_ID V16_FINAL_SUMMARY lumina --fetch","```","","Замените RUN_ID и JOB_ID на точные числовые ID. Схемы: `lumina`, `lexia`, `uria`; отдельная `uria_long` регистрирует только один родительский длительный запуск, показывает этапы и не начисляет измерения до проверки итоговых отчётов. Для обычных запусков маркер берётся из фактической строки финального JSON-отчёта. Повторный запуск с тем же ID не дублирует запись. Если журнал недоступен, новая метрика остаётся неизвестной; ранее проверенные данные сохраняются. Поле `production` в снимке меняется отдельно после подтверждённого развёртывания; refresh не назначает рабочие версии. Скрипт обновляет только локальные `snapshot.json`, `README.md`, `calendar.svg`, не выполняет Git push, workflow dispatch или deploy.","","**Источники:** [журнал Actions репозитория]("+BASE+"/actions), первичные отчёты и ссылки выше. JSON-снимок — [snapshot.json](snapshot.json)."]
     return "\n".join(lines)+"\n"
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--fetch",action="store_true");p.add_argument("--add",action="append",nargs=6,metavar=("MODEL","VERSION","RUN_ID","JOB_ID","MARKER","SCHEMA"));p.add_argument("--only",action="append",type=int,help="Refresh only these run IDs; omit for all");p.add_argument("--dir",type=pathlib.Path,default=HERE);a=p.parse_args()

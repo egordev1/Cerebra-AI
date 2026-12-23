@@ -39,7 +39,7 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
 <script id="embedded" type="application/json">
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T03:33:49.798Z",
+  "as_of_utc": "2026-12-23T04:58:02.166Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -298,16 +298,25 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
       "version": "V15",
       "run_id": 51235180504,
       "job_id": 158257899318,
-      "status": "in_progress",
-      "conclusion": null,
-      "final_utc": null,
-      "optimizer_minutes": null,
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T04:12:50.0497679Z",
+      "optimizer_minutes": 25.000195478349678,
       "training_loop_minutes": null,
-      "steps": null,
-      "test": "В процессе; не включён в итог",
-      "decision": "Ожидает проверки",
+      "steps": 7108,
+      "test": "Свободный диалог 1/10; операции 41/200; контекст 1/136; привязка фактов 30/72; естественный контекст 0/72",
+      "decision": "V6 retained: V15 has no eligible development checkpoint",
       "marker": "V15_FINAL_SUMMARY",
-      "schema": "lumina"
+      "schema": "lumina",
+      "artifacts": [
+        {
+          "id": 17625698606,
+          "name": "Lumina-10M-grounded-instructions-1.5",
+          "expired": false,
+          "expires_at": "2026-12-30T04:12:50Z",
+          "digest": "sha256:5f33687aee04d50c84c94899007b1c09c8c48a0056ce0d341bbab3409df0e972"
+        }
+      ]
     },
     {
       "model": "Uria",
@@ -898,22 +907,122 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
       "version": "V13",
       "run_id": 51235303009,
       "job_id": 158258307955,
-      "status": "in_progress",
-      "conclusion": null,
-      "final_utc": null,
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T03:43:00.3626314Z",
       "optimizer_minutes": null,
-      "training_loop_minutes": null,
-      "steps": null,
-      "test": "В процессе; не включён в итог",
-      "decision": "Ожидает проверки",
+      "training_loop_minutes": 21.714605514633334,
+      "steps": 2400,
+      "test": "Фигуры 14/16; Heldout 8/8; объекты 16/30, photo style+class 10/24 (proxy)",
+      "decision": "Экспериментальная версия, не автоматически развёрнута",
       "marker": "URIA_V13_FINAL",
-      "schema": "uria"
+      "schema": "uria",
+      "artifacts": [
+        {
+          "id": 17623756842,
+          "name": "Uria-V13-native64-fashion-candidate-fp16",
+          "expired": false,
+          "expires_at": "2026-12-24T03:43:02Z",
+          "digest": "sha256:32e72ba66238d5e72d505fc8080354023ff436fbfe8ca41ad00db827a03af8d7"
+        },
+        {
+          "id": 17622089856,
+          "name": "Uria-V13-native64-raw-samples",
+          "expired": false,
+          "expires_at": "2026-12-30T03:43:00Z",
+          "digest": "sha256:679a743d1070ea1ca740d9371104a470493d856ad33f3d70b416383c4770cc50"
+        }
+      ]
     },
     {
       "model": "Lexia",
       "version": "V9",
       "run_id": 51235452990,
       "job_id": 158258806830,
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T03:51:50.1995260Z",
+      "optimizer_minutes": 20.005602451483266,
+      "training_loop_minutes": null,
+      "steps": 1920,
+      "test": "Замороженный тест 49/144; новые задачи 0/14; новые семейства 1/86",
+      "decision": "V8 diagnostic retained; V9 candidate not promoted",
+      "marker": "LEXIA_V9_FINAL_REPORT",
+      "schema": "lexia",
+      "artifacts": [
+        {
+          "id": 17623029176,
+          "name": "Synthesis-Lexia-20M-semantic-contrast-0.9",
+          "expired": false,
+          "expires_at": "2026-12-30T03:51:51Z",
+          "digest": "sha256:d7b932667f12ebdd2906aafe4d9ed1f8d34b8e30e9eba8144ba08974fd9b856a"
+        }
+      ]
+    },
+    {
+      "model": "Uria",
+      "version": "V15",
+      "run_id": 51242194409,
+      "job_id": 158281087624,
+      "marker": "URIA_V15_FINAL",
+      "schema": "uria",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T04:29:17.0184254Z",
+      "optimizer_minutes": null,
+      "training_loop_minutes": 20.864288075116665,
+      "steps": 2200,
+      "test": "Фигуры 13/16; heldout 6/8; объектный прокси 25/30; иконки прокси 5/36",
+      "decision": "Экспериментальная версия, не автоматически развёрнута",
+      "artifacts": [
+        {
+          "id": 17625978091,
+          "name": "Uria-V15-native64-art-candidate-fp16",
+          "expired": false,
+          "expires_at": "2026-12-24T04:29:19Z",
+          "digest": "sha256:620bba48d0012719910472fdf5cb42997538a30aaaf54c3439c02d7388b1150d"
+        },
+        {
+          "id": 17625394299,
+          "name": "Uria-V15-native64-raw-samples",
+          "expired": false,
+          "expires_at": "2026-12-30T04:29:17Z",
+          "digest": "sha256:9ce0afd3e4e1496fd6396d356fab975d0cb719eb62a615f19a1d81c5be3e94e3"
+        }
+      ]
+    },
+    {
+      "model": "Lexia",
+      "version": "V10",
+      "run_id": 51242380689,
+      "job_id": 158281712059,
+      "marker": "LEXIA_V10_FINAL_REPORT",
+      "schema": "lexia",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T04:34:14.2293836Z",
+      "optimizer_minutes": 20.00294731300017,
+      "training_loop_minutes": null,
+      "steps": 2740,
+      "test": "Замороженный тест 46/158; новые задачи 6/22; новые семейства 0/94",
+      "decision": "V8 diagnostic retained; V10 candidate not promoted",
+      "artifacts": [
+        {
+          "id": 17626831998,
+          "name": "Synthesis-Lexia-20M-typed-grammar-0.10",
+          "expired": false,
+          "expires_at": "2026-12-30T04:34:15Z",
+          "digest": "sha256:1cc13945c933f9630c3f660cb2eaf7d544138fe3259e60955afa3c628ff462dd"
+        }
+      ]
+    },
+    {
+      "model": "Uria",
+      "version": "V16",
+      "run_id": 51249433185,
+      "job_id": 158304914295,
+      "marker": "URIA_V16_FINAL",
+      "schema": "uria",
       "status": "in_progress",
       "conclusion": null,
       "final_utc": null,
@@ -921,9 +1030,56 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
       "training_loop_minutes": null,
       "steps": null,
       "test": "В процессе; не включён в итог",
+      "decision": "Ожидает проверки"
+    },
+    {
+      "model": "Lexia",
+      "version": "V11",
+      "run_id": 51249640420,
+      "job_id": 158305609617,
+      "marker": "LEXIA_V11_FINAL_REPORT",
+      "schema": "lexia",
+      "status": "in_progress",
+      "conclusion": null,
+      "final_utc": null,
+      "optimizer_minutes": null,
+      "training_loop_minutes": null,
+      "steps": null,
+      "test": "В процессе; не включён в итог",
+      "decision": "Ожидает проверки"
+    },
+    {
+      "model": "Uria",
+      "version": "V14 Experimental",
+      "run_id": 51241034895,
+      "job_id": 158277379858,
+      "status": "in_progress",
+      "conclusion": null,
+      "final_utc": null,
+      "optimizer_minutes": null,
+      "training_loop_minutes": null,
+      "steps": null,
+      "test": "Длительный эксперимент: план 12 последовательных этапов (до 48 часов); этап 1 выполняется; проверенных итоговых отчётов 0. Планирование завершено успешно. Числовые итоги только после проверки реальных отчётов.",
       "decision": "Ожидает проверки",
-      "marker": "LEXIA_V9_FINAL_REPORT",
-      "schema": "lexia"
+      "marker": "URIA_V14_SEGMENT",
+      "schema": "uria_long",
+      "stage_progress": {
+        "planned_stages": 12,
+        "plan_status": "completed",
+        "plan_conclusion": "success",
+        "successful_stage_jobs": 0,
+        "verified_stage_reports": 0,
+        "active_stage": 1,
+        "stage_jobs": [
+          {
+            "number": 1,
+            "job_id": 158277379858,
+            "status": "in_progress",
+            "conclusion": null
+          }
+        ]
+      },
+      "stage_reports": []
     }
   ],
   "production": {
@@ -932,7 +1088,6 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
     "Lexia": null
   }
 }
-
 </script>
 <script>
 "use strict";
@@ -961,7 +1116,7 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
       if(!r||!MODELS.includes(r.model)||!int(r.run_id)||!int(r.job_id)||seen.has(r.run_id)||typeof r.version!=="string")throw Error("Некорректная запись");
       seen.add(r.run_id);const ok=r.status==="completed"&&r.conclusion==="success"&&dateKey(r.final_utc);
       const artifacts=Array.isArray(r.artifacts)?r.artifacts.filter(a=>a&&int(a.id)&&a.expired===false).map(a=>({id:a.id,name:safeText(a.name,100)})):[];
-      rows.push({model:r.model,version:safeText(r.version,30),run_id:r.run_id,job_id:r.job_id,status:safeText(r.status,30),conclusion:safeText(r.conclusion,30),when:ok?dateKey(r.final_utc):null,utc:ok?r.final_utc:null,optimizer:ok&&validNumber(r.optimizer_minutes)?r.optimizer_minutes:null,loop:ok&&validNumber(r.training_loop_minutes)?r.training_loop_minutes:null,steps:ok&&Number.isSafeInteger(r.steps)&&r.steps>=0?r.steps:null,partial:ok&&Number.isSafeInteger(r.partial_steps)?r.partial_steps:null,test:safeText(r.test,450),decision:safeText(r.decision,350),artifacts});
+      rows.push({model:r.model,version:safeText(r.version,30),run_id:r.run_id,job_id:r.job_id,status:safeText(r.status,30),conclusion:safeText(r.conclusion,30),when:ok?dateKey(r.final_utc):null,utc:ok?r.final_utc:null,optimizer:ok&&validNumber(r.optimizer_minutes)?r.optimizer_minutes:null,loop:ok&&validNumber(r.training_loop_minutes)?r.training_loop_minutes:null,steps:ok&&Number.isSafeInteger(r.steps)&&r.steps>=0?r.steps:null,partial:ok&&Number.isSafeInteger(r.partial_steps)?r.partial_steps:null,test:safeText(r.test,450),decision:safeText(r.decision,350),artifacts,stages:Array.isArray(r.stage_progress?.stage_jobs)?r.stage_progress.stage_jobs.filter(s=>s&&int(s.job_id)&&int(s.number)&&s.number<=100).map(s=>({id:s.job_id,number:s.number,status:safeText(s.status,30)})):[]});
     }
     const prod={};for(const m of MODELS)prod[m]=safeText(raw.production?.[m],30);
     return {asof:raw.as_of_utc,rows,prod};
@@ -1038,7 +1193,7 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
     E("metrics").replaceChildren();const cards=[["Завершённые запуски",fnum(t.runs),"Только успешные итоговые отчёты"],["Обновления весов",fnum(t.steps),"Подтверждённые шаги"],[filter==="Uria"?"Цикл обучения":"Оптимизатор",filter==="Uria"?fnum(t.loop,1)+" мин":fnum(t.optimizer,1)+" мин",filter==="all"?"Uria отдельно: "+fnum(t.loop,1)+" мин цикла":"Другие определения времени не складываются"]];
     for(const [label,value,info] of cards){const c=el("div","card");c.append(el("div","weak small",label),el("div","metric",value),el("div","caption",info));E("metrics").append(c);}
     E("grids").replaceChildren();for(const m of filter==="all"?MODELS:[filter])E("grids").append(makeGrid(m));
-    E("active").replaceChildren();const active=rows.filter(r=>!r.when&&r.status!=="completed");for(const r of active){const c=el("div","active");const h=el("div","active-head");const name=el("span","",r.model+" "+r.version);name.style.color=COLORS[r.model];h.append(name,el("span","pill",r.status==="in_progress"?"В процессе":r.status||"Неизвестно"));c.append(h,link("Открыть в Actions","/actions/runs/"+r.run_id));E("active").append(c);}if(!active.length)E("active").append(el("p","note","В последнем снимке нет активных задач для выбранных моделей."));
+    E("active").replaceChildren();const active=rows.filter(r=>!r.when);for(const r of active){const c=el("div","active");const h=el("div","active-head");const name=el("span","",r.model+" "+r.version);name.style.color=COLORS[r.model];h.append(name,el("span","pill",r.status==="in_progress"?"В процессе":r.status==="completed"?"Проверка итогов":r.status||"Неизвестно"));c.append(h);if(r.test)c.append(el("p","note",r.test));const stageLinks=el("div","links");stageLinks.append(link("Открыть в Actions","/actions/runs/"+r.run_id));for(const s of r.stages)stageLinks.append(link("Этап "+s.number,"/actions/runs/"+r.run_id+"/job/"+s.id));c.append(stageLinks);E("active").append(c);}if(!active.length)E("active").append(el("p","note","В последнем снимке нет активных задач для выбранных моделей."));
     renderSelection();requestAnimationFrame(()=>document.querySelectorAll(".cal-scroll").forEach(x=>{x.scrollLeft=x.scrollWidth;}));
   }
   function apply(raw,source){
