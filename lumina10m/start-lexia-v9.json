@@ -1,0 +1,13 @@
+{
+  "model": "Synthesis Lexia V9",
+  "source": "exact V8 candidate 1332910610ab1589c49eb6e3fe463b2a3f2d538e5b41eea603b6d7fd56793147",
+  "optimizer_min_seconds": 1200,
+  "free_cpu_only": true,
+  "deployment": false,
+  "smoke": {
+    "updates": 3,
+    "alignment_targets": 36,
+    "pass": true
+  },
+  "policy": "one trial; pause for review"
+}
