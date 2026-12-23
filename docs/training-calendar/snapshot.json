@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T19:54:28Z",
+  "as_of_utc": "2026-12-23T20:06:32Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -2148,6 +2148,31 @@
           "digest": "sha256:103d338f79f34778e12702707bed29a9eb6285d447d8894b8999dc24b96ba763",
           "expired": false,
           "expires_at": "2026-12-24T19:54:27Z"
+        }
+      ]
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — урок пространственных деталей",
+      "run_id": 51426245972,
+      "job_id": 158907211648,
+      "marker": "URIA_ADAPTER_FINAL",
+      "schema": "uria_rgb64",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T20:06:31.3363334Z",
+      "optimizer_minutes": 0.6804264317499996,
+      "training_loop_minutes": null,
+      "steps": 800,
+      "test": "21 504 новых параметра; исходная модель и декодер неизменны, 16 старых генераций побитово совпали. Известные две зашумлённые фотографии: ошибка1,170→0,313 и0,594→0,242, допуск этапа пройден. Свободная генерация: базовая16/16, адаптер0/16, яблоко ошибочно как чашка; требуемые признаки0/8 в обоих классах. Строгий допуск не пройден.",
+      "decision": "Исходная Origin сохранена, семейство адаптеров остановлено, без развёртывания",
+      "artifacts": [
+        {
+          "id": 17702461126,
+          "name": "Synthesis-Uria-Origin-spatial-detail-candidate",
+          "digest": "sha256:77c5dbd72435cba1739e992bedbf96ff0ebb80ccc6f9ee292f6f1b4e750141b2",
+          "expired": false,
+          "expires_at": "2026-12-24T20:06:31Z"
         }
       ]
     }
