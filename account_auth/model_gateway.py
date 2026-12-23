@@ -1,6 +1,6 @@
 """Optional Cerebra authenticated gateway adapter. No deployment, no direct user URLs."""
-import io,json,math,os,re,ssl,struct,time,urllib.error,urllib.parse,urllib.request,zlib
-from dataclasses import dataclass
+import io,json,math,os,queue,re,ssl,struct,threading,time,urllib.error,urllib.parse,urllib.request,zlib
+from dataclasses import dataclass,field
 from auth_server import APIError
 REV=re.compile(r"^[a-f0-9]{64}$")
 KEY=re.compile(r"^[!-~]{32,256}$")
@@ -14,7 +14,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 @dataclass(frozen=True)
 class Endpoint:
     base:str
-    token:str
+    token:str=field(repr=False)
     revision:str
 
 def endpoint(model,url,token,revision,test_stub=False):
@@ -42,7 +42,7 @@ class Gateway:
         self.endpoints=endpoints;self.timeout=timeout
         if not (0<timeout<=100):raise ValueError("Gateway timeout out of bounds")
         # No proxy from environment and no redirect (even to another trusted host).
-        self.opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect(),urllib.request.HTTPSHandler(context=ssl.create_default_context()))
+        self.upstream_slots=threading.BoundedSemaphore(4)
     @classmethod
     def from_env(cls,environ=None):
         env=os.environ if environ is None else environ;test_stub=env.get("CEREBRA_GATEWAY_TEST_STUB")=="1";endpoints={}
@@ -88,12 +88,35 @@ class Gateway:
         data=json.dumps(payload,ensure_ascii=False,separators=(",",":")).encode()
         if len(data)>cap:raise APIError(413,"request_size_invalid")
         return model,ep,data
-    def forward(self,prepared,session_secret):
+    def forward(self,prepared,session_secret,charge=None):
+        # Bounded background transport isolates worst-case DNS, TLS/header/body read stalls.
+        # Return at caller deadline even if DNS/socket remains stuck; worker keeps its slot
+        # until actual exit, so timeouts never create unbounded threads or retries.
+        if not self.upstream_slots.acquire(blocking=False):raise APIError(503,"upstream_busy")
+        try:
+            if charge is not None:charge()
+        except BaseException:
+            self.upstream_slots.release();raise
+        result=queue.Queue(maxsize=1);deadline=time.monotonic()+self.timeout
+        def run():
+            try:
+                if time.monotonic()>=deadline:raise APIError(504,"upstream_timeout")
+                result.put((True,self._forward(prepared,session_secret,deadline)))
+            except APIError as exc:result.put((False,exc))
+            except BaseException:result.put((False,APIError(502,"upstream_failed")))
+            finally:self.upstream_slots.release()
+        try:threading.Thread(target=run,daemon=True).start()
+        except BaseException:self.upstream_slots.release();raise APIError(502,"upstream_failed")
+        try:ok,value=result.get(timeout=max(0,deadline-time.monotonic()))
+        except queue.Empty:raise APIError(504,"upstream_timeout")
+        if not ok:raise value
+        return value
+    def _forward(self,prepared,session_secret,deadline):
         model,ep,data=prepared;request=urllib.request.Request(ep.base+UPSTREAM_PATH[model],data=data,headers={"Content-Type":"application/json","Authorization":"Bearer "+ep.token,"Accept":"application/json" if model=="lumina" else "image/png"},method="POST")
         cap=65536 if model=="lumina" else 131072
         try:
-            start=time.monotonic()
-            with self.opener.open(request,timeout=self.timeout) as response:
+            opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect(),urllib.request.HTTPSHandler(context=ssl.create_default_context()))
+            with opener.open(request,timeout=max(0.001,deadline-time.monotonic())) as response:
                 if response.status!=200:raise APIError(502,"upstream_invalid_response")
                 raw_len=response.headers.get("Content-Length")
                 if raw_len is not None:
@@ -102,7 +125,7 @@ class Gateway:
                     if n<1 or n>cap:raise APIError(502,"upstream_response_too_large")
                 chunks=[];size=0
                 while True:
-                    if time.monotonic()-start>self.timeout:raise APIError(504,"upstream_timeout")
+                    if time.monotonic()>=deadline:raise APIError(504,"upstream_timeout")
                     chunk=response.read(min(8192,cap+1-size))
                     if not chunk:break
                     size+=len(chunk)
