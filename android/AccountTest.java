@@ -13,10 +13,12 @@ public final class AccountTest {
    if(path.equals("/auth/me"))return new JSONObject().put("account_id",1).put("username","dummy").put("role","owner");
    if(path.equals("/auth/limits"))return new JSONObject().put("unlimited",false).put("limit",10).put("remaining",8).put("used",2).put("window_seconds",60);
    if(path.equals("/owner/limits/self")){ok(body.length()==1&&body.getBoolean("unlimited"));return new JSONObject().put("unlimited",true).put("limit",JSONObject.NULL).put("remaining",JSONObject.NULL).put("used",2).put("window_seconds",60);}
+   if(path.equals("/admin/accounts/limits")){ok(body.length()==2&&body.getInt("limit")==20);return new JSONObject().put("limit",20);}
+   if(path.equals("/admin/accounts/block")){ok(body.length()==1&&body.getString("username").equals("dummy2"));return new JSONObject().put("blocked",true);}
    if(path.equals("/auth/tokens/revoke")){ok(body.length()==1&&body.has("token_id"));return new JSONObject().put("revoked",true);}
    throw new AssertionError(path);
   });
-  a.register("dummy","not-a-live-password");JSONObject session=a.login("dummy","not-a-live-password");ok(session.getString("token").equals(key));ok(a.me(key).getString("role").equals("owner"));ok(a.limits(key).getInt("remaining")==8);ok(a.selfLimit(key,true).getBoolean("unlimited"));a.revoke(key,session.getString("token_id"));
+  a.register("dummy","not-a-live-password");JSONObject session=a.login("dummy","not-a-live-password");ok(session.getString("token").equals(key));ok(a.me(key).getString("role").equals("owner"));ok(a.limits(key).getInt("remaining")==8);ok(a.selfLimit(key,true).getBoolean("unlimited"));a.setLimit(key,"dummy2",20);a.block(key,"dummy2");a.revoke(key,session.getString("token_id"));
   ok(AccountApi.base("http://test.onrender.com")==null);ok(AccountApi.base("https://example.org")==null);
   boolean refused=false;try{AccountApi.validateLimits(new JSONObject().put("unlimited",false));}catch(AccountApi.Error e){refused=true;}ok(refused);
   refused=false;try{new AccountApi("https://test.onrender.com",(b,m,p,t,x)->{throw new AccountApi.Error(403,AccountApi.friendly(403));}).selfLimit(key,true);}catch(AccountApi.Error e){refused=e.status==403;}ok(refused);
