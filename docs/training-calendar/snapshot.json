@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T21:34:30Z",
+  "as_of_utc": "2026-12-23T22:40:00Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -2223,6 +2223,100 @@
           "digest": "sha256:3515cde529ce529ade9e3b52c70776b4b535ec92bc914c9b90c21caf7adc40f3",
           "expired": false,
           "expires_at": "2026-12-24T21:34:29Z"
+        }
+      ]
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — отклонённый урок разнообразия",
+      "run_id": 51449661633,
+      "job_id": 158987639017,
+      "marker": "ORIGIN_DIVERSITY_FINAL",
+      "schema": "uria_foreground",
+      "status": "completed",
+      "conclusion": "failure",
+      "final_utc": null,
+      "optimizer_minutes": null,
+      "training_loop_minutes": null,
+      "steps": null,
+      "test": "Все64 публичных источника прошли проверку; точный архивный хеш зашумлённого входа разошёлся до оптимизации. Фактически0 обновлений; не перезапускался.",
+      "decision": "Отклонён до обучения",
+      "artifacts": [],
+      "verified_optimizer_updates": 0
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — диагностика входов",
+      "run_id": 51450665111,
+      "job_id": 158991008886,
+      "marker": "ORIGIN_INPUT_DIAGNOSTIC",
+      "schema": "uria_diagnostic",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T22:14:13Z",
+      "optimizer_minutes": 0.0,
+      "training_loop_minutes": null,
+      "steps": 0,
+      "test": "Только диагностика, 0 обновлений. 20 исходных train прошли хеши. На одном CI-хосте 214/600 архивных полных хешей совпали, повтор воспроизводим; исходные данные, шум, t, flip, drop, condition совпали, отличается вычисленный noisy. Причина конкретной операции не доказана.",
+      "decision": "Диагностика не считается обучением",
+      "artifacts": [
+        {
+          "id": 17712343583,
+          "name": "Synthesis-Uria-Origin-input-diagnostic",
+          "digest": "sha256:037ade514ba6f95bf848c52cfc1002952d9a889d6632c2c6345e73429bee9b63",
+          "expired": false,
+          "expires_at": "2026-12-24T22:14:08Z"
+        }
+      ],
+      "diagnostic_only": true
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — сопоставимое разнообразие данных",
+      "run_id": 51452061561,
+      "job_id": 158995724735,
+      "marker": "ORIGIN_MATCHED_FINAL",
+      "schema": "uria_matched",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T22:24:47.7908106Z",
+      "optimizer_minutes": 2.2535902497666687,
+      "training_loop_minutes": null,
+      "steps": 1200,
+      "test": "На одном хосте по600 обновлений, новый A20/B48 train, одинаковая инициализация/шум/t/flip/drop, различаются выборки (599/600 входных целей). Свободная генерация0/32, оба метода0/16; независимый слепой тест. Второй набор seed не запускался.",
+      "decision": "Не принят, исходная Origin сохранена",
+      "artifacts": [
+        {
+          "id": 17713427353,
+          "name": "Synthesis-Uria-Origin-matched-dataset-diversity",
+          "digest": "sha256:e4aea4d0ebb352081ded3ddd69836d5c3364a6690de642f7af3e58b60bbc2957",
+          "expired": false,
+          "expires_at": "2026-12-24T22:24:48Z"
+        }
+      ]
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — урок параметризации предсказания",
+      "run_id": 51454108500,
+      "job_id": 159002685827,
+      "marker": "ORIGIN_PARAM_FINAL",
+      "schema": "uria_matched",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T22:36:17.9817991Z",
+      "optimizer_minutes": 2.3425934135833373,
+      "training_loop_minutes": null,
+      "steps": 1200,
+      "test": "А x0 и B velocity, одинаковая линейная голова/MSE, 48 train, 600 одинаковых входов/рукав; каждый600 обновлений. Слепая свободная генерация0/32, оба0/16. Увеличение видимой области не равно узнаваемости. Второй seed не запускался; это семейство U-Net остановлено.",
+      "decision": "Не принят, без развёртывания",
+      "artifacts": [
+        {
+          "id": 17712733617,
+          "name": "Synthesis-Uria-Origin-parameterization",
+          "digest": "sha256:58b7862463b011079c4d1a7824776a71932e5439d637fcd8f8c1c2a24ed94f2c",
+          "expired": false,
+          "expires_at": "2026-12-24T22:36:18Z"
         }
       ]
     }

@@ -9,7 +9,7 @@ HERE=pathlib.Path(__file__).resolve().parent
 REPO="egordev1/Cerebra-AI"
 MODEL=("Lumina","Uria","Lexia")
 TZ=dt.timezone(dt.timedelta(hours=3))
-SCHEMAS={"lumina","lumina_v6","lumina_v1","uria","lexia","uria_long","lexia_long","uria_ae","uria_rgb64","uria_matched","uria_foreground"}
+SCHEMAS={"lumina","lumina_v6","lumina_v1","uria","lexia","uria_long","lexia_long","uria_ae","uria_rgb64","uria_matched","uria_foreground","uria_diagnostic"}
 BASE=f"https://github.com/{REPO}"
 COLORS={"Lumina":"#69e7bb","Uria":"#e6b3ff","Lexia":"#80baff"}
 def num(v):
@@ -91,9 +91,12 @@ def update_from_log(row,log):
         test="Только новый B, контроль A архивный; отдельная визуальная оценка";decision="Эксперимент, не развёрнут"
     elif s=="uria_matched":
         secs=q.get("optimizer_seconds",[])
+        if isinstance(secs,dict):secs=[secs.get("A"),secs.get("B")]
         row["optimizer_minutes"]=sum(secs)/60 if len(secs)==2 and all(num(x) is not None for x in secs) else None
         n=num(q.get("steps_per_arm"));row["steps"]=2*n if n is not None else None
         test="Два сопоставимых рукава; оценка отдельно";decision="Эксперимент, не развёрнут"
+    elif s=="uria_diagnostic":
+        row["optimizer_minutes"]=0;row["steps"]=0;test="Только диагностика";decision="Не обучение"
     elif s in ("uria_ae","uria_rgb64"):
         sec=num(q.get("optimizer_seconds"))
         row["optimizer_minutes"]=sec/60 if sec is not None else None
@@ -201,7 +204,7 @@ def refresh(row):
         row["artifacts"]=[{k:x.get(k) for k in ("id","name","expired","expires_at","digest")} for x in a.get("artifacts",[]) if isinstance(x.get("id"),int)]
     else:
         row.update(final_utc=None,optimizer_minutes=None,training_loop_minutes=None,steps=None)
-        if not (status=="completed" and row.get("recovery")):
+        if not (status=="completed" and (row.get("recovery") or row.get("verified_optimizer_updates")==0)):
             row["test"]="В процессе; не включён в итог" if status!="completed" else "Запуск завершён без успешного отчёта; не включён в итог"
             row["decision"]="Ожидает проверки" if status!="completed" else "Не принят"
     return row
@@ -220,7 +223,7 @@ def validate(rows):
 def totals(rows):
     a={"runs":0,"optimizer":0.0,"loop":0.0,"steps":0,"unknown_time":0,"unknown_steps":0}
     for r in rows:
-        if r["status"]!="completed" or r.get("conclusion")!="success" or not r.get("final_utc"):continue
+        if r.get("diagnostic_only") or r["status"]!="completed" or r.get("conclusion")!="success" or not r.get("final_utc"):continue
         a["runs"]+=1
         a["optimizer"]+=r.get("optimizer_minutes") or 0
         a["loop"]+=r.get("training_loop_minutes") or 0
@@ -341,6 +344,8 @@ def render_md(snap):
                 for st in r["stage_progress"].get("stage_jobs",[]):
                     status+=f" · [этап {st['number']}]({BASE}/actions/runs/{r['run_id']}/job/{st['job_id']})"
                 status+=" · "+artifacts(r)
+            if r.get("verified_optimizer_updates")==0:
+                status+="; "+mdcell(r.get("test",""))
             if r.get("recovery"):
                 status+="; "+mdcell(r.get("test",""))+" · "+artifacts(r)
             lines.append(f"| {r['model']} | {rowlink(r)} | {status} |")
