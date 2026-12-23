@@ -1,0 +1,9 @@
+RuBQ 2.0: A Russian Knowledge Base Question Answering and Machine Reading Comprehension Dataset.
+Upstream https://github.com/vladislavneon/RuBQ, commit fade3eae6a4807c35b19cfce20dfa805fc8c0cdf
+Authors: Rybin, Korablinov, Efimov and Braslavski, RuBQ 2.0, 2021.
+Upstream repository declares CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+Russian Wikipedia context excerpts retain original paragraph UID, page ID, source and author history URL; original article revision not supplied in upstream snapshot. Preserve this attribution and license for the selected derived dataset.
+Source files and exact SHA-256 are pinned in prepare_v19_rubq.py and dataset-v19.json.
+Our split is a new work/subject-disjoint split, not the original RuBQ benchmark. Any prior corpus sampled 12-word overlap removes the full work. Context clipped only at whole sentence boundaries to extract true answer spans. No generated model labels, user data or third-party weights.
+Prose is language modeling only. Grounded QA uses original human question and reference; synthetic neutral prompt formatting and contrast mismatched context are explicitly training objectives, not claims that source says the wrong answer. No external inference.
+
