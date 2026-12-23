@@ -17,12 +17,19 @@ import javax.crypto.spec.GCMParameterSpec;
 
 /** Account identifier and narrowly scoped API token encrypted by AndroidKeyStore. */
 final class OwnCredentials {
- private static final String ALIAS="cerebra.lumina.own.render.v1";
- private static final String FILE="own_credentials";
+ private final String ALIAS;
+ private final String FILE;
  private static final String KEY="encrypted";
- private static final byte[] AAD="dev.egor.cerebra/OwnRender/v1".getBytes(StandardCharsets.UTF_8);
+ private final byte[] AAD;
  private final SharedPreferences preferences;
- OwnCredentials(Context context){preferences=context.getApplicationContext().getSharedPreferences(FILE,Context.MODE_PRIVATE);}
+ OwnCredentials(Context context){this(context,"lumina");}
+ OwnCredentials(Context context,String scope){
+  if(!scope.equals("lumina")&&!scope.equals("account")&&!scope.equals("uria"))throw new IllegalArgumentException();
+  ALIAS=scope.equals("lumina")?"cerebra.lumina.own.render.v1":"cerebra."+scope+".v1";
+  FILE=scope.equals("lumina")?"own_credentials":"own_"+scope+"_credentials";
+  AAD=(scope.equals("lumina")?"dev.egor.cerebra/OwnRender/v1":"dev.egor.cerebra/"+scope+"/v1").getBytes(StandardCharsets.UTF_8);
+  preferences=context.getApplicationContext().getSharedPreferences(FILE,Context.MODE_PRIVATE);
+ }
  static boolean validEndpoint(String value){return OwnLumina.validEndpoint(value);}
  static boolean validToken(String value){return OwnLumina.validToken(value);}
  static final class Credentials{
