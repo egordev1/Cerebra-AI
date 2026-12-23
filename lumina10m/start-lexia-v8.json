@@ -1,0 +1,9 @@
+{
+  "name": "Synthesis Lexia V8",
+  "source_v7_run": 51213415218,
+  "source_candidate_step": 1800,
+  "parameters": 20010881,
+  "minimum_optimizer_seconds": 1200,
+  "method": "training-only whole-span positional alignment of learned pointer; raw direct code",
+  "production_deployment": false
+}
