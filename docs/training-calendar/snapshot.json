@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T23:00:00Z",
+  "as_of_utc": "2026-12-23T23:50:00Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -2367,6 +2367,57 @@
           "digest": "sha256:3bbbfa94b684ab11688d0ca12c3eebfda7724eb64e67e9fce31762272107875a",
           "expired": false,
           "expires_at": "2026-12-24T22:56:33Z"
+        }
+      ]
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — проверка замороженного кодека кресел",
+      "run_id": 51465013007,
+      "job_id": 159039632771,
+      "marker": "ORIGIN_CODEC_CHAIR_NEW_DEV_FINAL",
+      "schema": "uria_diagnostic",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T23:37:18.2324074Z",
+      "optimizer_minutes": 0.0,
+      "training_loop_minutes": null,
+      "steps": 0,
+      "test": "Только реконструкция 12 новых DEV кресел, 0 обновлений, 0,435 с проверки. VQ11/12 против palette8/12 слепая узнаваемость, PSNR20,4632 против19,0848 (+1,3784дБ), SSIM0,75917 против0,66852, occupancy46/64 max13,61%; числовой и визуальный допуск пройден. Не генерация, ни один вес не менялся.",
+      "decision": "Диагностика, не обучение",
+      "artifacts": [
+        {
+          "id": 17718895881,
+          "name": "Synthesis-Uria-Origin-frozen-chair-codec",
+          "digest": "sha256:e61e01e3cc024b6b9e4cf668f99bcd413e67ab088e03753fe20c77a645a0bbec",
+          "expired": false,
+          "expires_at": "2026-12-24T23:37:18Z"
+        }
+      ],
+      "diagnostic_only": true
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — сопоставимое обучение на креслах",
+      "run_id": 51466403631,
+      "job_id": 159044311011,
+      "marker": "ORIGIN_CHAIR_PRIOR_FINAL",
+      "schema": "uria_matched",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T23:47:32.8594504Z",
+      "optimizer_minutes": 1.4321434372166766,
+      "training_loop_minutes": null,
+      "steps": 2000,
+      "test": "Одинаковая свежая архитектура prior373024, frozen codec, A24/B64 train, по1000 обновлений на одном хосте. Слепая свободная генерация A1/8 B3/8 (+2, меньше порога+3 и7/8), максимум2 грубые формы. Новый DEV12 NLL2,976→1,550. Точные копии0; порог не пройден, второй seed не запускался.",
+      "decision": "Кандидаты не приняты, без развёртывания",
+      "artifacts": [
+        {
+          "id": 17719256595,
+          "name": "Synthesis-Uria-Origin-matched-chair-prior",
+          "digest": "sha256:ca82694106b3c1f5f707d2741e54cd7a0cf1057051288fe446d1148cbd926910",
+          "expired": false,
+          "expires_at": "2026-12-24T23:47:33Z"
         }
       ]
     }
