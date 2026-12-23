@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T19:46:28Z",
+  "as_of_utc": "2026-12-23T19:54:28Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -2103,7 +2103,7 @@
     },
     {
       "model": "Uria",
-      "version": "RGB64 four-source curriculum",
+      "version": "Synthesis Uria Origin — урок 4 фотографий",
       "run_id": 51422088837,
       "job_id": 158892997192,
       "marker": "URIA_FOUR_SOURCE_FINAL",
@@ -2123,6 +2123,31 @@
           "digest": "sha256:774d239cb434ec716270dc899dde9edf89bdc08a738f94410504057a316fd20b",
           "expired": false,
           "expires_at": "2026-12-24T19:46:27Z"
+        }
+      ]
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — урок отдельных описаний",
+      "run_id": 51423810371,
+      "job_id": 158898884918,
+      "marker": "URIA_ADAPTER_FINAL",
+      "schema": "uria_rgb64",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T19:54:26.8103660Z",
+      "optimizer_minutes": 0.6864850263833311,
+      "training_loop_minutes": null,
+      "steps": 600,
+      "test": "256 новых параметров, исходные 1 812 563 и декодер неизменны. 2 точных фото. Логиты старых запросов и16 реальных генераций побитово совпали. Слепой тест новых описаний: яблоко8/8 и чашка8/8, пары8/8, но требуемые новые признаки0/8 в обоих классах; строгий допуск не пройден.",
+      "decision": "Исходная Origin сохранена, адаптер не принят и не развёрнут",
+      "artifacts": [
+        {
+          "id": 17700937289,
+          "name": "Uria-RGB64-caption-adapter-candidate",
+          "digest": "sha256:103d338f79f34778e12702707bed29a9eb6285d447d8894b8999dc24b96ba763",
+          "expired": false,
+          "expires_at": "2026-12-24T19:54:27Z"
         }
       ]
     }
@@ -2308,7 +2333,7 @@
     },
     {
       "model": "Uria",
-      "version": "Residual codec native128 V1",
+      "version": "Synthesis Uria Origin — урок реконструкции",
       "status": "completed",
       "steps": 2700,
       "optimizer_seconds": null,
@@ -2339,7 +2364,7 @@
     },
     {
       "model": "Uria",
-      "version": "Latent local two-arm probe",
+      "version": "Synthesis Uria Origin — проверка латентного подхода",
       "status": "completed",
       "steps": 2400,
       "optimizer_seconds": 89.887,
@@ -2347,7 +2372,7 @@
     },
     {
       "model": "Uria",
-      "version": "RGB64 local sanity",
+      "version": "Synthesis Uria Origin — первый RGB64 урок",
       "status": "completed",
       "steps": 400,
       "optimizer_seconds": 35.09,
@@ -2355,7 +2380,7 @@
     },
     {
       "model": "Uria",
-      "version": "RGB64 local detail",
+      "version": "Synthesis Uria Origin — урок детализации",
       "status": "completed",
       "steps": 800,
       "optimizer_seconds": 67.88,
@@ -2363,7 +2388,7 @@
     },
     {
       "model": "Uria",
-      "version": "RGB64 local 14-source transfer",
+      "version": "Synthesis Uria Origin — урок 14 фотографий",
       "status": "completed",
       "steps": 2174,
       "optimizer_seconds": 240.05,
