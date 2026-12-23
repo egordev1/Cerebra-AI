@@ -16,26 +16,26 @@ jobs:
       - name: Compile app and test-only instrumentation APK
         run: |
           set -eu
-          mkdir classes dex testclasses testdex
+          mkdir classes dex testclasses testdex debug-manifest test-manifest
           BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | grep -E '/[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
           export PATH="$BT:$PATH"
           API="$ANDROID_HOME/platforms/android-35/android.jar"
           javac --release 8 -encoding UTF-8 -cp "$API" -d classes android/Guide.java android/OwnLumina.java android/OwnCredentials.java android/Chat.java android/AccountApi.java android/UriaClient.java
           d8 --min-api 26 --lib "$API" --output dex classes/dev/egor/cerebra/*.class
-          sed 's/<application /<application android:debuggable="true" /' android/AndroidManifest.xml > debug-manifest.xml
-          aapt package -f -M debug-manifest.xml -I "$API" -S android/res -F base.apk
+          sed 's/<application /<application android:debuggable="true" /' android/AndroidManifest.xml > debug-manifest/AndroidManifest.xml
+          aapt package -f -M debug-manifest/AndroidManifest.xml -I "$API" -S android/res -F base.apk
           (cd dex && zip ../base.apk classes.dex)
           zipalign -f 4 base.apk aligned.apk
           javac --release 8 -encoding UTF-8 -cp "$API:classes" -d testclasses android/qa/UriaUiSmoke.java
           d8 --min-api 26 --lib "$API" --classpath classes --output testdex testclasses/dev/egor/cerebra/*.class
-          cat > test-manifest.xml <<'XML'
+          cat > test-manifest/AndroidManifest.xml <<'XML'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.egor.cerebra.accounts.preview2.test">
           <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
           <application android:debuggable="true" />
           <instrumentation android:name="dev.egor.cerebra.UriaUiSmoke" android:targetPackage="dev.egor.cerebra.accounts.preview2" android:functionalTest="true" />
           </manifest>
           XML
-          aapt package -f -M test-manifest.xml -I "$API" -F test.apk
+          aapt package -f -M test-manifest/AndroidManifest.xml -I "$API" -F test.apk
           (cd testdex && zip ../test.apk classes.dex)
           zipalign -f 4 test.apk test-aligned.apk
           keytool -genkeypair -storetype PKCS12 -keystore test-sign.p12 -storepass fixture-test-only -keypass fixture-test-only -alias ui -keyalg RSA -keysize 2048 -validity 1 -dname "CN=Cerebra UI fixture"
