@@ -1045,7 +1045,7 @@
       "optimizer_minutes": null,
       "training_loop_minutes": null,
       "steps": null,
-      "test": "Этап 2 завершён: +16 597 обновлений, +255,0 мин; суммарно 57 862 шага / 510,0 мин / 115 724 экспозиции. Фигуры 13/16, фото класс+стиль fixed14/20 fresh3/10 (прокси), объекты13/15. Этап 3: точное восстановление SHA проверено, выполняется. Частичные метрики отдельно от завершённых версий.",
+      "test": "Этап 3 завершён: +20 364 обновления, +255,0 мин; суммарно 78 226 шагов / 765,0 мин / 156 452 экспозиции. Фигуры 13/16, heldout8/8; фото класс+стиль fixed16/20 fresh5/10 (прокси), объекты13/15 heldout2/4. Этап 4: проверка точного предыдущего состояния пройдена, обучение выполняется. Частичные метрики отдельно от завершённых версий.",
       "decision": "Ожидает проверки",
       "marker": "URIA_V14_SEGMENT",
       "schema": "uria_long",
@@ -1053,9 +1053,9 @@
         "planned_stages": 12,
         "plan_status": "completed",
         "plan_conclusion": "success",
-        "successful_stage_jobs": 2,
-        "verified_stage_reports": 2,
-        "active_stage": 3,
+        "successful_stage_jobs": 3,
+        "verified_stage_reports": 3,
+        "active_stage": 4,
         "stage_jobs": [
           {
             "number": 1,
@@ -1072,6 +1072,12 @@
           {
             "number": 3,
             "job_id": 158583308096,
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 4,
+            "job_id": 158770878544,
             "status": "in_progress",
             "conclusion": null
           }
@@ -1183,6 +1189,60 @@
           "exact_state_sha256": "f64fd6e131b07185d050e9c9c3f4c99d8c738021402b5aa54210b1154f95b347",
           "ema_checkpoint_sha256": "63edbf9064b59741bbb3299ee5dd38156493d6ab726d412893af7cc3ea9b0c26",
           "artifact_id": 17661959382
+        },
+        {
+          "stage": 3,
+          "segment_steps": 20364,
+          "global_steps": 78226,
+          "segment_train_seconds": 15300.080832870999,
+          "global_sample_exposures": 156452,
+          "photo_diagnostics": {
+            "fixed": {
+              "count": 20,
+              "style_ok": 20,
+              "style_and_class": 16
+            },
+            "fresh": {
+              "count": 10,
+              "style_ok": 9,
+              "style_and_class": 5
+            }
+          },
+          "shape_diagnostics": {
+            "all": {
+              "count": 16,
+              "color_ok": 16,
+              "position_ok": 16,
+              "shape_ok": 13,
+              "all_three": 13
+            },
+            "train-combo": {
+              "count": 8,
+              "color_ok": 8,
+              "position_ok": 8,
+              "shape_ok": 5,
+              "all_three": 5
+            },
+            "heldout-combo": {
+              "count": 8,
+              "color_ok": 8,
+              "position_ok": 8,
+              "shape_ok": 8,
+              "all_three": 8
+            }
+          },
+          "object_template_diagnostics": {
+            "count": 15,
+            "kind_position": 13,
+            "heldout_count": 4,
+            "heldout_both": 2
+          },
+          "job_id": 158583308096,
+          "final_utc": "2026-12-23T16:51:30.7347685Z",
+          "exact_state_sha256": "38e299c68ca668793a0670d6d33d60e68d20908e6a2490cbd1b60b4e0b0fafaf",
+          "ema_checkpoint_sha256": "f4af970ea649e7a0ae669e6d736e17e8f77d03d4a02127fb3b6f2ab3c312d951",
+          "artifact_id": 17685707590,
+          "successor_restore_check": "passed job158770878544 step6; live logs unavailable"
         }
       ],
       "artifacts": [
@@ -1199,6 +1259,13 @@
           "expired": false,
           "expires_at": "2026-12-26T12:30:01Z",
           "digest": "sha256:9e914297aeead6c7c43b4da73d4649884a70fb560672e4ace8fbbbcf64c2a7aa"
+        },
+        {
+          "id": 17685707590,
+          "name": "Uria-V14-stage-3-actual-images-report",
+          "expired": false,
+          "expires_at": "2026-12-26T16:51:37Z",
+          "digest": "sha256:1b01b0eaa9a6226b37858466819c54ce61a998d665a3be248211664ad3e1dc9f"
         }
       ]
     },
