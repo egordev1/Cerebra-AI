@@ -1,0 +1,74 @@
+name: Cerebra Render pilot disposable proof
+on:
+  push:
+    branches: [cerebra-render-accounts-pilot]
+    paths: ['.github/workflows/cerebra-render-pilot-proof.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    if: github.ref == 'refs/heads/cerebra-render-accounts-pilot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: cerebra_ci
+          POSTGRES_PASSWORD: local_fixture_only_not_a_secret
+          POSTGRES_DB: cerebra_test_pilot
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cerebra_ci -d cerebra_test_pilot"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      CEREBRA_PG_ADMIN_TEST_URL: postgresql://cerebra_ci:local_fixture_only_not_a_secret@127.0.0.1:5432/cerebra_test_pilot?sslmode=disable
+      CEREBRA_PG_TEST_URL: postgresql://cerebra_ci_app:dummy_fixture_app_not_secret@127.0.0.1:5432/cerebra_test_pilot?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned DB driver
+        working-directory: account_auth
+        run: python -m pip install -r requirements.txt
+      - name: Provision disposable schema and minimal app role
+        working-directory: account_auth
+        run: |
+          python - <<'PY'
+          import os,psycopg
+          from postgres_store import PostgresStore
+          admin=os.environ['CEREBRA_PG_ADMIN_TEST_URL']
+          app=os.environ['CEREBRA_PG_TEST_URL']
+          PostgresStore(admin,allow_local_test=True)
+          with psycopg.connect(admin,autocommit=True) as conn:
+              print('PostgreSQL:',conn.execute('SHOW server_version').fetchone()[0])
+              conn.execute("CREATE ROLE cerebra_ci_app LOGIN PASSWORD 'dummy_fixture_app_not_secret' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION")
+              for sql in ("GRANT CONNECT ON DATABASE cerebra_test_pilot TO cerebra_ci_app","GRANT USAGE ON SCHEMA public TO cerebra_ci_app","GRANT SELECT,INSERT,UPDATE ON TABLE public.accounts,public.tokens,public.rate_buckets TO cerebra_ci_app","GRANT SELECT,INSERT ON TABLE public.audit_events TO cerebra_ci_app","GRANT USAGE,SELECT ON SEQUENCE public.accounts_id_seq,public.audit_events_id_seq TO cerebra_ci_app"):
+                  conn.execute(sql)
+          try:
+              PostgresStore(admin,allow_local_test=True,initialize_schema=False,require_limited_role=True)
+              raise AssertionError('elevated role unexpectedly allowed')
+          except ValueError:
+              print('PASS elevated migration owner rejected')
+          PostgresStore(app,allow_local_test=True,initialize_schema=False,require_limited_role=True)
+          with psycopg.connect(app,autocommit=True) as conn:
+              try:
+                  conn.execute("CREATE TABLE public.forbidden_fixture(id int)")
+                  raise AssertionError('DDL succeeded')
+              except psycopg.errors.InsufficientPrivilege: print('PASS limited app role cannot perform schema DDL')
+          PY
+      - name: Real PG role plus HTTPS pilot and own-model synthetic gateway
+        working-directory: account_auth
+        run: python pilot_test.py
+      - name: Startup fail closed without Render and durable secret
+        working-directory: account_auth
+        run: |
+          if python render_pilot.py --staging; then exit 1; fi
+          echo PASS startup blocked without explicit configuration
