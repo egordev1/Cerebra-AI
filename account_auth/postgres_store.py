@@ -31,7 +31,7 @@ class CompatConnection:
             # Preserve public API's generic uniqueness error without exposing SQL/data.
             raise sqlite3.IntegrityError('database constraint') from None
 class PostgresStore(Store):
-    def __init__(self,dsn,*,allow_local_test=False,clock=time.time,ttl=3600,limit=60,window=60):
+    def __init__(self,dsn,*,allow_local_test=False,clock=time.time,ttl=3600,limit=60,window=60,initialize_schema=True,require_limited_role=False):
         if not dsn:raise ValueError('Durable database URL is required')
         import psycopg
         from psycopg.conninfo import conninfo_to_dict
@@ -46,11 +46,28 @@ class PostgresStore(Store):
             raise ValueError('Remote durable database requires Neon TLS verify-full')
         self._dsn=dsn;self._driver=psycopg;self._dict_row=dict_row;self.clock=clock;self.ttl=int(ttl);self.limit=int(limit);self.window=int(window)
         with self.db() as c:
-            for sql in SCHEMA:c.execute(sql)
+            if initialize_schema:
+                for sql in SCHEMA:c.execute(sql)
+            else:
+                # Public pilot has no DDL privilege. Existing migration must have been applied separately.
+                for table in ('accounts','tokens','audit_events','rate_buckets'):
+                    c.execute('SELECT * FROM public.'+table+' LIMIT 0')
+            if require_limited_role:
+                role=c.execute("SELECT rolsuper,rolcreaterole,rolcreatedb,rolreplication FROM pg_roles WHERE rolname=current_user").fetchone()
+                if not role or any(role.values()):raise ValueError('Pilot requires limited database role')
+                if c.execute("SELECT has_schema_privilege(current_user,'public','CREATE') AS allowed").fetchone()['allowed']:raise ValueError('Pilot role may not have schema CREATE')
+                if c.execute("SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='neon_superuser' AND pg_has_role(current_user,oid,'MEMBER')) AS allowed").fetchone()['allowed']:raise ValueError('Pilot role may not inherit Neon elevated role')
+                if c.execute("SELECT EXISTS(SELECT 1 FROM pg_class WHERE relnamespace='public'::regnamespace AND relname IN ('accounts','tokens','audit_events','rate_buckets') AND pg_has_role(current_user,relowner,'MEMBER')) AS allowed").fetchone()['allowed']:raise ValueError('Pilot role may not own account tables')
+                for table,privs in {'accounts':('SELECT','INSERT','UPDATE'),'tokens':('SELECT','INSERT','UPDATE'),'rate_buckets':('SELECT','INSERT','UPDATE'),'audit_events':('SELECT','INSERT')}.items():
+                    for privilege in privs:
+                        if not c.execute('SELECT has_table_privilege(current_user,?,?) AS allowed',('public.'+table,privilege)).fetchone()['allowed']:raise ValueError('Pilot role missing required table grant')
+                for seq in ('accounts_id_seq','audit_events_id_seq'):
+                    if not c.execute('SELECT has_sequence_privilege(current_user,?,?) AS allowed',('public.'+seq,'USAGE')).fetchone()['allowed']:raise ValueError('Pilot role missing sequence grant')
     @contextlib.contextmanager
     def db(self):
         c=self._driver.connect(self._dsn,row_factory=self._dict_row,connect_timeout=8)
         try:
+            c.execute("SET LOCAL search_path = public")
             c.execute("SET LOCAL statement_timeout = '8000ms'")
             c.execute("SET LOCAL lock_timeout = '5000ms'")
             c.execute('SELECT pg_advisory_xact_lock(%s)',(ADVISORY_LOCK,))
