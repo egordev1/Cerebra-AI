@@ -1,0 +1,190 @@
+"""Lexia V7: learned causal pointer mixture, copy-supervised training, raw code tests."""
+import argparse,collections,random,json,time,shutil,re
+from pathlib import Path
+import torch
+from torch.nn import functional as F
+from .model import Model
+from .tokenizer import ByteBPE,PAD
+from .train import model_hash,sha,encode_dialog,dialog_batch,score
+from .continue_training import atomic_json,collate
+from .v6_train import role_lm_row,role_batch,role_loss,answer_loss
+from .v8_train import pair_batch,pair_loss,pair_eval,anchor_loss
+from .expand20 import CONFIG20,PARAMS20
+from .lexia_train import evaluate,save
+from .lexia_v7_data import build_v7
+from .lexia_pointer import PointerModel,POINTER_PARAMS,transfer,transfer_check,supervised_copy_loss
+from .lexia_native import rec,param,RUT,ENT,LANGS,native_eval
+from .lexia_sandbox import evaluate_code
+V6_SHA="a03e04180c9e59274afb0451e3506473194a4a1bd49212a71ed92b724802475f"
+V6_WEIGHT_HASH="6da596f29270553700c54a8f0172a7a54267907bf82ea0e812182b524361f57f"
+def pair_rows(a,b,dev):
+    ret=[]
+    for lg in LANGS:
+        sa=param(a)[:4] if dev else param(a)[3:]
+        sb=param(b)[:4] if dev else param(b)[3:]
+        for x,y in zip(sa,sb):
+            ra=rec(lg,x,RUT[4] if dev else ENT[3],"audit","unseen_constant")
+            rb=rec(lg,y,RUT[4] if dev else ENT[3],"audit","unseen_constant")
+            ret.append(([(ra["prompt"],ra["answer"])],[(rb["prompt"],rb["answer"])]))
+    return ret
+def focused_row(tok,r):
+    answer=r["answer"].strip();row=encode_dialog(tok,[(r["prompt"],answer)])
+    if not row:return None
+    ids=tok.encode(answer);raw=answer.encode("utf-8")
+    if b"".join(tok.bytes[i] for i in ids)!=raw:raise ValueError("Tokenizer reconstruction mismatch")
+    # Byte-accurate span labels; ASCII code/identifiers and numeral copy targets.
+    spans=[];sig=answer.find("{")
+    if sig>=0:spans.append((0,len(answer[:sig].encode()),1.75,"signature"))
+    for m in re.finditer(r"\d+",answer):
+        lo=len(answer[:m.start()].encode());hi=len(answer[:m.end()].encode())
+        spans.append((lo,hi,3.5,"literal"));spans.append((hi-1,hi,5.0,"last_digit"))
+    names=r.get("args",[])
+    if names:
+        for m in re.finditer(r"\b(?:"+"|".join(re.escape(n) for n in names)+r")\b",answer):
+            spans.append((len(answer[:m.start()].encode()),len(answer[:m.end()].encode()),3.0,"identifier"))
+    for m in re.finditer(r"[+*/%<>=!&|?:-]+|[(){};,]",answer):
+        spans.append((len(answer[:m.start()].encode()),len(answer[:m.end()].encode()),2.25,"operator"))
+    weights=[];offset=0
+    for i in ids:
+        end=offset+len(tok.bytes[i]);weights.append(max([1.0]+[v for lo,hi,v,tag in spans if lo<end and hi>offset]));offset=end
+    weights.append(1.75) # END is also a target, never omit a digit or semicolon.
+    if r.get("kind")=="copy":weights=[max(v,3.) for v in weights]
+    x,y=row;prefix=len(y)-len(weights);assert prefix>=0 and all(z==PAD for z in y[:prefix])
+    return x,y,[0.]*prefix+weights
+def focused_batch(rows,rng,n=4):
+    rr=[rng.choice(rows) for _ in range(n)]
+    x,y=collate([(r[0],r[1]) for r in rr]);w=torch.nn.utils.rnn.pad_sequence([torch.tensor(r[2],dtype=torch.float32) for r in rr],batch_first=True,padding_value=0)
+    return x,y,w
+def focused_loss(m,x,y,w):
+    nll=F.cross_entropy(m(x).transpose(1,2),y,ignore_index=PAD,reduction="none")
+    return ((nll*w).sum(1)/w.sum(1).clamp(min=1)).mean()
+def diagnostic(rec):
+    rows=[]
+    for r in rec["rows"]:
+        if r["language"]=="python":continue
+        want=r["expected_code"];got=r["raw"]
+        sn=lambda s:re.sub(r"\s+","",s.split("{",1)[0]) if "{" in s else ""
+        exp=re.findall(r"\d+",want);actual=re.findall(r"\d+",got)
+        rows.append(dict(language=r["language"],prompt=r["prompt"],signature_exact=bool(sn(got) and sn(got)==sn(want)),
+                         has_literal=bool(exp),literal_sequence_exact=bool(exp and exp==actual),expected_literals=exp,generated_literals=actual))
+    return dict(signature_exact=sum(x["signature_exact"] for x in rows),signature_total=len(rows),
+                literal_sequence_exact=sum(x["literal_sequence_exact"] for x in rows),literal_total=sum(x["has_literal"] for x in rows),rows=rows)
+def main():
+    p=argparse.ArgumentParser();p.add_argument("--previous",required=True);p.add_argument("--out",required=True)
+    p.add_argument("--min-seconds",type=float,default=1200);p.add_argument("--max-seconds",type=float,default=1500)
+    p.add_argument("--max-steps",type=int,default=10000);p.add_argument("--eval-every",type=int,default=900)
+    p.add_argument("--threads",type=int,default=2);p.add_argument("--smoke",action="store_true")
+    args=p.parse_args()
+    if not args.smoke and (args.min_seconds<1200 or args.max_seconds>1650 or not 300<=args.eval_every<=1000):raise ValueError("Production duration/validation bounds")
+    if args.max_seconds<args.min_seconds or args.max_steps>15000:raise ValueError("Invalid bounds")
+    torch.manual_seed(322);torch.set_num_threads(args.threads);torch.use_deterministic_algorithms(True,warn_only=True)
+    prev=Path(args.previous).resolve();out=Path(args.out).resolve()
+    if prev==out or out.exists() and any(out.iterdir()):raise ValueError("Use separate output directory")
+    out.mkdir(parents=True,exist_ok=True)
+    source=prev/"lexia20-v6-candidate.pt";assert sha(source)==V6_SHA
+    th=sha(prev/"tokenizer.json");tok=ByteBPE.load(prev/"tokenizer.json");shutil.copy2(prev/"tokenizer.json",out/"tokenizer.json")
+    ck=torch.load(source,map_location="cpu",weights_only=True);assert ck["format"]=="lexia20m-v1" and ck["config"]==CONFIG20 and ck["steps"]==9320
+    m=Model(CONFIG20);m.load_state_dict(ck["weights"]);assert model_hash(m)==V6_WEIGHT_HASH and sum(z.numel() for z in m.parameters())==PARAMS20
+    anchor=Model(CONFIG20);anchor.load_state_dict(ck["weights"]);anchor.eval();anchor.requires_grad_(False);del ck
+    m=transfer(anchor);transfer_report=transfer_check(anchor,m);atomic_json(out/"pointer-transfer.json",transfer_report);print("LEXIA_POINTER_TRANSFER",json.dumps(transfer_report),flush=True)
+    old,new,copies,od,oa,nd,na=build_v7()
+    for name,value in [("train-replay",old),("train-compositional",new),("train-exact-copy",copies),("frozen-dev",od),("frozen-audit-stronger",oa),("fresh-dev",nd),("fresh-audit",na)]:
+        atomic_json(out/(name+".json"),value)
+    pdev=pair_rows(1307,1919,True);paudit=pair_rows(2401,2203,False)
+    # Verify stronger heldout reference Python/C++ tests. C# actual compile/execute
+    # infrastructure can be unavailable and is explicitly logged, never faked.
+    for lg in LANGS:
+        try:
+            rows=[r for r in od+oa+nd+na if r["lang"]==lg];result=native_eval([(r["answer"],r) for r in rows],lg,allow_missing=(lg=="csharp"))
+            if lg=="cpp":assert all(r["passed"] for r in result)
+            print("LEXIA_V7_NATIVE_REFERENCE",lg,len(result),sum(r["passed"] for r in result),flush=True)
+        except Exception as e:
+            if lg=="cpp":raise
+            print("LEXIA_V7_CSHARP_INFRA_UNAVAILABLE",repr(e),flush=True)
+    for r in od+oa:
+        if r["lang"]=="python":assert evaluate_code(r["answer"],r["tests"])["passed"]
+    py=next(r for r in oa if r["family"]=="string_prefix" and "59" in r["answer"])
+    assert not evaluate_code("def solve(s):\n    return s[:500:]",py["tests"])["passed"]
+    rows_eval=nd+od
+    if args.smoke:rows_eval=nd[:1]+od[:1]
+    drows=[encode_dialog(tok,[(r["prompt"],r["answer"])]) for r in rows_eval]
+    d_eval=[dialog_batch(drows,random.Random(322+i),4) for i in range(24)]
+    def metric(mdl,final=False):
+        a,b=(oa,na) if final else (od,nd)
+        if args.smoke:a=a[:1];b=b[:1]
+        frozen=evaluate(mdl,tok,a,allow_missing=args.smoke);fresh_eval=evaluate(mdl,tok,b,allow_missing=args.smoke)
+        return dict(frozen=frozen,fresh=fresh_eval,copy_diagnostic=diagnostic(fresh_eval),frozen_copy_diagnostic=diagnostic(frozen),
+                    pairs=pair_eval(mdl,tok,paudit if final else pdev),nll=score(mdl,d_eval),weights_hash=model_hash(mdl))
+    base_dev=metric(anchor);base_audit=metric(anchor,True)
+    atomic_json(out/"baseline-dev.json",base_dev);atomic_json(out/"baseline-audit.json",base_audit);print("LEXIA_V7_BASELINE",json.dumps(base_audit,ensure_ascii=False),flush=True)
+    bins=collections.defaultdict(list);fresh=collections.defaultdict(list);role=collections.defaultdict(list)
+    for r in old:
+        row=encode_dialog(tok,[(r["prompt"],r["answer"])])
+        if row:bins[r["lang"]].append(row)
+    for r in new:
+        row=encode_dialog(tok,[(r["prompt"],r["answer"])])
+        if row:fresh[r["lang"]].append(row)
+        rr=role_lm_row(tok,[(r["prompt"],r["answer"])])
+        if rr:role[r["lang"]].append(rr)
+    focused_new=collections.defaultdict(list);focused_old=collections.defaultdict(list);focused_copy=collections.defaultdict(list)
+    for r in new:
+        z=focused_row(tok,r)
+        if z:focused_new[r["lang"]].append(z)
+    for r in old:
+        if r["lang"] in LANGS:
+            z=focused_row(tok,r)
+            if z:focused_old[r["lang"]].append(z)
+    for r in copies:
+        z=focused_row(tok,r)
+        if z:focused_copy[r["lang"]].append(z)
+    assert all(focused_new[lg] and focused_old[lg] and focused_copy[lg] for lg in LANGS)
+    tokenization={k:[dict(id=i,bytes=tok.bytes[i].decode("utf-8",errors="replace")) for i in tok.encode(k)] for k in ("131","233","523","521","509","left","right","velocity")}
+    atomic_json(out/"tokenization.json",tokenization);print("LEXIA_V7_TOKENIZATION",json.dumps(tokenization),flush=True)
+    base_params=[];pointer_params=[]
+    for name,p in m.named_parameters():
+        (pointer_params if name.startswith("copy_") else base_params).append(p)
+    for p in base_params:p.requires_grad_(False)
+    opt=torch.optim.AdamW([{"params":pointer_params,"lr":3e-4},{"params":base_params,"lr":0.0}]);rng=random.Random(707);steps=0;active=0.;curve=[];counts=collections.Counter();best=None;rank=None;copy_targets=0
+    def save_pointer(path,m,opt,metadata):
+        tmp=path.with_suffix(".tmp")
+        torch.save(dict(format="lexia20m-pointer-v1",weights=m.state_dict(),optimizer=opt.state_dict(),config=CONFIG20,pointer_dim=64,parameters=POINTER_PARAMS,**metadata),tmp)
+        tmp.replace(path)
+    def meta():return dict(phase="coding",model="Synthesis Lexia V7",steps=9320+steps,tokens=sum(counts.values()),tokenizer_sha256=th,source_lexia_v6_sha=V6_WEIGHT_HASH,actual_optimizer_seconds=active)
+    def native_pass(r):return sum(r["by_language"][l]["passed"] for l in LANGS)
+    def native_compile(r):return sum(r["by_language"][l]["compiled"] for l in LANGS)
+    while active<args.min_seconds and active<args.max_seconds and steps<args.max_steps:
+        m.train();st=time.monotonic();opt.zero_grad(set_to_none=True)
+        warm=active<min(180,args.min_seconds*.15)
+        if not warm:
+            for p in base_params:p.requires_grad_(True)
+        decay=.35+.65*max(0.,1-active/max(1,args.min_seconds))
+        opt.param_groups[0]["lr"]=3e-4*decay
+        opt.param_groups[1]["lr"]=0.0 if warm else 2e-5*decay
+        cycle=steps%10
+        if cycle in (0,1,3,5,7):
+            lg=rng.choice(list(LANGS));x,y,w=focused_batch(focused_new[lg],rng);obj,stat=supervised_copy_loss(m,x,y,w);copy_targets+=stat["positive"];cat=lg+"_focused_new"
+        elif cycle in (2,6):
+            lg=rng.choice(list(LANGS));x,y,w=focused_batch(focused_old[lg],rng);obj,stat=supervised_copy_loss(m,x,y,w);copy_targets+=stat["positive"];cat=lg+"_focused_replay"
+        elif cycle==8:
+            lg=rng.choice(list(LANGS));x,y,w=focused_batch(focused_copy[lg],rng);obj,stat=supervised_copy_loss(m,x,y,w);copy_targets+=stat["positive"];cat=lg+"_exact_copy"
+        else:
+            lg=rng.choices(["csharp","cpp","python"],weights=[45,40,15],k=1)[0];x,y=collate([rng.choice(bins[lg]) for _ in range(4)]);obj=anchor_loss(m,anchor,x,y);cat=lg+"_anchor_replay"
+        obj.backward();torch.nn.utils.clip_grad_norm_(m.parameters(),1,error_if_nonfinite=True);opt.step()
+        steps+=1;active+=time.monotonic()-st;counts[cat]+=int((y!=PAD).sum())
+        if steps%100==0:print("LEXIA_V7_STEP",steps,"actual_optimizer_seconds",round(active,2),"loss",round(float(obj.detach()),4),"supervised_copy_targets",copy_targets,flush=True)
+        if steps%args.eval_every==0 or active>=args.min_seconds or steps>=args.max_steps:
+            ev=metric(m);ev.update(step=steps,actual_optimizer_seconds=active)
+            curve.append(ev);atomic_json(out/"intermediate.json",curve);print("LEXIA_V7_DEV",json.dumps(ev,ensure_ascii=False),flush=True)
+            # Select on dev only; first require no loss of native dev successes if possible.
+            key=(native_pass(ev["frozen"])>=native_pass(base_dev["frozen"]),native_pass(ev["fresh"]),ev["fresh"]["by_kind"]["unseen_family"]["passed"],ev["copy_diagnostic"]["signature_exact"],ev["copy_diagnostic"]["literal_sequence_exact"],native_pass(ev["frozen"]),-ev["nll"])
+            if rank is None or key>rank:rank=key;best=steps;save_pointer(out/"lexia20-v7-candidate.pt",m,opt,meta())
+    save_pointer(out/"lexia20-v7-last.pt",m,opt,meta())
+    ck=torch.load(out/"lexia20-v7-candidate.pt",map_location="cpu",weights_only=True);assert ck["format"]=="lexia20m-pointer-v1";m.load_state_dict(ck["weights"])
+    test=metric(m,True)
+    gates=dict(frozen_native_no_regression=native_pass(test["frozen"])>=native_pass(base_audit["frozen"]),fresh_native_gain=native_pass(test["fresh"])>native_pass(base_audit["fresh"]),pair_ranking_preserved=test["pairs"]["both"]>=base_audit["pairs"]["both"],novel_family_gain=test["fresh"]["by_kind"]["unseen_family"]["passed"]>base_audit["fresh"]["by_kind"]["unseen_family"]["passed"],csharp_compile_no_regression=test["frozen"]["by_language"]["csharp"]["compiled"]>=base_audit["frozen"]["by_language"]["csharp"]["compiled"],actual_20m=active>=1200)
+    report=dict(model="Synthesis Lexia V7",parameters=POINTER_PARAMS,architecture="own learned causal pointer mixture",transfer=transfer_report,supervised_copy_targets=copy_targets,config=CONFIG20,source_v6_weights_sha=V6_WEIGHT_HASH,source_checkpoint_sha=V6_SHA,
+        tokenizer_sha256=th,replay_examples=len(old),composition_examples=len(new),exact_copy_tasks=len(copies),tokenization=tokenization,train_tokens=dict(counts),
+        actual_optimizer_seconds=active,actual_optimizer_minutes=active/60,updates=steps,selected_dev_step=best,
+        baseline=base_audit,heldout=test,gates=gates,decision="candidate improved for review only" if all(gates.values()) else "V6 diagnostic retained; V7 candidate not promoted",weights_hash=model_hash(m),smoke=args.smoke,no_deployment=True)
+    atomic_json(out/"report.json",report);print("LEXIA_V7_FINAL_REPORT",json.dumps(report,ensure_ascii=False),flush=True)
+if __name__=="__main__":main()
