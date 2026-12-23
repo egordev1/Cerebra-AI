@@ -1,0 +1,88 @@
+name: Synthesis Uria · V24 native128 dual native teacher
+on:
+  push:
+    branches: [synthesis-uria-v24-dual]
+    paths: ['.github/workflows/uria-v24.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: uria-v24-short
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51187561041
+          name: Uria-V8-native64-equivariance-candidate-fp16
+          path: uria-v8
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51217424883
+          name: Uria-V12-native64-robust-candidate-fp16
+          path: uria-v12
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51308841959
+          name: Uria-V22-native128-best-and-final-fp16
+          path: uria-v22
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51328539237
+          name: Uria-V23-native128-best-and-final-fp16
+          path: uria-v23
+      - name: Verify own verified checkpoints
+        run: |
+          echo '01906019d9fd31cccce89d496926383379ad5e9b3474f582d35c255992ebfab4  uria-v8/uria-20m-v8-equivariance-fp16.pt' | sha256sum -c
+          echo '896939d042296f84edee7cf9d6a6415ca8ebdb6c1075a53dccc52a474541a3cd  uria-v12/uria-21m-v12-robust-fp16.pt' | sha256sum -c
+          echo '56040a3afe464a3bdc7df088a5abfedb459d1ee5efb16bf034a6d4d87b31b60e  uria-v22/uria-21m-v22-best-dev-fp16.pt' | sha256sum -c
+          echo 'f642a0f91322a2438a6c917868afa39c02a6301ab01bfd46b59528b0d9c57fe5  uria-v23/uria-21m-v23-best-dev-fp16.pt' | sha256sum -c
+          nproc
+      - name: Install CPU-only framework
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6 pillow==11.3.0 cairosvg==2.8.2
+      - name: Acquire exact licensed artwork
+        run: python uria/icon_data.py --out icon-data --expected uria/icon-source-manifest-v15.json
+      - name: Train one bounded native128 structure experiment
+        run: |
+          python uria/dual_v24.py --parent-kind v22 --parent uria-v22/uria-21m-v22-best-dev-fp16.pt --v23 uria-v23/uria-21m-v23-best-dev-fp16.pt --v8 uria-v8/uria-20m-v8-equivariance-fp16.pt --v12 uria-v12/uria-21m-v12-robust-fp16.pt --icons icon-data --out uria-v24-output --steps 3000 --train-seconds 2100 --threads 4 --train-only
+          cp uria/ICON-SOURCES-LICENSES.txt uria/icon-source-manifest-v15.json uria-v24-output/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Uria-V24-native128-best-and-final-fp16
+          path: |
+            uria-v24-output/*.pt
+            uria-v24-output/training-complete.json
+            uria-v24-output/ICON-SOURCES-LICENSES.txt
+            uria-v24-output/icon-source-manifest-v15.json
+          retention-days: 1
+          if-no-files-found: warn
+      - name: Fixed 128px evaluation only after checkpoint backup (25min independent cap)
+        run: timeout --signal=TERM --kill-after=20s 1500 python uria/evaluate_v24.py --out uria-v24-output --v8 uria-v8/uria-20m-v8-equivariance-fp16.pt --threads 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Uria-V24-native128-raw-samples
+          path: |
+            uria-v24-output/*.png
+            uria-v24-output/*.json
+            uria-v24-output/ICON-SOURCES-LICENSES.txt
+          retention-days: 7
+          if-no-files-found: warn
