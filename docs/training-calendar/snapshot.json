@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T20:06:32Z",
+  "as_of_utc": "2026-12-23T21:34:30Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -2173,6 +2173,56 @@
           "digest": "sha256:77c5dbd72435cba1739e992bedbf96ff0ebb80ccc6f9ee292f6f1b4e750141b2",
           "expired": false,
           "expires_at": "2026-12-24T20:06:31Z"
+        }
+      ]
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — урок фото с поворотной платформы",
+      "run_id": 51438946762,
+      "job_id": 158950965426,
+      "marker": "ORIGIN_MATCHED_FINAL",
+      "schema": "uria_matched",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T21:15:38.2287129Z",
+      "optimizer_minutes": 3.3219035649166666,
+      "training_loop_minutes": null,
+      "steps": 1200,
+      "test": "Два собственных RGB64 рукава с нуля, по600 обновлений и одинаковые 600 входов; 20 train и8 DEV точных публичных источников. A против B с coarse RGB/границами: DEV известный шум кресло0,2370/0,2322, лампа0,10267/0,10322. Слепая свободная генерация0/32, оба рукава0/16. Строгий допуск не пройден; второй набор seed не запускался.",
+      "decision": "Оригинальная Origin сохранена, кандидаты не приняты",
+      "artifacts": [
+        {
+          "id": 17708970008,
+          "name": "Synthesis-Uria-Origin-matched-objective",
+          "digest": "sha256:a6226008dae60408be2ff397c67ab4f1f78d188cde66b0a45e26d6eed65b815b",
+          "expired": false,
+          "expires_at": "2026-12-24T21:15:38Z"
+        }
+      ]
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — урок баланса объекта и фона",
+      "run_id": 51442811307,
+      "job_id": 158964283987,
+      "marker": "ORIGIN_FOREGROUND_FINAL",
+      "schema": "uria_foreground",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T21:34:28.6185011Z",
+      "optimizer_minutes": 1.627549091216669,
+      "training_loop_minutes": null,
+      "steps": 600,
+      "test": "Только новый B: 600 шагов, все600 хешей входов и инициализация равны архивному A; A повторно не обучался, декодер неизменен. Фон лампы: доля небелого объекта3,27%→13,30%, 8/8 в диагностическом диапазоне. Слепая свободная генерация0/32, оба метода0/16. Строгий допуск не пройден, второй набор seed не запускался.",
+      "decision": "Исходная Origin сохранена, метод не принят, без развёртывания",
+      "artifacts": [
+        {
+          "id": 17709216348,
+          "name": "Synthesis-Uria-Origin-foreground-balance",
+          "digest": "sha256:3515cde529ce529ade9e3b52c70776b4b535ec92bc914c9b90c21caf7adc40f3",
+          "expired": false,
+          "expires_at": "2026-12-24T21:34:29Z"
         }
       ]
     }

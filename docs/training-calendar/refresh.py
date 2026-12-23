@@ -9,7 +9,7 @@ HERE=pathlib.Path(__file__).resolve().parent
 REPO="egordev1/Cerebra-AI"
 MODEL=("Lumina","Uria","Lexia")
 TZ=dt.timezone(dt.timedelta(hours=3))
-SCHEMAS={"lumina","lumina_v6","lumina_v1","uria","lexia","uria_long","lexia_long","uria_ae","uria_rgb64"}
+SCHEMAS={"lumina","lumina_v6","lumina_v1","uria","lexia","uria_long","lexia_long","uria_ae","uria_rgb64","uria_matched","uria_foreground"}
 BASE=f"https://github.com/{REPO}"
 COLORS={"Lumina":"#69e7bb","Uria":"#e6b3ff","Lexia":"#80baff"}
 def num(v):
@@ -84,6 +84,16 @@ def update_from_log(row,log):
             a=metric_fraction(d.get(k),"all_three","count")
             if a:gain.append(label+" "+a)
         test="; ".join(gain);decision="Экспериментальная версия, не автоматически развёрнута"
+    elif s=="uria_foreground":
+        sec=num(q.get("optimizer_seconds_new"))
+        row["optimizer_minutes"]=sec/60 if sec is not None else None
+        row["steps"]=num(q.get("steps_new"))
+        test="Только новый B, контроль A архивный; отдельная визуальная оценка";decision="Эксперимент, не развёрнут"
+    elif s=="uria_matched":
+        secs=q.get("optimizer_seconds",[])
+        row["optimizer_minutes"]=sum(secs)/60 if len(secs)==2 and all(num(x) is not None for x in secs) else None
+        n=num(q.get("steps_per_arm"));row["steps"]=2*n if n is not None else None
+        test="Два сопоставимых рукава; оценка отдельно";decision="Эксперимент, не развёрнут"
     elif s in ("uria_ae","uria_rgb64"):
         sec=num(q.get("optimizer_seconds"))
         row["optimizer_minutes"]=sec/60 if sec is not None else None
