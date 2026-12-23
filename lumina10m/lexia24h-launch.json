@@ -1,0 +1,21 @@
+{
+  "model": "Lexia 24h Experimental",
+  "approved_long_experiment": true,
+  "wall_hours": 24,
+  "wall_start": "GitHub run.created_at",
+  "parent": "V8",
+  "parent_checkpoint_sha": "aad5b5e47c3303a2df466b74eb43eddd501c859c58af4fbd403f3cb0a3e7242c",
+  "parameters": 20010881,
+  "deployment": false,
+  "free_standard_cpu_only": true,
+  "sequential_segments_at_most": 6,
+  "max_stage_minutes": 300,
+  "resume": "FP32 model+optimizer+all RNG exact, one rolling exact cache+backup, stage reports/best weights",
+  "smoke": {
+    "exact_resume_2_threads": true,
+    "exact_resume_4_threads": true,
+    "uninterrupted_resumed_weights_sha": "18f5c824e27ddd4c13f8b8a8c4edc307d38b7865c45875678d6a9c00f41c35a8",
+    "uninterrupted_resumed_optimizer_sha": "e6a88d079efcc586f859f6b7903c4416a41643948f72f0df884bcb144e9f76c4",
+    "uninterrupted_resumed_rng_sha": "f6ebe54526d57e5c44a0a59d21bedc5a0033d71c1a3109f3544b2a030a3896fe"
+  }
+}
