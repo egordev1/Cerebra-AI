@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T12:09:31.192Z",
+  "as_of_utc": "2026-12-23T12:48:08.891564Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -1045,7 +1045,7 @@
       "optimizer_minutes": null,
       "training_loop_minutes": null,
       "steps": null,
-      "test": "Этап 1 завершён и проверен: +41 265 обновлений, +255,0 мин цикла, 82 530 экспозиций; фигуры 16/16, фото класс+стиль fixed17/20 fresh4/10 (прокси). Этап 2: точный cache SHA проверен, выполняется. Эти частичные метрики отдельно, не в сумме завершённых версий.",
+      "test": "Этап 2 завершён: +16 597 обновлений, +255,0 мин; суммарно 57 862 шага / 510,0 мин / 115 724 экспозиции. Фигуры 13/16, фото класс+стиль fixed14/20 fresh3/10 (прокси), объекты13/15. Этап 3: точное восстановление SHA проверено, выполняется. Частичные метрики отдельно от завершённых версий.",
       "decision": "Ожидает проверки",
       "marker": "URIA_V14_SEGMENT",
       "schema": "uria_long",
@@ -1053,9 +1053,9 @@
         "planned_stages": 12,
         "plan_status": "completed",
         "plan_conclusion": "success",
-        "successful_stage_jobs": 1,
-        "verified_stage_reports": 1,
-        "active_stage": 2,
+        "successful_stage_jobs": 2,
+        "verified_stage_reports": 2,
+        "active_stage": 3,
         "stage_jobs": [
           {
             "number": 1,
@@ -1066,6 +1066,12 @@
           {
             "number": 2,
             "job_id": 158414744547,
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 3,
+            "job_id": 158583308096,
             "status": "in_progress",
             "conclusion": null
           }
@@ -1124,6 +1130,59 @@
             "heldout_count": 4,
             "heldout_both": 1
           }
+        },
+        {
+          "stage": 2,
+          "segment_steps": 16597,
+          "global_steps": 57862,
+          "segment_train_seconds": 15300.660076422999,
+          "global_sample_exposures": 115724,
+          "photo_diagnostics": {
+            "fixed": {
+              "count": 20,
+              "style_ok": 20,
+              "style_and_class": 14
+            },
+            "fresh": {
+              "count": 10,
+              "style_ok": 9,
+              "style_and_class": 3
+            }
+          },
+          "shape_diagnostics": {
+            "all": {
+              "count": 16,
+              "color_ok": 16,
+              "position_ok": 16,
+              "shape_ok": 13,
+              "all_three": 13
+            },
+            "train-combo": {
+              "count": 8,
+              "color_ok": 8,
+              "position_ok": 8,
+              "shape_ok": 7,
+              "all_three": 7
+            },
+            "heldout-combo": {
+              "count": 8,
+              "color_ok": 8,
+              "position_ok": 8,
+              "shape_ok": 6,
+              "all_three": 6
+            }
+          },
+          "object_template_diagnostics": {
+            "count": 15,
+            "kind_position": 13,
+            "heldout_count": 4,
+            "heldout_both": 2
+          },
+          "job_id": 158414744547,
+          "final_utc": "2026-12-23T12:29:57.3992307Z",
+          "exact_state_sha256": "f64fd6e131b07185d050e9c9c3f4c99d8c738021402b5aa54210b1154f95b347",
+          "ema_checkpoint_sha256": "63edbf9064b59741bbb3299ee5dd38156493d6ab726d412893af7cc3ea9b0c26",
+          "artifact_id": 17661959382
         }
       ],
       "artifacts": [
@@ -1133,6 +1192,13 @@
           "expired": false,
           "expires_at": "2026-12-26T08:07:16Z",
           "digest": "sha256:08cafd8195c971964981ccddfba2f6b9f079a9bb71a0148a92d491234bd04362"
+        },
+        {
+          "id": 17661959382,
+          "name": "Uria-V14-stage-2-actual-images-report",
+          "expired": false,
+          "expires_at": "2026-12-26T12:30:01Z",
+          "digest": "sha256:9e914297aeead6c7c43b4da73d4649884a70fb560672e4ace8fbbbcf64c2a7aa"
         }
       ]
     },
