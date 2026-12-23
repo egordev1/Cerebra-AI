@@ -1,10 +1,10 @@
 """Pilot integration. Simulated trusted edge headers + real local HTTP; no Render deployment."""
-import argparse,contextlib,json,os,secrets,tempfile,threading,urllib.request,urllib.error,urllib.parse
+import argparse,contextlib,json,os,re,secrets,tempfile,threading,urllib.request,urllib.error,urllib.parse
 from pathlib import Path
 from auth_server import Store,BoundedHTTPServer
 from postgres_store import PostgresStore
 from model_gateway import Gateway,Endpoint,valid_png32
-from render_pilot import config,pilot_handler
+from render_pilot import config,pilot_handler,SetupCSRF,CSRF_TTL
 from stub_upstream import StubState,make_server,LUMINA_REV,URIA_REV
 BASE='https://cerebra-pilot-fixture.onrender.com';HOST=BASE[8:];checks=[]
 def check(name,v):
@@ -13,10 +13,12 @@ def check(name,v):
 @contextlib.contextmanager
 def running(store,activation,gateway=None):
  server=BoundedHTTPServer(('127.0.0.1',0),pilot_handler(store,BASE,HOST,activation,gateway,True));t=threading.Thread(target=server.serve_forever,daemon=True);t.start()
- def req(method,path,body=None,token=None,edge=True,origin=None,form=False):
+ def req(method,path,body=None,token=None,edge=True,origin=None,form=False,cookie=None,fetch_site=None):
   headers={'Host':HOST,'X-Forwarded-Proto':'https'} if edge else {}
   if token:headers['Authorization']='Bearer '+token
   if origin:headers['Origin']=origin
+  if cookie:headers['Cookie']=cookie
+  if fetch_site:headers['Sec-Fetch-Site']=fetch_site
   data=None
   if body is not None:
    data=(urllib.parse.urlencode(body) if form else json.dumps(body)).encode();headers['Content-Type']='application/x-www-form-urlencoded' if form else 'application/json'
@@ -37,6 +39,10 @@ def main():
   try:config({**sample,**edit});raise AssertionError('unsafe startup config accepted')
   except ValueError:pass
  check('missing DB, fake public host, HTTP and public stub rejected',True)
+ clock=[1000];manager=SetupCSRF(activation,lambda:clock[0]);nonce,cookie=manager.issue()
+ check('nonce bound to cookie; forged cookie denied',not manager.consume(nonce,secrets.token_urlsafe(32)))
+ check('nonce single-use',manager.consume(nonce,cookie) and not manager.consume(nonce,cookie))
+ nonce,cookie=manager.issue();clock[0]+=CSRF_TTL;check('nonce expires at TTL',not manager.consume(nonce,cookie))
  with tempfile.TemporaryDirectory() as tmp:
   if a.sqlite_test:store=Store(Path(tmp)/'test.sqlite',limit=3,window=3600)
   else:
@@ -49,12 +55,19 @@ def main():
    check('health safe for private platform probe',req('GET','/health',edge=False)[1]['mode']=='render_accounts_pilot')
    check('public auth rejects untrusted proxy/HTTP',req('POST','/auth/register',{'username':'dummy','password':pw},edge=False)[0]==403)
    check('Elif reserved case independent before setup',req('POST','/auth/register',{'username':'eLiF','password':pw})[0]==409)
-   s,body,h=req('GET','/owner/setup');check('setup form no secret and security headers',s==200 and activation.encode() not in body and h.get('Strict-Transport-Security') and h.get('X-Frame-Options')=='DENY')
-   body={'activation':activation,'password':pw}
-   check('cross origin form rejected',req('POST','/owner/setup',body,origin='https://bad.example',form=True)[0]==403)
-   check('wrong activation rejected',req('POST','/owner/setup',{'activation':secrets.token_urlsafe(36),'password':pw},origin=BASE,form=True)[0]==403)
-   s,body_out,h=req('POST','/owner/setup',body,origin=BASE,form=True);check('owner created one time with no secret echo',s==201 and pw.encode() not in body_out and activation.encode() not in body_out)
-   check('setup closed afterward, replay rejected',req('GET','/owner/setup')[0]==404 and req('POST','/owner/setup',body,origin=BASE,form=True)[0]==404)
+   def form_context():
+    s,html,h=req('GET','/owner/setup');assert s==200;nonce=re.search(rb'name="csrf" value="([A-Za-z0-9._-]+)"',html).group(1).decode();cookie=h['Set-Cookie'].split(';')[0]
+    return html,h,{'activation':activation,'password':pw,'csrf':nonce},cookie
+   html,h,body,cookie=form_context();check('setup form no secret and security headers',activation.encode() not in html and h.get('Strict-Transport-Security') and h.get('X-Frame-Options')=='DENY' and all(x in h['Set-Cookie'] for x in ('Secure','HttpOnly','SameSite=Strict')))
+   check('cross origin form rejected with otherwise valid cookie and nonce',req('POST','/owner/setup',body,origin='https://bad.example',form=True,cookie=cookie)[0]==403)
+   check('null Origin denied with valid token',req('POST','/owner/setup',body,origin='null',form=True,cookie=cookie)[0]==403)
+   check('cross-site Fetch Metadata denied even missing Origin',req('POST','/owner/setup',body,form=True,cookie=cookie,fetch_site='cross-site')[0]==403)
+   check('bare missing-Origin POST rejected without cookie',req('POST','/owner/setup',body,form=True)[0]==403)
+   check('wrong activation rejected with valid form',req('POST','/owner/setup',{**body,'activation':secrets.token_urlsafe(36)},origin=BASE,form=True,cookie=cookie)[0]==403)
+   check('nonce replay rejected before owner exists',req('POST','/owner/setup',body,form=True,cookie=cookie)[0]==403)
+   html,h,body,cookie=form_context()
+   s,body_out,h=req('POST','/owner/setup',body,form=True,cookie=cookie);check('origin-absent legitimate form creates owner with no secret echo',s==201 and pw.encode() not in body_out and activation.encode() not in body_out)
+   check('setup closed afterward, replay rejected',req('GET','/owner/setup')[0]==404 and req('POST','/owner/setup',body,origin=BASE,form=True,cookie=cookie)[0]==404)
    s,r,_=req('POST','/auth/login',{'username':'ELIF','password':pw});assert s==200;owner=r['token']
    check('Elif owner role authenticated',req('GET','/auth/me',token=owner)[1]['role']=='owner')
    check('regular test account created',req('POST','/auth/register',{'username':'pilot-dummy','password':pw})[0]==201)
