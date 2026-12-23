@@ -1,0 +1,46 @@
+name: Synthesis Lexia V9 expression-only semantic contrast
+on:
+  push:
+    branches: [synthesis-lexia-v9-semantic]
+    paths: [lumina10m/start-lexia-v9.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: synthesis-lexia-v9-semantic
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51222380017
+          name: Synthesis-Lexia-20M-span-alignment-0.8
+          path: previous-lexia-v8
+      - name: Install CPU dependencies and inspect native compilers
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6
+          dotnet --list-sdks
+          g++ --version
+      - name: Train exact V8 with semantic counterfactual curriculum
+        run: |
+          python -m lumina10m.lexia_v9_train --previous previous-lexia-v8 --out lexia20-v9 --min-seconds 1200 --max-seconds 1500 --max-steps 10000 --eval-every 900
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Synthesis-Lexia-20M-semantic-contrast-0.9
+          path: lexia20-v9/
+          retention-days: 7
+          if-no-files-found: warn
