@@ -329,6 +329,12 @@ def render_md(snap):
             if r.get("recovery"):
                 status+="; "+mdcell(r.get("test",""))+" · "+artifacts(r)
             lines.append(f"| {r['model']} | {rowlink(r)} | {status} |")
+    if snap.get("local_experiments"):
+        lines += ["", "## Локальные эксперименты (отдельно от GitHub Actions)", ""]
+        for local in snap["local_experiments"]:
+            steps=local.get("steps");seconds=local.get("optimizer_seconds")
+            metric=(f"{steps} шагов / {seconds/60:.3f} мин. " if isinstance(steps,int) and isinstance(seconds,(int,float)) else "")
+            lines.append(f"- **{local['model']} {local['version']}**: {local['status']}; "+metric+mdcell(local.get("test","")))
     lines+=["","## Обновление","", "Без Python-пакетов и без запуска обучения: из корня репозитория:", "", "```bash","python docs/training-calendar/refresh.py","python docs/training-calendar/refresh.py --fetch","python docs/training-calendar/refresh.py --fetch --only 51235180504 --only 51241034895 --only 51235452990","```","","`--fetch` использует установленный GitHub CLI (`gh`) и текущий доступ только для чтения метаданных, журналов и артефактов. В коде нет токенов. Для добавления нового проверяемого запуска:", "", "```bash","python docs/training-calendar/refresh.py --add Lumina V16 RUN_ID JOB_ID V16_FINAL_SUMMARY lumina --fetch","```","","Замените RUN_ID и JOB_ID на точные числовые ID. Схемы: `lumina`, `lexia`, `uria`; `uria_long` и `lexia_long` регистрируют только один родительский длительный запуск, показывает этапы и не начисляет измерения до проверки итоговых отчётов. Для обычных запусков маркер берётся из фактической строки финального JSON-отчёта. Повторный запуск с тем же ID не дублирует запись. Если журнал недоступен, новая метрика остаётся неизвестной; ранее проверенные данные сохраняются. Поле `production` в снимке меняется отдельно после подтверждённого развёртывания; refresh не назначает рабочие версии. Скрипт обновляет только локальные `snapshot.json`, `README.md`, `calendar.svg`, не выполняет Git push, workflow dispatch или deploy.","","**Источники:** [журнал Actions репозитория]("+BASE+"/actions), первичные отчёты и ссылки выше. JSON-снимок — [snapshot.json](snapshot.json)."]
     return "\n".join(lines)+"\n"
 def main():

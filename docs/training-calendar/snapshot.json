@@ -1039,14 +1039,14 @@
       "version": "V14 Experimental",
       "run_id": 51241034895,
       "job_id": 158277379858,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "cancelled",
       "final_utc": null,
       "optimizer_minutes": null,
       "training_loop_minutes": null,
       "steps": null,
-      "test": "Этап 3 завершён: +20 364 обновления, +255,0 мин; суммарно 78 226 шагов / 765,0 мин / 156 452 экспозиции. Фигуры 13/16, heldout8/8; фото класс+стиль fixed16/20 fresh5/10 (прокси), объекты13/15 heldout2/4. Этап 4: проверка точного предыдущего состояния пройдена, обучение выполняется. Частичные метрики отдельно от завершённых версий.",
-      "decision": "Ожидает проверки",
+      "test": "Остановлен по запросу 20:10 МСК. Этапы1–3 подтверждены: 78 226 шагов / 765,0 мин / 156 452 экспозиции; фото fixed16/20 fresh5/10 (прокси), фигуры13/16 heldout8/8, объекты13/15. Этап4 отменён, этапы5–12 пропущены, новые шаги этапа4 неизвестны и не учитываются.",
+      "decision": "Остановлен по явному запросу пользователя; завершённые этапы архивированы, незавершённый не учтён",
       "marker": "URIA_V14_SEGMENT",
       "schema": "uria_long",
       "stage_progress": {
@@ -1055,7 +1055,7 @@
         "plan_conclusion": "success",
         "successful_stage_jobs": 3,
         "verified_stage_reports": 3,
-        "active_stage": 4,
+        "active_stage": null,
         "stage_jobs": [
           {
             "number": 1,
@@ -1078,8 +1078,56 @@
           {
             "number": 4,
             "job_id": 158770878544,
-            "status": "in_progress",
-            "conclusion": null
+            "status": "completed",
+            "conclusion": "cancelled"
+          },
+          {
+            "number": 5,
+            "job_id": 158784591382,
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "number": 6,
+            "job_id": 158784592159,
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "number": 7,
+            "job_id": 158784594173,
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "number": 8,
+            "job_id": 158784595070,
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "number": 9,
+            "job_id": 158784596906,
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "number": 10,
+            "job_id": 158784598653,
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "number": 11,
+            "job_id": 158784601837,
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "number": 12,
+            "job_id": 158784603209,
+            "status": "completed",
+            "conclusion": "skipped"
           }
         ]
       },
@@ -1264,10 +1312,16 @@
           "id": 17685707590,
           "name": "Uria-V14-stage-3-actual-images-report",
           "expired": false,
-          "expires_at": "2026-12-26T16:51:37Z",
+          "expires_at": "2026-12-26T16:51:36Z",
           "digest": "sha256:1b01b0eaa9a6226b37858466819c54ce61a998d665a3be248211664ad3e1dc9f"
         }
-      ]
+      ],
+      "cancelled_utc": "2026-12-23T17:10:25Z",
+      "cancellation_confirmation": {
+        "workflow_run_id": 51390708591,
+        "job_id": 158784282259,
+        "request_utc": "2026-12-23T17:10:10Z"
+      }
     },
     {
       "model": "Uria",
@@ -1561,21 +1615,21 @@
       "job_id": 158426548004,
       "marker": "LEXIA24H_SEGMENT_REPORT",
       "schema": "lexia_long",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "cancelled",
       "final_utc": null,
       "optimizer_minutes": null,
       "training_loop_minutes": null,
       "steps": null,
-      "test": "Этап 1 завершён: +12 831 обновлений / 215,5205 мин оптимизатора. Frozen62/246, fresh3/30, новые семейства0/24, номинальное предсказание выполнения35/60, но независимый аудит выявил языковой shortcut: bool32/32→0/32 при смене языка, поэтому не доказано понимание выполнения (целые ответы3/28). Этап 2 точное состояние проверено, выполняется. Не учтён в сумме завершённых обычных версий.",
-      "decision": "Ожидает проверки",
+      "test": "Остановлен по запросу 20:10 МСК. Этап1 подтверждён: 12 831 шаг / 215,5205 мин оптимизатора; frozen62/246 fresh3/30, новые семейства0/24. Номинальный execution35/60 оказался confounded (bool32/32→0/32 со сменой языка). Этап2 отменён, этапы3–6 пропущены, новые шаги этапа2 неизвестны и не учитываются.",
+      "decision": "Остановлен по явному запросу пользователя; завершённые этапы архивированы, незавершённый не учтён",
       "stage_progress": {
         "planned_stages": 6,
         "plan_status": "completed",
         "plan_conclusion": "success",
         "successful_stage_jobs": 1,
         "verified_stage_reports": 1,
-        "active_stage": 2,
+        "active_stage": null,
         "stage_jobs": [
           {
             "number": 1,
@@ -1586,8 +1640,32 @@
           {
             "number": 2,
             "job_id": 158605448556,
-            "status": "in_progress",
-            "conclusion": null
+            "status": "completed",
+            "conclusion": "cancelled"
+          },
+          {
+            "number": 3,
+            "job_id": 158784584110,
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "number": 4,
+            "job_id": 158784584899,
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "number": 5,
+            "job_id": 158784586016,
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "number": 6,
+            "job_id": 158784586761,
+            "status": "completed",
+            "conclusion": "skipped"
           }
         ]
       },
@@ -1628,7 +1706,13 @@
           "expires_at": "2026-12-26T13:03:54Z",
           "expired": false
         }
-      ]
+      ],
+      "cancelled_utc": "2026-12-23T17:10:24Z",
+      "cancellation_confirmation": {
+        "workflow_run_id": 51390708591,
+        "job_id": 158784282259,
+        "request_utc": "2026-12-23T17:10:10Z"
+      }
     },
     {
       "model": "Uria",
@@ -1956,5 +2040,27 @@
     "Lumina": "V6",
     "Uria": "V3",
     "Lexia": null
-  }
+  },
+  "local_experiments": [
+    {
+      "model": "Lumina",
+      "version": "V23",
+      "status": "completed",
+      "started_utc": "2026-12-23T16:38:20.711458075Z",
+      "steps": 7559,
+      "optimizer_seconds": 1500.1949,
+      "parameters": 10105920,
+      "parent_sha256": "45227988648604742e91beb46ebd6ea8579bd4a8cec82bed994194fa8c45ca0e",
+      "test": "Локальный CPU, учебный набор + replay; 3022 teacher positive /12096 replay. Sol0/12 пар,0/24 строк; Astra audit0/24. Не принят; рабочая V6 сохранена."
+    },
+    {
+      "model": "Uria",
+      "version": "V28",
+      "status": "in_progress",
+      "started_utc": "2026-12-23T17:11:04Z",
+      "parameters": 21065379,
+      "parent_sha256": "f77ca11f8dfc49716c1de36c640aaa2ccadae0a9d8262a08129610b57ef51e73",
+      "test": "Локальный CPU; две равные ветки с правильными и переставленными подписями, 51 проверенное фото (33/9/9), целевой бюджет 400 шагов на ветку; пока без итоговых метрик."
+    }
+  ]
 }
