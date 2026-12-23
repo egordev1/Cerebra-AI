@@ -19,7 +19,7 @@ public final class AccountHttpTest {
   AccountApi a=new AccountApi("https://dummy.onrender.com",(b,m,p,t,x)->http(loop,m,p,t,x));
   a.register("android-user",pw);JSONObject s=a.login("android-user",pw);String tok=s.getString("token");
   ok(a.me(tok).getString("role").equals("user"));ok(a.limits(tok).getInt("limit")==2);
-  ok(fail(()->a.selfLimit(tok,true))==403);ok(fail(()->a.me("cbr_invalid_session_not_real_1234567890"))==401);
+  ok(fail(()->a.selfLimit(tok,true))==403);ok(fail(()->a.setLimit(tok,"dummy-owner",10))==403);ok(fail(()->a.me("cbr_invalid_session_not_real_1234567890"))==401);
   JSONObject payload=new JSONObject().put("model","lumina").put("messages",new JSONArray().put(new JSONObject().put("role","user").put("content","Hello"))).put("max_tokens",128);
   JSONObject first=http(loop,"POST","/v1/chat",tok,payload);ok(first.optBoolean("authorized")&&!first.optBoolean("model_inference"));
   ok(http(loop,"POST","/v1/chat",tok,payload).optBoolean("authorized"));
@@ -28,6 +28,8 @@ public final class AccountHttpTest {
   ok(a.me(ot).getString("role").equals("owner"));ok(a.selfLimit(ot,true).getBoolean("unlimited"));
   for(int i=0;i<3;i++)ok(http(loop,"POST","/v1/chat",ot,payload).optBoolean("authorized"));
   ok(a.limits(ot).getBoolean("unlimited"));ok(!a.selfLimit(ot,false).getBoolean("unlimited"));
+  a.setLimit(ot,"android-user",3);ok(a.limits(tok).getInt("limit")==3);ok(http(loop,"POST","/v1/chat",tok,payload).optBoolean("authorized"));
+  a.register("android-block",pw);String bt=a.login("android-block",pw).getString("token");a.block(ot,"android-block");ok(fail(()->a.me(bt))==401);
   a.revoke(tok,s.getString("token_id"));ok(fail(()->a.me(tok))==401);
   System.out.println("ANDROID_REAL_BACKEND_HTTP_CHECKS "+n+" PASS");
  }
