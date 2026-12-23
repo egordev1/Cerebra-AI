@@ -1,0 +1,9 @@
+{
+  "name": "Synthesis Lexia V7",
+  "source_v6_run": 51205512178,
+  "source_candidate_step": 2520,
+  "parameters": 20010881,
+  "minimum_optimizer_seconds": 1200,
+  "method": "learned causal pointer mixture and copy-supervised attention; raw direct generation",
+  "production_deployment": false
+}
