@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T04:58:02.166Z",
+  "as_of_utc": "2026-12-23T05:21:20.664Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -984,14 +984,30 @@
       "job_id": 158304914295,
       "marker": "URIA_V16_FINAL",
       "schema": "uria",
-      "status": "in_progress",
-      "conclusion": null,
-      "final_utc": null,
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T05:09:20.5707080Z",
       "optimizer_minutes": null,
-      "training_loop_minutes": null,
-      "steps": null,
-      "test": "В процессе; не включён в итог",
-      "decision": "Ожидает проверки"
+      "training_loop_minutes": 18.29794403456667,
+      "steps": 2200,
+      "test": "Фигуры 16/16; heldout 8/8; объектный прокси 20/30; иконки прокси 8/36",
+      "decision": "Экспериментальная версия, не автоматически развёрнута",
+      "artifacts": [
+        {
+          "id": 17629710951,
+          "name": "Uria-V16-native64-art-candidate-fp16",
+          "expired": false,
+          "expires_at": "2026-12-24T05:09:22Z",
+          "digest": "sha256:1eaa6445aa6845e39e3718ceedee8db4b42705ec031d99c6bb71466cfe3a7bbe"
+        },
+        {
+          "id": 17629218665,
+          "name": "Uria-V16-native64-raw-samples",
+          "expired": false,
+          "expires_at": "2026-12-30T05:09:21Z",
+          "digest": "sha256:667c06c914c2abb43c346c7f711e979880fc67aa539dada50d3902ed4d5e9808"
+        }
+      ]
     },
     {
       "model": "Lexia",
@@ -1041,6 +1057,38 @@
         ]
       },
       "stage_reports": []
+    },
+    {
+      "model": "Uria",
+      "version": "V17",
+      "run_id": 51255347427,
+      "job_id": 158324305968,
+      "marker": "URIA_V17_FINAL",
+      "schema": "uria",
+      "status": "in_progress",
+      "conclusion": null,
+      "final_utc": null,
+      "optimizer_minutes": null,
+      "training_loop_minutes": null,
+      "steps": null,
+      "test": "В процессе; не включён в итог",
+      "decision": "Ожидает проверки"
+    },
+    {
+      "model": "Lumina",
+      "version": "V16",
+      "run_id": 51251904483,
+      "job_id": 158313106079,
+      "marker": "V16_FINAL_SUMMARY",
+      "schema": "lumina",
+      "status": "in_progress",
+      "conclusion": null,
+      "final_utc": null,
+      "optimizer_minutes": null,
+      "training_loop_minutes": null,
+      "steps": null,
+      "test": "В процессе; не включён в итог",
+      "decision": "Ожидает проверки"
     }
   ],
   "production": {
