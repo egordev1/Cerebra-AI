@@ -1,0 +1,1014 @@
+{
+  "schema": "uria-ae-public-train-v1",
+  "rows": [
+    {
+      "id": "fl-10225182346",
+      "split": "train",
+      "group": "author2-8cb9589c89389bb5",
+      "source_url": "https://live.staticflickr.com/3757/10225182346_0d446c8a38_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/12836528@N00/10225182346",
+      "source_sha256": "5a666c07a710e03f9ce2e364b2858577d648673eeb08dd33dc384f9dd0acde5f",
+      "normalized_sha256": "92e9dc09eb0cb6226450c1800c6bc55653617723a215ad1aff02bf8b995d8f37",
+      "source_bytes": 103737,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Kevin Dooley",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-10903156366",
+      "split": "train",
+      "group": "author2-84492d7b7f4b1a67",
+      "source_url": "https://live.staticflickr.com/5471/10903156366_24380687f2_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/104736837@N03/10903156366",
+      "source_sha256": "7fdf5ee88971118d1ea8cdd0d9aa233b4e1572fe9b527818fc4a49a879a30952",
+      "normalized_sha256": "9b4971e1f5f9158292cca160e18e92256f7e26bbfe8d2ff282fbea5fc54f38d0",
+      "source_bytes": 329521,
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Fons Heijnsbroek",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-112866960",
+      "split": "train",
+      "group": "author2-ad4c7c9bedcd8623",
+      "source_url": "https://live.staticflickr.com/42/112866960_af2fc1aedd_z.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/48889125739@N01/112866960",
+      "source_sha256": "b04ba19441261471ed55eec1456eaf30dae76e23c283d3b27173bac80acaa4e4",
+      "normalized_sha256": "da81bd41446276afa817f0d489cc2f5ea2b156cb2511ace8735fa608020bc699",
+      "source_bytes": 102263,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Eric James Sarmiento",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-11748899763",
+      "split": "train",
+      "group": "author2-82682f7f68b9658a",
+      "source_url": "https://live.staticflickr.com/7300/11748899763_2dd16da8b4_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/32695450@N05/11748899763",
+      "source_sha256": "e0d2233b4af11ddcde7c9aece06c7a4828369a12de99dccbec79c385a5b30e22",
+      "normalized_sha256": "21d68df95091fcdc4c4dd132c34f3855cdd0ff628f79c8987bdcca43b13b5bc4",
+      "source_bytes": 173906,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Bernard Fidel",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-1249631147",
+      "split": "train",
+      "group": "author2-287782ef42356ef3",
+      "source_url": "https://live.staticflickr.com/1421/1249631147_fc1806ed21_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/62252536@N00/1249631147",
+      "source_sha256": "32ffe83bac82f46c89df3b8d7e85e99edcca939f9f76b9ef6fd5c4f597b26e31",
+      "normalized_sha256": "82f32a49b8f8cc5587914866c0cf4890d4f7fab644adf91296415f6003f4da43",
+      "source_bytes": 223339,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Robin",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-1265166",
+      "split": "train",
+      "group": "author2-6a5450d5c5ae585b",
+      "source_url": "https://live.staticflickr.com/1/1265166_9f83a4f57d_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/54223530@N00/1265166",
+      "source_sha256": "99e07fd1aa72f9a0d74d624d069f9fc2055d9e3b67b489a59d2fd54f58a2845e",
+      "normalized_sha256": "dfd89cf9e93ec2bfe08a077e45924c3f7f67c690617d7d9786b885a3d34ff281",
+      "source_bytes": 157829,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "israfun",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-13192297644",
+      "split": "train",
+      "group": "author2-07d046d5fac12b3f",
+      "source_url": "https://live.staticflickr.com/3706/13192297644_3327e61ff8_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/8110799@N02/13192297644",
+      "source_sha256": "64000d010ee5ed814773c63d9caace525b1744f90d43e236bca1fa7dacca7ad9",
+      "normalized_sha256": "a802c45defa1470b0e2ddde8c5b24fe0b35cb9701cbdbeea53798a73bc63b6ff",
+      "source_bytes": 268448,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "David",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-1396348341",
+      "split": "train",
+      "group": "author2-bb69c4cc32ffddbd",
+      "source_url": "https://live.staticflickr.com/1322/1396348341_9d0ed3234b_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/68052816@N00/1396348341",
+      "source_sha256": "2f4f3dca876dbc8dfa35780203bd29fd3c5cf994ea9c036b15eecccc34c2809c",
+      "normalized_sha256": "8c34c706ba3e9bac22e29f80b59784fbf7d3ad8e3a7e90894e1e9d1c166ac71f",
+      "source_bytes": 165577,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Alessio Maffeis",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-1536834878",
+      "split": "train",
+      "group": "author2-1b1b40533ba90906",
+      "source_url": "https://live.staticflickr.com/2049/1536834878_57baf143a5_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/27993902@N00/1536834878",
+      "source_sha256": "1e54978bf57cd7a4c4afba1d34cf8a92104c83203f0e20ec1e3ac033ad2b49e0",
+      "normalized_sha256": "decd9dd13252b5e69ddcab1f0d670ad1e711aef2cd65706d3802189e4d7937b0",
+      "source_bytes": 122899,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Tobias Michaelsen",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-15473596487",
+      "split": "train",
+      "group": "author2-af3dca6d5fb85342",
+      "source_url": "https://live.staticflickr.com/3940/15473596487_5ed985dd35_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/128916554@N08/15473596487",
+      "source_sha256": "03982ca192b6ce2085c8269ec9c5144796b66ca78574920a5e1bf2d8b8e9ff4a",
+      "normalized_sha256": "29fecee3b5322282eaecbd0b1ace110d5539381f03ab954f10d993db8fb70548",
+      "source_bytes": 139162,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Can Mustafa Ozdemir",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-15655615295",
+      "split": "train",
+      "group": "author2-7bee4b8d47dbfde5",
+      "source_url": "https://live.staticflickr.com/3954/15655615295_3a46e83728_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/88123769@N02/15655615295",
+      "source_sha256": "5eb3b98ae2a53bdb00e17a8215ae579df3302867df844d1407b4343bbefde511",
+      "normalized_sha256": "70eff99b932c21ae26ccf2731637ba0b07607bb8cb8a808dec9b47b6046a5f44",
+      "source_bytes": 490475,
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Bernard Spragg. NZ",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-15885090090",
+      "split": "train",
+      "group": "author2-1f1d7cc92cce6b87",
+      "source_url": "https://live.staticflickr.com/7510/15885090090_659ca3d3ac_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/46488122@N05/15885090090",
+      "source_sha256": "c52493dad4604f32eb71801adc5c1e0815f6f8cdb58089e2cc81aa4f26fcfa88",
+      "normalized_sha256": "a1aa8871a48553930609090908fc3f0ca273b3de38d6b97110a20165782fcea2",
+      "source_bytes": 83884,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Kumar's Edit",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-17272337541",
+      "split": "train",
+      "group": "author2-cf04e8ce372f649c",
+      "source_url": "https://live.staticflickr.com/7704/17272337541_bc681787f9_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/75083336@N00/17272337541",
+      "source_sha256": "8c7c0930db7052fd0cb2f714c687067794badd681f40971a1886cc4728fbc17d",
+      "normalized_sha256": "90487985c85838c38222459887664f5cce3d4afb9744d1432bf23f2479da6b5a",
+      "source_bytes": 382258,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Conal Gallagher",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-18808973434",
+      "split": "train",
+      "group": "author2-1acfc56aed423b83",
+      "source_url": "https://live.staticflickr.com/411/18808973434_2b6a94ee64_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/109731265@N05/18808973434",
+      "source_sha256": "08715a7c6a618cd7eddf7b83e4ffd5869f9e834a7e11678dfd3bd14cdf1d828a",
+      "normalized_sha256": "7fa36c1bbafd2a46f8706d8f2e97693d738c62be2421999c5f0b66dd21fe1604",
+      "source_bytes": 169368,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Juliana Chong",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-2271954048",
+      "split": "train",
+      "group": "author2-ff2e58f5e70155a6",
+      "source_url": "https://live.staticflickr.com/2133/2271954048_18471207c5_c.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/21928568@N08/2271954048",
+      "source_sha256": "ef17abb5983d12ee69cba4eabd1923dbe8933cc80f88af8a0f745c4ca3aa7778",
+      "normalized_sha256": "83a0899813a30af6b633d4c53dd0306180c88954fe25ead26b3d9af541ba64cd",
+      "source_bytes": 153536,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "AngelaShupe.com",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-2407695117",
+      "split": "train",
+      "group": "author2-4c682c3de5eb92a8",
+      "source_url": "https://live.staticflickr.com/3207/2407695117_5b5f1149de_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/61132483@N00/2407695117",
+      "source_sha256": "8a1c41323ad467a4b372e0ba833fede838369542872bab4a19989917b6ed6145",
+      "normalized_sha256": "dc30f0b4bdb365c351daeba21652f0e2632e49cb93d929a54e7a9fd36dd32c03",
+      "source_bytes": 146267,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Les Chatfield",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-24608422",
+      "split": "train",
+      "group": "author2-9a06b32fbf043881",
+      "source_url": "https://live.staticflickr.com/23/24608422_83d905ba96_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/15572047@N00/24608422",
+      "source_sha256": "42638a3c954288580079c4e5ab06f7704561f475a29bbbded22e69d034f4f2c7",
+      "normalized_sha256": "c74b16dff1bf4d9b1d4c737dafe88df0c2a2fe4a189ebe5d78855fed62231fbd",
+      "source_bytes": 132217,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "TimothyJ",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-2620602847",
+      "split": "train",
+      "group": "author2-de19fc406b49e03f",
+      "source_url": "https://live.staticflickr.com/3214/2620602847_2af991c880_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/95012874@N00/2620602847",
+      "source_sha256": "b86c4343bc0eb6a3c1b3a399325ee98509364e0e32920eb92eadd39b5692ed56",
+      "normalized_sha256": "d6ced7ac65a90cbd2f9883bb1116348939f5b2be785d1d2e4d034e33d3c08f69",
+      "source_bytes": 247674,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Martin Pettitt",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-2937346067",
+      "split": "train",
+      "group": "author2-37da3057337d61bb",
+      "source_url": "https://live.staticflickr.com/3294/2937346067_884096cd3f_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/56541240@N00/2937346067",
+      "source_sha256": "707932f032e3670af53c83baef639a02677f76de0ccdab1f74788d42fe2833be",
+      "normalized_sha256": "5b4782a0ecd4db5c1b1ddfdb8e6a33c246f8ee3ea67658edf60d3578c27e045b",
+      "source_bytes": 175360,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Christopher Schmidt",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-2938234278",
+      "split": "train",
+      "group": "author2-d9942438419e20d0",
+      "source_url": "https://live.staticflickr.com/3015/2938234278_7f641cd6ce_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/27429206@N02/2938234278",
+      "source_sha256": "2dfda527b100de0b5f15bb104fa10b87bfe2e37d998a8c0dbbb962e0da15ff96",
+      "normalized_sha256": "c3398813a30211fe18aaddb0a98507dd6e2f49bb37aa168dd0dfd6872ed28331",
+      "source_bytes": 226234,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Vladimir Morozov",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-30408841",
+      "split": "train",
+      "group": "author2-f15aed7814821ee9",
+      "source_url": "https://live.staticflickr.com/23/30408841_f8b9f72b66_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/77485396@N00/30408841",
+      "source_sha256": "2aea68394839c06d3417d8fe3a43eb141b09fc3c64f4bbef7e6e979cdde260b4",
+      "normalized_sha256": "1a920cca1a1fb1c348595ad3cffa2df3b662d5c038aa0837627a2cf7efe51274",
+      "source_bytes": 138676,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Mads Bødker",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-306559947",
+      "split": "train",
+      "group": "author2-51c04bbb46b8411a",
+      "source_url": "https://live.staticflickr.com/116/306559947_719f85ad3a_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/53133240@N00/306559947",
+      "source_sha256": "fc52a8802e3b631a9f0076f75cbb184740a71b20ee7764f48b15825cf7e6730c",
+      "normalized_sha256": "2e5b55ff73b23013ee4d889aae346a69f0e806ac07a81c3e4d5a227b910d894c",
+      "source_bytes": 130203,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "liz west",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-32151141201",
+      "split": "train",
+      "group": "author2-42ff53c7d41cd8aa",
+      "source_url": "https://live.staticflickr.com/600/32151141201_cee5785f53_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/12567713@N00/32151141201",
+      "source_sha256": "473fe7885637bc1c1b36e75cd6a46c21d09a0479f8f092f73c17f18b5fc7d49e",
+      "normalized_sha256": "f928e097e89f76d6e675b882c12e4cde63fdb502013e0bd006d4a7e67e059d56",
+      "source_bytes": 230781,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "born1945",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-38377420",
+      "split": "train",
+      "group": "author2-823a1ca79de13744",
+      "source_url": "https://live.staticflickr.com/33/38377420_d481b87fdb_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/74105777@N00/38377420",
+      "source_sha256": "fd27cda28c10c36e481ee24a509f116fe3c71335625d12c839487c5b6ff6a9ee",
+      "normalized_sha256": "24db29cd486fb8f02dc6a3ef3206bb2d41a84e1d1caa610cee8a5d1d4a432ad4",
+      "source_bytes": 294767,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Jeremy Keith",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-5020407401",
+      "split": "train",
+      "group": "author2-65d378c33e5ee9cd",
+      "source_url": "https://live.staticflickr.com/4143/5020407401_5c35550a09_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/8489692@N03/5020407401",
+      "source_sha256": "0d69ee0d72fb3bcf46e8b693ad46b4c312efc44461c8937b9b73add3f5cd536c",
+      "normalized_sha256": "5af7087cb59ef214fecff915da6f725e67cd7c43b0eff824e6c74a005edaa0d9",
+      "source_bytes": 124472,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Kate Ter Haar",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-506974777",
+      "split": "train",
+      "group": "author2-2bd5cb206ef687e9",
+      "source_url": "https://live.staticflickr.com/216/506974777_595aa699bd_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/44124401501@N01/506974777",
+      "source_sha256": "9193c8a7072a87c71da7d8aa0ebda6c4f5d96d894341d2cfdb4a9b20a53dfb2c",
+      "normalized_sha256": "a4b4f8a588252f5ec92cc0631428c4de9df37c7f3f7fcf5f20f861103fc4a5d4",
+      "source_bytes": 140495,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "sylvar",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-5072523945",
+      "split": "train",
+      "group": "author2-f63942832e47ece8",
+      "source_url": "https://live.staticflickr.com/4125/5072523945_249e20ca9e_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/27539822@N05/5072523945",
+      "source_sha256": "7915e6aa4bd0a11c81cf205ffb2d9a7f8874ac4752b83cd993ff174b75fe5ad5",
+      "normalized_sha256": "551bf69a6c7c4b2512c81b7a666f4ecee86998c252a8d0ceeec486204f015de0",
+      "source_bytes": 207391,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Christian Holmér",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-5172102774",
+      "split": "train",
+      "group": "author2-ac8e2dc4613ac7e7",
+      "source_url": "https://live.staticflickr.com/4125/5172102774_3e4ce230d9_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/18090920@N07/5172102774",
+      "source_sha256": "b1e7b95be9a4329fb65598a6fa4a8446080b0ec6aec290d2e028904166f6a1c4",
+      "normalized_sha256": "5635f36c3189b5e86431fe4ff3a23d4ac298babb999642390b2379737850ebfe",
+      "source_bytes": 185936,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Sean MacEntee",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-5526839767",
+      "split": "train",
+      "group": "author2-60befcb231596e9e",
+      "source_url": "https://live.staticflickr.com/5218/5526839767_8447099faa_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/71401718@N00/5526839767",
+      "source_sha256": "c07dec335695bead5cb15a37d0af72fd58173bff36f8608336b5950f8b77232a",
+      "normalized_sha256": "71bf20a9c4e4e5fcbf5ba85b4d4df068969284889be48b35f5f3788db2d78057",
+      "source_bytes": 109278,
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Wonderlane",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-5889223652",
+      "split": "train",
+      "group": "author2-8d12077b8f751f1c",
+      "source_url": "https://live.staticflickr.com/5238/5889223652_94559d1e08_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/21394564@N04/5889223652",
+      "source_sha256": "047a89a3ee6d18bef3049d01d91fbd82a35d90481d1f7b4cc31423048da52611",
+      "normalized_sha256": "55b21fc4c316ce536987376d679a1b5db46999c21ea9ae3df8f4d6c3f414716f",
+      "source_bytes": 117106,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Bruno Cordioli",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-6121797456",
+      "split": "train",
+      "group": "author2-ec3b4e8c7d390353",
+      "source_url": "https://live.staticflickr.com/6065/6121797456_ef14f75b8b_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/39435232@N00/6121797456",
+      "source_sha256": "9a550d506ad34c280eb5c2eccec7ebb6211caa3bb05e407d139744044cbf2f0a",
+      "normalized_sha256": "b7517bf1192c9ccebcb28af21db4540c2a986c3be855eed745e772cbc3b1b7d3",
+      "source_bytes": 161362,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Ged Carroll",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-71787480",
+      "split": "train",
+      "group": "author2-bd36958336cc60bd",
+      "source_url": "https://live.staticflickr.com/35/71787480_2a2ea422e0_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/69388755@N00/71787480",
+      "source_sha256": "2e11b58901668cce563e884af0e1ca3f75502c841ea6ffa13363ef21b643d120",
+      "normalized_sha256": "5407c57ae2a12e8372c158164f80840bff3bd0b6cd73cba7f8bae528694a941a",
+      "source_bytes": 120417,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Paul Prins",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-782107041",
+      "split": "train",
+      "group": "author2-595a249d0ff5b6ac",
+      "source_url": "https://live.staticflickr.com/1386/782107041_e3084603fb_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/40646519@N00/782107041",
+      "source_sha256": "f779f27b31fac702b23a3798c3564411777ecc99c4dc6440d00a7026d8108e0a",
+      "normalized_sha256": "f107cd883d7931c99513bd01a414398f50df62fb7c62a8765908898555553f5f",
+      "source_bytes": 232113,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Joe Shlabotnik",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-8074168006",
+      "split": "train",
+      "group": "author2-ed061e2ea84f497f",
+      "source_url": "https://live.staticflickr.com/8035/8074168006_dd24e474ac_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/87866532@N04/8074168006",
+      "source_sha256": "f4f13030c923f23c53494e1e5eebf35bab91827fc9359c62bd666cc440081ce2",
+      "normalized_sha256": "94f7ee30970ccb592d5c62ab253fbf51447dbb772b63947cbaf3608b27d30250",
+      "source_bytes": 164289,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Carriagehouse2011",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-8564995905",
+      "split": "train",
+      "group": "author2-4e11292c2d1af519",
+      "source_url": "https://live.staticflickr.com/8514/8564995905_3ecd00c28b_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/15216811@N06/8564995905",
+      "source_sha256": "a570fa4e488de04e08ae03b52b0a0b1af6269c65655174847fb95f002d2ffbd7",
+      "normalized_sha256": "7c46e0c362555108f9d6673ddc468ddfeafc3298cc013a74eb6d294aaabfbf17",
+      "source_bytes": 60568,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "N i c o l a",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-9558523859",
+      "split": "train",
+      "group": "author2-b06f4307e192ef77",
+      "source_url": "https://live.staticflickr.com/7449/9558523859_85514a5615_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/94085795@N08/9558523859",
+      "source_sha256": "f746c96da8144b5b7d89b8d2d7e0ee3b22fdcc44ccf02c70161474950d2dcc4a",
+      "normalized_sha256": "7f4484eccfface25d2337b62e36759739e588148207282d6512c32fefb829ba6",
+      "source_bytes": 94668,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Kirinohana",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fl-9832910294",
+      "split": "train",
+      "group": "author2-c5ff177a86e82441",
+      "source_url": "https://live.staticflickr.com/5534/9832910294_3760b181ae_z.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/99371907@N00/9832910294",
+      "source_sha256": "46b91e898ac41644e9ce4a2aea80d5f61d06b44d134eef5bc4bd590128538a4c",
+      "normalized_sha256": "a07e248a3555199aafa88bc129946226b3d86ee6c586afaebf4090fa88b25478",
+      "source_bytes": 96391,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Luis",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license"
+    },
+    {
+      "id": "fws-bald-eagle-39",
+      "split": "train",
+      "group": "author2-84e4512779eabc82",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/banner_images/2021-11/natdiglib_16081_full.jpg?itok=yPTaCRrL",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/bald-eagle-39",
+      "source_sha256": "ee158346505fe4e0a22d37a6a18125acad70a5d4d3edd08d83c3452f39d05135",
+      "normalized_sha256": "ecc1d73c327042e4c4349bf4cee7a13d5011a8e8264d2410e0b8ecef8dd715a6",
+      "source_bytes": 155916,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/bald-eagle-39",
+      "author": "Tom Harless/USFWS",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain"
+    },
+    {
+      "id": "fws-black-bear-tim-bowman",
+      "split": "train",
+      "group": "author2-b447892f64c74a59",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/2023-06/BLBE_BlackBear_TimBowman_2176_lr.jpg?itok=wtJmtXKT",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/black-bear-tim-bowman",
+      "source_sha256": "d0ed713da4e1226efc810a2600dc6b8982d3fb870ab68360674fd4ae7ee4cb26",
+      "normalized_sha256": "b26e72eb028f466bd80e93eccad2bb69cb44d746fa30a9c5033254b06299632f",
+      "source_bytes": 174006,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/black-bear-tim-bowman",
+      "author": "Tim Bowman",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain"
+    },
+    {
+      "id": "fws-butterfly-flower",
+      "split": "train",
+      "group": "author2-3eb288a5a3c72dbd",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/images/2024-03-4/11230.jpg?itok=LyS39og_",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/butterfly-flower",
+      "source_sha256": "edcb651a7f05b9d5cb96155af4ed4faa1f3aad037b41ddefdd842e8376fda1ee",
+      "normalized_sha256": "6652eb6f44f92155cd8bbc148048eaaffeeb42f7dbed1f7153c66b94216e5e6b",
+      "source_bytes": 208090,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/butterfly-flower",
+      "author": "Serbeck, Christopher",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain"
+    },
+    {
+      "id": "fws-culver-pond-and-centennial-mountains",
+      "split": "train",
+      "group": "author2-1bff7bafb5226aa8",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/2023-03/CulverPond_RRLNWR_147176Sm.jpg?itok=N2IEpgut",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/culver-pond-and-centennial-mountains",
+      "source_sha256": "8748aff2523f5bae5febbcaad0cbd8c2bc4869257ed7e3cbbd03ced5d6feefd9",
+      "normalized_sha256": "7291c47e76fa28ad1d36defd5f44ebf8a7045dda2c0b0e2b50b1bcdec16eb04f",
+      "source_bytes": 228651,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/culver-pond-and-centennial-mountains",
+      "author": "James \"Newt\" Perdue /USFWS",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain"
+    },
+    {
+      "id": "fws-desert-cottontail",
+      "split": "train",
+      "group": "author2-c24c4c50db568c41",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/2023-06/DSC_0818.JPG?itok=T_0Eh_Ms",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/desert-cottontail",
+      "source_sha256": "459cf0ed77641f145aa1d0272f8c1c9df2c0fe0e51142969390631281a36437c",
+      "normalized_sha256": "2a6d10d7c8eb61cd3b074f0fe6dc1e3a12b89290cd005754162672b222f096cf",
+      "source_bytes": 323186,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/desert-cottontail",
+      "author": "Kayla Feist/USFWS",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain"
+    },
+    {
+      "id": "fws-dragonfly-1",
+      "split": "train",
+      "group": "author2-df5ef7403f3ab84b",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/images/2010-07/10382.jpg?itok=BTcZ_SCq",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/dragonfly-1",
+      "source_sha256": "fe66e386e1cfe7b375a85cbe1af1439c1309889095c82b702d5427bd75cfc13f",
+      "normalized_sha256": "d342099b8c721e92ac5f0bb97011d27923aeff7efe04bffd7b1e7cd976c8c8a2",
+      "source_bytes": 125986,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/dragonfly-1",
+      "author": "Tetzner, Thomas",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain"
+    },
+    {
+      "id": "fws-eastern-cottontail-rabbit-1",
+      "split": "train",
+      "group": "author2-32f91dd08a50f5e3",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/images/2016-04/27170.jpg?itok=Fr4nSnZH",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/eastern-cottontail-rabbit-1",
+      "source_sha256": "299ca59d1f4861c2d8b924616faa2509dd10f42bdb43fd7d41db293f464b001f",
+      "normalized_sha256": "ec5d7242be9d3bc6b16a940d5a0abbe59cdcc6b292c93afcc4d659898c8f9ffb",
+      "source_bytes": 374374,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/eastern-cottontail-rabbit-1",
+      "author": "Chelsi Burns/USFWS",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain"
+    },
+    {
+      "id": "fws-herd-white-tailed-deer-5",
+      "split": "train",
+      "group": "author2-11fd05bd96f6272f",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/images/2008-03/16831.jpg?itok=hHpWPnPU",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/herd-white-tailed-deer-5",
+      "source_sha256": "f1121304afd359c547a3f1bf2469d394cc71002523dfff13ea0cd31855db03cc",
+      "normalized_sha256": "a5776b5daec4a634a1ce335f723dd4ba71ac41e91fd5f4fa5ee89b85721e6260",
+      "source_bytes": 298407,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/herd-white-tailed-deer-5",
+      "author": "Billings, Brett/USFWS",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain"
+    },
+    {
+      "id": "fws-meadowhawk-dragonfly",
+      "split": "train",
+      "group": "author2-7d6a193e9dcff950",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/images/2022-08/BTL%20Smith%2C%20Laurel-5%203.jpg?itok=hm4PUwkE",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/meadowhawk-dragonfly",
+      "source_sha256": "62cda1601370060d09083ad2c6f9d3bf8dad04bf26443ba919546593ee2ce87f",
+      "normalized_sha256": "ac24078a1460e6e9f5b82bec77b23c7b56ee04769a6a4688ddf3fa385ac83a68",
+      "source_bytes": 145486,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/meadowhawk-dragonfly",
+      "author": "Smith, Laura/USFWS",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain"
+    },
+    {
+      "id": "fws-mexican-wolf-field",
+      "split": "train",
+      "group": "author2-3346332da30453fa",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/2023-10/Mexican%20wolf%20in%20field2.jpg?itok=fECr0n9G",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/mexican-wolf-field",
+      "source_sha256": "d9ee45aad00c145e394b72ec67d3cbc5adfc0d4222f154f6015e0df2d256bf14",
+      "normalized_sha256": "0eb6c31e6a9c29628843cd90705d947b3fa714d05f3ad2527a2314463e884b0d",
+      "source_bytes": 216791,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/mexican-wolf-field",
+      "author": "New Mexico Department of Game and Fish",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain"
+    },
+    {
+      "id": "fws-monarch-sunflower",
+      "split": "train",
+      "group": "author2-7dc4b796d5dd6be4",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/2021-05/07-Monarch_on_sunflower_Alex_Galt_USFWS.jpg?itok=WVzQvyHq",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/monarch-sunflower",
+      "source_sha256": "4326802ca47234acd7cdc998a0b471261073e2813d67eed90350c1cf6b3dbaa0",
+      "normalized_sha256": "90c3370732e8813503bf67e1d2ad2dc4d744c6008660bd0614c8f543a0eb4c3e",
+      "source_bytes": 259491,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/monarch-sunflower",
+      "author": "Alex Galt/USFWS",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain"
+    },
+    {
+      "id": "fws-philadelphia-fleabane",
+      "split": "train",
+      "group": "author2-ae6ff8a9ea6131c8",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/images/2005-06/8096.jpg?itok=sIOpV22O",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/philadelphia-fleabane",
+      "source_sha256": "501c89b612a5095695a87e125842eecd6b5e07e4a333c259ce055e610f623f1f",
+      "normalized_sha256": "48083f4d6836504ec686c12af89dff70ed0e5b24a283bf83028b0793e7f38d64",
+      "source_bytes": 80609,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/philadelphia-fleabane",
+      "author": "Barnes, Dr. Thomas G./USFWS",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain"
+    },
+    {
+      "id": "fws-pleasant-pines",
+      "split": "train",
+      "group": "author2-bce6905eddb8f7fb",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/images/2009-03/10038.jpg?itok=hG6go0cc",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/pleasant-pines",
+      "source_sha256": "2a1eaaaaa2c183b3e6a464267f06e4825a5b61d48f64c48365133357afd4f682",
+      "normalized_sha256": "cc71bc8af229b290b6bf71a610dbf20b0ce515fb34f266e8e715e4f9bfb83071",
+      "source_bytes": 337797,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/pleasant-pines",
+      "author": "Hillebrand, Steve/USFWS",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain"
+    },
+    {
+      "id": "fws-red-fox-rock",
+      "split": "train",
+      "group": "author2-82e5daaf35f6db2d",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/2021-06/Red%20fox.jpg?itok=8Xo2GctO",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/red-fox-rock",
+      "source_sha256": "2040dad144636d6705d52b05a91e0d6508395af6c05542ccef29cfe0a61e7c1e",
+      "normalized_sha256": "a9cb36e31445eb0620a117516a92f516af1f7b6c315e3fe5869474a712ef8955",
+      "source_bytes": 187703,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/red-fox-rock",
+      "author": "Kristine Sowl/USFWS",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain"
+    },
+    {
+      "id": "fws-scenic-waterfall-georgia",
+      "split": "train",
+      "group": "author2-f3ca38a7131e7554",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/images/1998-06/10844.jpg?itok=O3Ta68Wy",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/scenic-waterfall-georgia",
+      "source_sha256": "7bf0545adc8815a5cb758f307a13bf83bfaf42424934ccc5b8c5b2d7fb98ab82",
+      "normalized_sha256": "21c74de19ebe5156e593391158a370e74c436077082f1e6f352b96b455607184",
+      "source_bytes": 267141,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/scenic-waterfall-georgia",
+      "author": "Gentry, George/USFWS",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain"
+    },
+    {
+      "id": "fws-sunset-lake",
+      "split": "train",
+      "group": "author2-24c798df8b882ae4",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/2023-09/Sunset%20in%20Saskatchewan.JPG?itok=r9_G1GXE",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/sunset-lake",
+      "source_sha256": "64f8a9fef0520fcbb98e5317d0cafc3fee825039a61d2de1592599e6e40f87db",
+      "normalized_sha256": "632ce7af7f8cfd717f6558152c61d4dd6827ed38e4f4ec65f7f15952c6e48926",
+      "source_bytes": 227068,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/sunset-lake",
+      "author": "Jaime Allen/USFWS",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain"
+    },
+    {
+      "id": "fws-volunteer-common-sunflower",
+      "split": "train",
+      "group": "author2-0c17413a56195c67",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/images/2014-10/15934.jpg?itok=hbpJx2Js",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/volunteer-common-sunflower",
+      "source_sha256": "8e79de41f37dff5c5b42ed987eb6869a7a2be7b1c92642434f03a9891c5ebe31",
+      "normalized_sha256": "093d336121c12697159b0e4ae39204172b3184459c61d9bdf6e00be2265e3fb4",
+      "source_bytes": 279681,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/volunteer-common-sunflower",
+      "author": "Hornbaker, Eileen/USFWS",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain"
+    },
+    {
+      "id": "fws-wolf-1743fjpg",
+      "split": "train",
+      "group": "author2-71c1b73353a25b53",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/2022-09/Wolf%201743F.jpg?itok=z3PUw_j4",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/wolf-1743fjpg",
+      "source_sha256": "0ee3f70a8a92f2624d922a75ad6a09b7ab2dd1a9d0d88e701195dcaad2eb3064",
+      "normalized_sha256": "bc2847e3a35f553398bf558102825b9780df890c3f984506184eefeb8c9e1dc2",
+      "source_bytes": 155795,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/wolf-1743fjpg",
+      "author": "Jennifer Hadley",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain"
+    },
+    {
+      "id": "fws-young-red-fox-walking-boulder",
+      "split": "train",
+      "group": "author2-131ac0c739b4f978",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/2023-09/IMG_8193.jpg?itok=6C9Hshp-",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/young-red-fox-walking-boulder",
+      "source_sha256": "6cfc08a61b89a6e0df2066a55ef72ed6a1528888083b813a99b5c92dc65fd47a",
+      "normalized_sha256": "c5caaacc93bf77a56c7f607bae4b46b335ecdd4cb890d47606b274bde040e93d",
+      "source_bytes": 312460,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/young-red-fox-walking-boulder",
+      "author": "Keepers, Holly/USFWS",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain"
+    }
+  ],
+  "policy": "Original public train sources only; no raw files, private captions, dev or audit rows. Image-specific original license and source byte SHA verified previously."
+}

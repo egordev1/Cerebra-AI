@@ -1,0 +1,58 @@
+name: Uria native128 reconstruction feasibility
+on:
+  push:
+    branches: [uria-native128-ae-feasibility]
+    paths:
+      - .github/workflows/uria-native128-ae-feasibility.yml
+      - uria/ae-feasibility/**
+permissions:
+  contents: read
+concurrency:
+  group: uria-native128-ae-feasibility
+  cancel-in-progress: false
+jobs:
+  lesson:
+    if: github.repository == 'egordev1/Cerebra-AI' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Confirm standard public runner
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$(nproc)" -eq 4
+          test "$GITHUB_RUN_ATTEMPT" -eq 1
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install --no-cache-dir torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --no-cache-dir pillow==11.3.0 numpy==2.2.6
+      - name: Exact already-verified public TRAIN source bytes, no retries
+        working-directory: uria/ae-feasibility
+        run: |
+          test -f train-manifest.json
+          timeout --signal=TERM --kill-after=5s 350 python fetch_train.py --manifest train-manifest.json --out "$RUNNER_TEMP/uria-ae-train"
+      - name: One bounded scratch reconstruction experiment
+        working-directory: uria/ae-feasibility
+        run: |
+          timeout --signal=TERM --kill-after=10s 840 python native128_ae.py --manifest train-manifest.json --data "$RUNNER_TEMP/uria-ae-train" --out "$RUNNER_TEMP/uria-ae-output" --threads 4 --batch 2 --steps 300 --seconds 720
+      - name: Save only new candidate and train report
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Uria-native128-AE-reconstruction-candidate
+          path: |
+            ${{ runner.temp }}/uria-ae-output/uria-ae-native128-candidate-fp32.pt
+            ${{ runner.temp }}/uria-ae-output/train-report.json
+          if-no-files-found: error
+          retention-days: 1
