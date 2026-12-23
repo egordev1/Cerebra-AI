@@ -1,0 +1,63 @@
+name: Synthesis Uria · V12 robust single objects
+on:
+  push:
+    branches: [synthesis-uria-v12-robust]
+    paths: ['.github/workflows/uria-v12.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: uria-v12-robust
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51187561041
+          name: Uria-V8-native64-equivariance-candidate-fp16
+          path: uria-v8
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51187561041
+          name: Uria-V8-native64-raw-samples
+          path: uria-v8-prior-images
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51209260054
+          name: Uria-V11-native64-coarse-candidate-fp16
+          path: uria-v11
+      - name: Verify own trained V8 parent and V11 geometry mentor
+        run: |
+          echo '01906019d9fd31cccce89d496926383379ad5e9b3474f582d35c255992ebfab4  uria-v8/uria-20m-v8-equivariance-fp16.pt' | sha256sum -c
+          echo '35f94239e3e18e7a14cda542060622dd6e0dc5e83ac182d8fc275df2a01bfcca  uria-v11/uria-21m-v11-coarse-fp16.pt' | sha256sum -c
+      - name: Install CPU-only framework
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6 pillow==11.3.0
+      - name: Train robust single objects and geometry distillation
+        run: python uria/robust_v12.py --v8 uria-v8/uria-20m-v8-equivariance-fp16.pt --v11 uria-v11/uria-21m-v11-coarse-fp16.pt --prior-images uria-v8-prior-images --out uria-v12-output --steps 2200 --threads 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-V12-native64-raw-samples
+          path: |
+            uria-v12-output/*.png
+            uria-v12-output/report.json
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-V12-native64-robust-candidate-fp16
+          path: uria-v12-output/uria-21m-v12-robust-fp16.pt
+          retention-days: 1
+          if-no-files-found: error
