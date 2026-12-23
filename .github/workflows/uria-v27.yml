@@ -1,0 +1,65 @@
+name: Synthesis Uria · V27 broad verified real photographs native128
+on:
+  push:
+    branches: [synthesis-uria-v27-realphotos]
+    paths: ['.github/workflows/uria-v27.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: uria-v27-short
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51339365466
+          name: Uria-V24-native128-best-and-final-fp16
+          path: parent-model
+      - name: Verify exact own V24 parent and licensed public source metadata
+        run: |
+          echo 'f77ca11f8dfc49716c1de36c640aaa2ccadae0a9d8262a08129610b57ef51e73  parent-model/uria-21m-v24-best-dev-fp16.pt' | sha256sum -c
+          echo '4bc7cfba291f0d9ffe210487dddccd9b45eeb80c6c1f5973801edbe67616f5da  uria/photo-manifest-v27.json' | sha256sum -c
+      - name: Install CPU-only framework
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6 pillow==11.3.0
+      - name: Fetch 143 verified source photos from Wikimedia Commons; exact raw and normalized hashes required
+        run: |
+          timeout --signal=TERM --kill-after=15s 540 python uria/photo_v27.py --fetch --manifest uria/photo-manifest-v27.json --data v27-photos --parent parent-model/uria-21m-v24-best-dev-fp16.pt --sha f77ca11f8dfc49716c1de36c640aaa2ccadae0a9d8262a08129610b57ef51e73 --out uria-v27-output --threads 4
+      - name: Train own model on real photos with old-shape and object replay
+        run: |
+          timeout --signal=TERM --kill-after=15s 1170 python uria/photo_v27.py --train-only --manifest uria/photo-manifest-v27.json --data v27-photos --parent parent-model/uria-21m-v24-best-dev-fp16.pt --sha f77ca11f8dfc49716c1de36c640aaa2ccadae0a9d8262a08129610b57ef51e73 --out uria-v27-output --threads 4 --steps 1500 --train-seconds 900
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Uria-V27-native128-photo-best-and-final-fp16
+          path: |
+            uria-v27-output/*.pt
+            uria-v27-output/training-complete.json
+          retention-days: 1
+          if-no-files-found: warn
+      - name: Independent unseen prompt and untouched author-disjoint audit
+        run: |
+          timeout --signal=TERM --kill-after=15s 480 python uria/photo_v27.py --evaluate-only --manifest uria/photo-manifest-v27.json --data v27-photos --parent parent-model/uria-21m-v24-best-dev-fp16.pt --sha f77ca11f8dfc49716c1de36c640aaa2ccadae0a9d8262a08129610b57ef51e73 --out uria-v27-output --threads 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Uria-V27-native128-photo-raw-samples
+          path: |
+            uria-v27-output/*.png
+            uria-v27-output/*.json
+          retention-days: 7
+          if-no-files-found: warn
