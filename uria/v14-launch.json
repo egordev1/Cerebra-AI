@@ -1,0 +1,9 @@
+{
+  "approved_long_experiment": true,
+  "wall_hours": 48,
+  "parent": "v13",
+  "parent_sha256": "a032cf8553683de8001662dd0371421b585165148024568131fcd471102e7bf0",
+  "name": "Synthesis Uria V14 — Experimental Image Generation",
+  "compute": "standard public ubuntu-latest CPU only",
+  "deployment": false
+}
