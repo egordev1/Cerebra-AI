@@ -58,7 +58,7 @@ def main():
    def form_context():
     s,html,h=req('GET','/owner/setup');assert s==200;nonce=re.search(rb'name="csrf" value="([A-Za-z0-9._-]+)"',html).group(1).decode();cookie=h['Set-Cookie'].split(';')[0]
     return html,h,{'activation':activation,'password':pw,'csrf':nonce},cookie
-   html,h,body,cookie=form_context();check('setup form no secret and security headers',activation.encode() not in html and h.get('Strict-Transport-Security') and h.get('X-Frame-Options')=='DENY' and all(x in h['Set-Cookie'] for x in ('Secure','HttpOnly','SameSite=Strict')))
+   html,h,body,cookie=form_context();check('setup form no secret and security headers',activation.encode() not in html and h.get('Strict-Transport-Security') and h.get('X-Frame-Options')=='DENY' and h.get('Referrer-Policy')=='same-origin' and all(x in h['Set-Cookie'] for x in ('Secure','HttpOnly','SameSite=Strict')))
    check('cross origin form rejected with otherwise valid cookie and nonce',req('POST','/owner/setup',body,origin='https://bad.example',form=True,cookie=cookie)[0]==403)
    check('null Origin denied with valid token',req('POST','/owner/setup',body,origin='null',form=True,cookie=cookie)[0]==403)
    check('cross-site Fetch Metadata denied even missing Origin',req('POST','/owner/setup',body,form=True,cookie=cookie,fetch_site='cross-site')[0]==403)
