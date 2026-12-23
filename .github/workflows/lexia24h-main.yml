@@ -1,0 +1,87 @@
+name: Lexia 24h Experimental
+on:
+  push:
+    branches: [synthesis-lexia-24h-experimental]
+    paths: ['lumina10m/lexia24h-launch.json']
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: lexia24h-experimental
+  cancel-in-progress: false
+jobs:
+  authorize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify explicit long experiment and exact parent
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = refs/heads/synthesis-lexia-24h-experimental
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = public
+          python - <<'PY2'
+          import json
+          d=json.load(open("lumina10m/lexia24h-launch.json"))
+          assert d["approved_long_experiment"] is True and d["wall_hours"]==24 and d["parent"]=="V8" and d["deployment"] is False and d["free_standard_cpu_only"] is True
+          PY2
+  s01:
+    needs: [authorize]
+    uses: ./.github/workflows/lexia24h-segment.yml
+    with:
+      stage: 1
+  s02:
+    needs: [s01]
+    if: needs.s01.outputs.done != 'true'
+    uses: ./.github/workflows/lexia24h-segment.yml
+    with:
+      stage: 2
+      previous_stage: 1
+      previous_key: ${{ needs.s01.outputs.cache_key }}
+      previous_state_sha: ${{ needs.s01.outputs.state_sha }}
+      deadline: ${{ needs.s01.outputs.deadline }}
+  s03:
+    needs: [s02]
+    if: needs.s02.outputs.done != 'true'
+    uses: ./.github/workflows/lexia24h-segment.yml
+    with:
+      stage: 3
+      previous_stage: 2
+      previous_key: ${{ needs.s02.outputs.cache_key }}
+      previous_state_sha: ${{ needs.s02.outputs.state_sha }}
+      deadline: ${{ needs.s02.outputs.deadline }}
+  s04:
+    needs: [s03]
+    if: needs.s03.outputs.done != 'true'
+    uses: ./.github/workflows/lexia24h-segment.yml
+    with:
+      stage: 4
+      previous_stage: 3
+      previous_key: ${{ needs.s03.outputs.cache_key }}
+      previous_state_sha: ${{ needs.s03.outputs.state_sha }}
+      deadline: ${{ needs.s03.outputs.deadline }}
+  s05:
+    needs: [s04]
+    if: needs.s04.outputs.done != 'true'
+    uses: ./.github/workflows/lexia24h-segment.yml
+    with:
+      stage: 5
+      previous_stage: 4
+      previous_key: ${{ needs.s04.outputs.cache_key }}
+      previous_state_sha: ${{ needs.s04.outputs.state_sha }}
+      deadline: ${{ needs.s04.outputs.deadline }}
+  s06:
+    needs: [s05]
+    if: needs.s05.outputs.done != 'true'
+    uses: ./.github/workflows/lexia24h-segment.yml
+    with:
+      stage: 6
+      previous_stage: 5
+      previous_key: ${{ needs.s05.outputs.cache_key }}
+      previous_state_sha: ${{ needs.s05.outputs.state_sha }}
+      deadline: ${{ needs.s05.outputs.deadline }}
