@@ -39,7 +39,7 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
 <script id="embedded" type="application/json">
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T10:25:11.551Z",
+  "as_of_utc": "2026-12-23T12:09:31.192Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -1500,6 +1500,71 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
       "job_id": 158502423702,
       "marker": "URIA_V22_FINAL",
       "schema": "uria",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "final_utc": null,
+      "optimizer_minutes": null,
+      "training_loop_minutes": null,
+      "steps": null,
+      "test": "CI остановлен по лимиту; сохранено 1879 шагов (best DEV1500), последний лог 1800 шагов/57,5 мин. Отдельная проверка точного FP16: фигуры9/16 heldout4/8; объектный прокси13/15 heldout2/4. Это не успешный итог CI, частичные шаги не включены в сумму.",
+      "decision": "Веса восстановлены и проверены отдельно; не развёрнута",
+      "artifacts": [
+        {
+          "id": 17659042908,
+          "name": "Uria-V22-native128-best-and-final-fp16",
+          "expired": false,
+          "expires_at": "2026-12-24T11:55:04Z",
+          "digest": "sha256:478858f10dcd6cbca937f64c56e2dcf3e4de099b71eb816f52abc7a93aa186fc"
+        }
+      ],
+      "recovery": {
+        "source_status": "cancelled",
+        "final_checkpoint_steps": 1879,
+        "best_checkpoint_steps": 1500,
+        "last_logged_steps": 1800,
+        "last_logged_training_loop_seconds": 3450.008239499002,
+        "artifact_sha256": "478858f10dcd6cbca937f64c56e2dcf3e4de099b71eb816f52abc7a93aa186fc",
+        "best_checkpoint_sha256": "56040a3afe464a3bdc7df088a5abfedb459d1ee5efb16bf034a6d4d87b31b60e",
+        "final_checkpoint_sha256": "d644a2a41b63d8a8d8dbb33ea6c8d52efb4817c86dde6148a51518a2caebe3bf",
+        "independent_eval_seconds": 386.46969589999935,
+        "shape": "9/16",
+        "shape_heldout": "4/8",
+        "object_proxy": "13/15",
+        "object_heldout": "2/4"
+      }
+    },
+    {
+      "model": "Lumina",
+      "version": "V19",
+      "run_id": 51302058651,
+      "job_id": 158479344539,
+      "marker": "V19_FINAL_SUMMARY",
+      "schema": "lumina",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T11:31:18.5465519Z",
+      "optimizer_minutes": 75.0023558713661,
+      "training_loop_minutes": null,
+      "steps": 15100,
+      "test": "Свободный диалог 2/10; операции 43/200; контекст 2/136; привязка фактов 34/72; естественный контекст 0/72",
+      "decision": "V6 retained: V19 has no eligible development checkpoint",
+      "artifacts": [
+        {
+          "id": 17658205238,
+          "name": "Lumina-10M-grounded-context-1.9",
+          "expired": false,
+          "expires_at": "2026-12-30T11:31:20Z",
+          "digest": "sha256:4a5db8e8518cb53d7013e2185730f33717287644312463b49658746f0a815f3e"
+        }
+      ]
+    },
+    {
+      "model": "Uria",
+      "version": "V23",
+      "run_id": 51328539237,
+      "job_id": 158569529655,
+      "marker": "URIA_V23_FINAL",
+      "schema": "uria",
       "status": "in_progress",
       "conclusion": null,
       "final_utc": null,
@@ -1511,10 +1576,10 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
     },
     {
       "model": "Lumina",
-      "version": "V19",
-      "run_id": 51302058651,
-      "job_id": 158479344539,
-      "marker": "V19_FINAL_SUMMARY",
+      "version": "V20",
+      "run_id": 51326068451,
+      "job_id": 158561141054,
+      "marker": "V20_FINAL_SUMMARY",
       "schema": "lumina",
       "status": "in_progress",
       "conclusion": null,
@@ -1637,7 +1702,7 @@ h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.035em;line-height:1.04;margin
     E("metrics").replaceChildren();const cards=[["Завершённые запуски",fnum(t.runs),"Только успешные итоговые отчёты"],["Обновления весов",fnum(t.steps),"Подтверждённые шаги"],[filter==="Uria"?"Цикл обучения":"Оптимизатор",filter==="Uria"?fnum(t.loop,1)+" мин":fnum(t.optimizer,1)+" мин",filter==="all"?"Uria отдельно: "+fnum(t.loop,1)+" мин цикла":"Другие определения времени не складываются"]];
     for(const [label,value,info] of cards){const c=el("div","card");c.append(el("div","weak small",label),el("div","metric",value),el("div","caption",info));E("metrics").append(c);}
     E("grids").replaceChildren();for(const m of filter==="all"?MODELS:[filter])E("grids").append(makeGrid(m));
-    E("active").replaceChildren();const active=rows.filter(r=>!r.when);for(const r of active){const c=el("div","active");const h=el("div","active-head");const name=el("span","",r.model+" "+r.version);name.style.color=COLORS[r.model];h.append(name,el("span","pill",r.status==="in_progress"?"В процессе":r.status==="completed"?"Проверка итогов":r.status||"Неизвестно"));c.append(h);if(r.test)c.append(el("p","note",r.test));const stageLinks=el("div","links");stageLinks.append(link("Открыть в Actions","/actions/runs/"+r.run_id));for(const s of r.stages)stageLinks.append(link("Этап "+s.number,"/actions/runs/"+r.run_id+"/job/"+s.id));for(const a of r.artifacts)stageLinks.append(link("PNG / отчёт этапа","/actions/runs/"+r.run_id+"/artifacts/"+a.id));c.append(stageLinks);E("active").append(c);}if(!active.length)E("active").append(el("p","note","В последнем снимке нет активных задач для выбранных моделей."));
+    E("active").replaceChildren();const active=rows.filter(r=>!r.when);for(const r of active){const c=el("div","active");const h=el("div","active-head");const name=el("span","",r.model+" "+r.version);name.style.color=COLORS[r.model];h.append(name,el("span","pill",r.status==="in_progress"?"В процессе":r.conclusion==="cancelled"?"Остановлен":r.status==="completed"?"Проверка итогов":r.status||"Неизвестно"));c.append(h);if(r.test)c.append(el("p","note",r.test));const stageLinks=el("div","links");stageLinks.append(link("Открыть в Actions","/actions/runs/"+r.run_id));for(const s of r.stages)stageLinks.append(link("Этап "+s.number,"/actions/runs/"+r.run_id+"/job/"+s.id));for(const a of r.artifacts)stageLinks.append(link("PNG / отчёт этапа","/actions/runs/"+r.run_id+"/artifacts/"+a.id));c.append(stageLinks);E("active").append(c);}if(!active.length)E("active").append(el("p","note","В последнем снимке нет активных задач для выбранных моделей."));
     renderSelection();requestAnimationFrame(()=>document.querySelectorAll(".cal-scroll").forEach(x=>{x.scrollLeft=x.scrollWidth;}));
   }
   function apply(raw,source){

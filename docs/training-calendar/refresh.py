@@ -186,8 +186,9 @@ def refresh(row):
         row["artifacts"]=[{k:x.get(k) for k in ("id","name","expired","expires_at","digest")} for x in a.get("artifacts",[]) if isinstance(x.get("id"),int)]
     else:
         row.update(final_utc=None,optimizer_minutes=None,training_loop_minutes=None,steps=None)
-        row["test"]="В процессе; не включён в итог" if status!="completed" else "Запуск завершён без успешного отчёта; не включён в итог"
-        row["decision"]="Ожидает проверки" if status!="completed" else "Не принят"
+        if not (status=="completed" and row.get("recovery")):
+            row["test"]="В процессе; не включён в итог" if status!="completed" else "Запуск завершён без успешного отчёта; не включён в итог"
+            row["decision"]="Ожидает проверки" if status!="completed" else "Не принят"
     return row
 def validate(rows):
     seen=set()
@@ -325,6 +326,8 @@ def render_md(snap):
                 for st in r["stage_progress"].get("stage_jobs",[]):
                     status+=f" · [этап {st['number']}]({BASE}/actions/runs/{r['run_id']}/job/{st['job_id']})"
                 status+=" · "+artifacts(r)
+            if r.get("recovery"):
+                status+="; "+mdcell(r.get("test",""))+" · "+artifacts(r)
             lines.append(f"| {r['model']} | {rowlink(r)} | {status} |")
     lines+=["","## Обновление","", "Без Python-пакетов и без запуска обучения: из корня репозитория:", "", "```bash","python docs/training-calendar/refresh.py","python docs/training-calendar/refresh.py --fetch","python docs/training-calendar/refresh.py --fetch --only 51235180504 --only 51241034895 --only 51235452990","```","","`--fetch` использует установленный GitHub CLI (`gh`) и текущий доступ только для чтения метаданных, журналов и артефактов. В коде нет токенов. Для добавления нового проверяемого запуска:", "", "```bash","python docs/training-calendar/refresh.py --add Lumina V16 RUN_ID JOB_ID V16_FINAL_SUMMARY lumina --fetch","```","","Замените RUN_ID и JOB_ID на точные числовые ID. Схемы: `lumina`, `lexia`, `uria`; `uria_long` и `lexia_long` регистрируют только один родительский длительный запуск, показывает этапы и не начисляет измерения до проверки итоговых отчётов. Для обычных запусков маркер берётся из фактической строки финального JSON-отчёта. Повторный запуск с тем же ID не дублирует запись. Если журнал недоступен, новая метрика остаётся неизвестной; ранее проверенные данные сохраняются. Поле `production` в снимке меняется отдельно после подтверждённого развёртывания; refresh не назначает рабочие версии. Скрипт обновляет только локальные `snapshot.json`, `README.md`, `calendar.svg`, не выполняет Git push, workflow dispatch или deploy.","","**Источники:** [журнал Actions репозитория]("+BASE+"/actions), первичные отчёты и ссылки выше. JSON-снимок — [snapshot.json](snapshot.json)."]
     return "\n".join(lines)+"\n"
