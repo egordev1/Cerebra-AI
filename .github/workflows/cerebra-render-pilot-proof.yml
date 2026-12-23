@@ -72,3 +72,5 @@ jobs:
         run: |
           if python render_pilot.py --staging; then exit 1; fi
           echo PASS startup blocked without explicit configuration
+
+# Revalidate owner form CSRF: origin absent, foreign/null denied, single-use cookie-bound nonce.
