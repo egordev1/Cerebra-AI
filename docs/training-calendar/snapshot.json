@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T15:33:26.645944Z",
+  "as_of_utc": "2026-12-23T15:45:54.283263Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -1843,6 +1843,22 @@
           "digest": "sha256:e206ec9cf8f34255b16db874a7b4cae55b8c1acc2329da9f5a834fc7b8e5e675"
         }
       ]
+    },
+    {
+      "model": "Uria",
+      "version": "V27",
+      "run_id": 51372630988,
+      "job_id": 158721246670,
+      "marker": "URIA_V27_FINAL",
+      "schema": "uria",
+      "status": "in_progress",
+      "conclusion": null,
+      "final_utc": null,
+      "optimizer_minutes": null,
+      "training_loop_minutes": null,
+      "steps": null,
+      "test": "В процессе: нативные128, 143 реальные лицензированные фотографии,16 категорий; train96/dev20/audit27, группы авторов разделены. Не включён в итог.",
+      "decision": "Ожидает проверки"
     }
   ],
   "production": {
