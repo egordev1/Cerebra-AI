@@ -1,0 +1,36 @@
+name: Lumina V15 · read-only report rescue
+on:
+  push:
+    branches: [lumina-v15-report-rescue]
+    paths: ['.github/workflows/lumina-v15-report-rescue.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency: lumina-v15-report-rescue
+jobs:
+  report-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51235180504
+          name: Lumina-10M-grounded-instructions-1.5
+          path: recovered
+      - name: Emit exact diagnostic generations, no training
+        run: |
+          python - <<'PY'
+          import json,pathlib
+          p=list(pathlib.Path('recovered').rglob('report.json'))
+          assert len(p)==1,p
+          d=json.loads(p[0].read_text())
+          assert d['added_steps']==7108 and d['diagnostic_dev_step']==7108
+          g=d['diagnostic']
+          for name in ['fresh_dev','fresh_audit','v8_audit','new20_audit','v6_dev']:
+              for row in g[name]['rows']:
+                  print('V15_RAW_DIALOG '+json.dumps({'suite':name,'prompt':row['prompt'],'prior_question':row.get('prior_question'),'first_answer':row.get('first_answer'),'generation':row['generation'],'passed':row['passed']},ensure_ascii=False))
+          for row in g['binding_audit']['rows'][:6]:
+              print('V15_RAW_BINDING '+json.dumps(row,ensure_ascii=False))
+          print('V15_DECISION '+d['decision'])
+          PY
