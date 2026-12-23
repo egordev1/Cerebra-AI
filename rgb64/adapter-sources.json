@@ -1,0 +1,47 @@
+{
+  "schema": "uria-caption-adapter-two-source-v1",
+  "rows": [
+    {
+      "id": "fl-282363160",
+      "split": "train",
+      "group": "author2-ec3891c5811689cb",
+      "source_url": "https://live.staticflickr.com/84/282363160_79c42b730a_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/69024001@N00/282363160",
+      "source_sha256": "a36470ec7887a649e91796de5f9d4bcc446257c5766f138c147f666583abd418",
+      "normalized_sha256": "060b73520861dca4efdefb8258fbffbb689adf11da37744df21d5ad321a48994",
+      "source_bytes": 337262,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "In Memoriam: Andy / Andrew Fogg",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "apple",
+      "role": "new",
+      "caption": "фотография: яблоко, целое, красно-зелёное, серый фон"
+    },
+    {
+      "id": "fl-6121797456",
+      "split": "train",
+      "group": "author2-ec3b4e8c7d390353",
+      "source_url": "https://live.staticflickr.com/6065/6121797456_ef14f75b8b_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/39435232@N00/6121797456",
+      "source_sha256": "9a550d506ad34c280eb5c2eccec7ebb6211caa3bb05e407d139744044cbf2f0a",
+      "normalized_sha256": "b7517bf1192c9ccebcb28af21db4540c2a986c3be855eed745e772cbc3b1b7d3",
+      "source_bytes": 161362,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Ged Carroll",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "cup",
+      "role": "new",
+      "caption": "фотография: чашка, желтоватая, тёмный напиток, вид сверху, блюдце"
+    }
+  ]
+}
