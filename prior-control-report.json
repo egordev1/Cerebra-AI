@@ -1,0 +1,78 @@
+{
+  "steps": 1000,
+  "optimizer_seconds": 26.728351187999813,
+  "training_wall_seconds": 27.001039146999993,
+  "parameters": 373024,
+  "initial_hash": "271d26a283fd198b6f2c3180b5f481affff70ca6a0c9465fef07116354c14f48",
+  "checkpoint_sha256": "06d1653e9bf0a3ff0a5b4f5f2660e0e53087055a5e3b9716d1614766f9128daf",
+  "codec_tensor_hash": "b9bd18eb02f8507c512aaaab3edf89dfe376222a2b4d989c3899f9faf1491d46",
+  "decoder_tensor_hash": "300aff5ae7bcbdcec349627e404851b9d6bad5e69c9a54d564c14fb0f3ae8a35",
+  "dev_teacher_forced": [
+    {
+      "cl": "chair",
+      "nll": 2.0868306159973145,
+      "perplexity": 8.059331527121074,
+      "position_baseline_nll": 2.5588544026340987,
+      "position_baseline_perplexity": 12.92100656250024,
+      "unigram_baseline_nll": 2.9941748399921195,
+      "unigram_baseline_perplexity": 19.968875572168102
+    },
+    {
+      "cl": "lamp",
+      "nll": 1.6119096279144287,
+      "perplexity": 5.01237386343683,
+      "position_baseline_nll": 2.047283085119381,
+      "position_baseline_perplexity": 7.746825024125169,
+      "unigram_baseline_nll": 2.5527797363758324,
+      "unigram_baseline_perplexity": 12.84275368062047
+    }
+  ],
+  "generated_seeds": [
+    31401,
+    31402,
+    31403,
+    31404,
+    31405,
+    31406,
+    31407,
+    31408
+  ],
+  "held_seeds_not_run": [
+    31421,
+    31422,
+    31423,
+    31424,
+    31425,
+    31426,
+    31427,
+    31428
+  ],
+  "unique_generated_grids": 16,
+  "exact_train_grid_copies": 0,
+  "exact_train_rgb128_copies": 0,
+  "schema": "synthesis-uria-origin-prior-control-v1",
+  "run_id": 51458064625,
+  "job_id": 159016058223,
+  "training_commit": "da1d1bf0c85ee293c0e3155d2f4d657adeb0ff4d",
+  "blind_visual": {
+    "chair_correct": 0,
+    "lamp_correct": 2,
+    "per_class_count": 8,
+    "correct_pairs": 0,
+    "pair_count": 8,
+    "recognizable_lamp_forms": 2,
+    "recognizable_total": 2,
+    "total": 16,
+    "strict_gate_pass": false
+  },
+  "nearest_train_aggregate": {
+    "chair_min_grid_hamming": 101,
+    "lamp_min_grid_hamming": 45,
+    "chair_min_dhash_hamming": 8,
+    "lamp_min_dhash_hamming": 3,
+    "note": "One recognizable lamp was perceptually near training; zero exact copies does not prove generalization."
+  },
+  "codec_file_sha256": "0b15193de9b4197d8a6fc98e133ff09ade846cab5a739452f0f2cc9a9b65c6ab",
+  "decoder_file_sha256": "359e285e680318ed7d084399f36cf7afb90593bfc013e6998e72d1f36bbaed12",
+  "decision": "Diagnostic failed; not a release or deployed model. No second seed run."
+}
