@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T12:48:08.891564Z",
+  "as_of_utc": "2026-12-23T13:06:05.831788Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -1592,6 +1592,38 @@
       "job_id": 158569529655,
       "marker": "URIA_V23_FINAL",
       "schema": "uria",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T12:47:37.4416102Z",
+      "optimizer_minutes": null,
+      "training_loop_minutes": 25.831258156783417,
+      "steps": 3000,
+      "test": "Нативные 128px; фигуры 13/16, heldout6/8; объектный прокси11/15, heldout0/4; DEV15→21. Улучшение геометрии V22, регресс объектов.",
+      "decision": "Экспериментальная версия, не развёрнута",
+      "artifacts": [
+        {
+          "id": 17664546057,
+          "name": "Uria-V23-native128-raw-samples",
+          "expired": false,
+          "expires_at": "2026-12-30T12:47:37Z",
+          "digest": "sha256:669030ca3fde4d4c64c3f1d7cf808480babb9dbbca1968ace73bfebf6ec1e37a"
+        },
+        {
+          "id": 17663681936,
+          "name": "Uria-V23-native128-best-and-final-fp16",
+          "expired": false,
+          "expires_at": "2026-12-24T12:40:25Z",
+          "digest": "sha256:5e355889ddc20cacc0aba25d5b20742d8c1960d0e4aeb200eda081f760523acc"
+        }
+      ]
+    },
+    {
+      "model": "Lumina",
+      "version": "V20",
+      "run_id": 51326068451,
+      "job_id": 158561141054,
+      "marker": "V20_FINAL_SUMMARY",
+      "schema": "lumina",
       "status": "in_progress",
       "conclusion": null,
       "final_utc": null,
@@ -1602,12 +1634,12 @@
       "decision": "Ожидает проверки"
     },
     {
-      "model": "Lumina",
-      "version": "V20",
-      "run_id": 51326068451,
-      "job_id": 158561141054,
-      "marker": "V20_FINAL_SUMMARY",
-      "schema": "lumina",
+      "model": "Uria",
+      "version": "V24",
+      "run_id": 51339365466,
+      "job_id": 158606362350,
+      "marker": "URIA_V24_FINAL",
+      "schema": "uria",
       "status": "in_progress",
       "conclusion": null,
       "final_utc": null,
