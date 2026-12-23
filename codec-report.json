@@ -1,0 +1,155 @@
+{
+  "steps": 800,
+  "optimizer_seconds": 10.41260632900017,
+  "training_wall_seconds": 10.515792779000002,
+  "parameters": 91763,
+  "initial_hash": "c19c7d3f1bdac4737ba2c07f280bdbc03e081496bfe06015ef850fb9ac9feac5",
+  "checkpoint_sha256": "0b15193de9b4197d8a6fc98e133ff09ade846cab5a739452f0f2cc9a9b65c6ab",
+  "decoder_tensor_hash": "300aff5ae7bcbdcec349627e404851b9d6bad5e69c9a54d564c14fb0f3ae8a35",
+  "latent_bits": 1536,
+  "occupancy": {
+    "train": {
+      "active": 48,
+      "largest_fraction": 0.23331705729166666,
+      "entropy_nats": 2.7608444496403317,
+      "perplexity": 15.81319075493744
+    },
+    "dev": {
+      "active": 47,
+      "largest_fraction": 0.21044921875,
+      "entropy_nats": 2.813655167791977,
+      "perplexity": 16.670741348542148
+    }
+  },
+  "macro": {
+    "VQ": {
+      "psnr_db": 22.25020815214432,
+      "ssim": 0.8140824139118195,
+      "edge_mae": 0.015279056737199426,
+      "fg_mae": 0.11287979944609106,
+      "bg_mae": 0.010850209830095991
+    },
+    "Palette": {
+      "psnr_db": 21.05453647322607,
+      "ssim": 0.7454066537320614,
+      "edge_mae": 0.016457889694720507,
+      "fg_mae": 0.12294860859401524,
+      "bg_mae": 0.026114411535672843
+    }
+  },
+  "class_diagnostics": {
+    "chair": {
+      "train": {
+        "active": 43,
+        "largest_fraction": 0.16569010416666666,
+        "entropy_nats": 2.8696296064442297,
+        "perplexity": 17.63048677162723,
+        "grids": 24,
+        "unique_grids": 24
+      },
+      "dev": {
+        "active": 43,
+        "largest_fraction": 0.16064453125,
+        "entropy_nats": 2.9460098870799376,
+        "perplexity": 19.029870706278093,
+        "grids": 8,
+        "unique_grids": 8
+      },
+      "metrics": {
+        "VQ": {
+          "psnr_db": 20.88166926794233,
+          "ssim": 0.7736202627420425
+        },
+        "Palette": {
+          "psnr_db": 18.933045453707166,
+          "ssim": 0.6727740094065666
+        }
+      }
+    },
+    "lamp": {
+      "train": {
+        "active": 43,
+        "largest_fraction": 0.3621419270833333,
+        "entropy_nats": 2.4347760707063046,
+        "perplexity": 11.41326266334342,
+        "grids": 24,
+        "unique_grids": 24
+      },
+      "dev": {
+        "active": 36,
+        "largest_fraction": 0.30419921875,
+        "entropy_nats": 2.4943352598125257,
+        "perplexity": 12.113678392757325,
+        "grids": 8,
+        "unique_grids": 8
+      },
+      "metrics": {
+        "VQ": {
+          "psnr_db": 23.618747036346313,
+          "ssim": 0.8545445650815964
+        },
+        "Palette": {
+          "psnr_db": 23.17602749274497,
+          "ssim": 0.8180392980575562
+        }
+      }
+    }
+  },
+  "numeric_gate_pass": true,
+  "prior_trained": false,
+  "scope": "Known-input reconstruction codec control only; no text-to-image prior trained. Train/dev images supplied to codec, but no image, individual input ID, indices or raw data are published. Private final test unused.",
+  "source_run_id": 51456398671,
+  "source_commit": "e2493779000f39407be7b0e6e271c5e2091c50f7",
+  "artifact_sha256": "380e1c5ecf9c33e9b7f20d9bb73fee4bbc71380ce7f5fdfcfba3add31803fe89",
+  "original_report_sha256": "aca5f4ca61fa3b8842638ac62675403f5e610e4195216789a5be29b7a3e35772",
+  "codec_code_sha256": "f2a7c0945a3575d633f6f19b29ca763465131fc318750d8796ef01e51f286d8d",
+  "frozen_residual_decoder_file_sha256": "359e285e680318ed7d084399f36cf7afb90593bfc013e6998e72d1f36bbaed12",
+  "source_counts": {
+    "train": 48,
+    "dev": 16,
+    "private_final_used": 0
+  },
+  "codebook": {
+    "K": 64,
+    "D": 16,
+    "grid": [
+      16,
+      16
+    ],
+    "bits_per_image": 1536,
+    "equal_bit_palette_baseline": true
+  },
+  "independent_visual": {
+    "reconstruction_recognizable": 15,
+    "total": 16,
+    "chair": {
+      "pass": 7,
+      "total": 8
+    },
+    "lamp": {
+      "pass": 8,
+      "total": 8
+    }
+  },
+  "first_last_training_logs": {
+    "first": {
+      "loss": 0.4083207845687866,
+      "recon_mae": 0.40300026535987854,
+      "grad_norm": 1.455549716949463,
+      "optimizer_seconds": 0.026443727000000194
+    },
+    "last": {
+      "loss": 0.03915341570973396,
+      "recon_mae": 0.02470478229224682,
+      "grad_norm": 0.3736252188682556,
+      "optimizer_seconds": 0.012824675000004504
+    }
+  },
+  "dataset": {
+    "name": "Amazon Berkeley Objects (ABO) official turntable photography",
+    "source": "https://registry.opendata.aws/amazon-berkeley-objects/",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "credit": "Amazon.com; dataset builders Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins, Jitendra Malik"
+  }
+}
