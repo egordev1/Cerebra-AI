@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T15:45:54.283263Z",
+  "as_of_utc": "2026-12-23T15:47:48.156947Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -1851,14 +1851,23 @@
       "job_id": 158721246670,
       "marker": "URIA_V27_FINAL",
       "schema": "uria",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "final_utc": null,
       "optimizer_minutes": null,
       "training_loop_minutes": null,
       "steps": null,
-      "test": "В процессе: нативные128, 143 реальные лицензированные фотографии,16 категорий; train96/dev20/audit27, группы авторов разделены. Не включён в итог.",
-      "decision": "Ожидает проверки"
+      "test": "CI остановлен до оптимизатора: Wikimedia HTTP429, 0 обновлений. Локальное восстановление V27 на облачном CPU начато 23.12 18:47 МСК из ранее проверенных 143 настоящих фотографий (96/20/27) и точного V24; выполняется отдельно, не входит в успешные CI итоги.",
+      "decision": "Локальное восстановление выполняется; без выкладки",
+      "recovery": {
+        "source_status": "failure",
+        "source_training_steps": 0,
+        "method": "Dot cloud CPU; exact verified cached photos and parent; no Wikimedia requests",
+        "local_status": "in_progress",
+        "local_started_utc": "2026-12-23T15:47:06Z",
+        "manifest_sha256": "4bc7cfba291f0d9ffe210487dddccd9b45eeb80c6c1f5973801edbe67616f5da",
+        "parent_checkpoint_sha256": "f77ca11f8dfc49716c1de36c640aaa2ccadae0a9d8262a08129610b57ef51e73"
+      }
     }
   ],
   "production": {
