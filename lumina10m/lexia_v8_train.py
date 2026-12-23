@@ -65,7 +65,7 @@ def diagnostic(rec):
         if r["language"]=="python":continue
         want=r["expected_code"];got=r["raw"]
         sn=lambda s:re.sub(r"\s+","",s.split("{",1)[0]) if "{" in s else ""
-        exp=re.findall(r"\d+",want);actual=re.findall(r"\d+",got)
+        exp=re.findall(r"(?<![A-Za-z0-9_])\d+(?![A-Za-z0-9_])",want);actual=re.findall(r"(?<![A-Za-z0-9_])\d+(?![A-Za-z0-9_])",got)
         rows.append(dict(language=r["language"],prompt=r["prompt"],signature_exact=bool(sn(got) and sn(got)==sn(want)),
                          has_literal=bool(exp),literal_sequence_exact=bool(exp and exp==actual),expected_literals=exp,generated_literals=actual))
     return dict(signature_exact=sum(x["signature_exact"] for x in rows),signature_total=len(rows),
