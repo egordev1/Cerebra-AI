@@ -1,0 +1,1165 @@
+{
+  "schema": "uria-ae-public-train-r2-v1",
+  "rows": [
+    {
+      "id": "fl-10225182346",
+      "split": "train",
+      "group": "author2-8cb9589c89389bb5",
+      "source_url": "https://live.staticflickr.com/3757/10225182346_0d446c8a38_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/12836528@N00/10225182346",
+      "source_sha256": "5a666c07a710e03f9ce2e364b2858577d648673eeb08dd33dc384f9dd0acde5f",
+      "normalized_sha256": "92e9dc09eb0cb6226450c1800c6bc55653617723a215ad1aff02bf8b995d8f37",
+      "source_bytes": 103737,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Kevin Dooley",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "cat"
+    },
+    {
+      "id": "fl-10903156366",
+      "split": "train",
+      "group": "author2-84492d7b7f4b1a67",
+      "source_url": "https://live.staticflickr.com/5471/10903156366_24380687f2_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/104736837@N03/10903156366",
+      "source_sha256": "7fdf5ee88971118d1ea8cdd0d9aa233b4e1572fe9b527818fc4a49a879a30952",
+      "normalized_sha256": "9b4971e1f5f9158292cca160e18e92256f7e26bbfe8d2ff282fbea5fc54f38d0",
+      "source_bytes": 329521,
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Fons Heijnsbroek",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "bicycle"
+    },
+    {
+      "id": "fl-112866960",
+      "split": "train",
+      "group": "author2-ad4c7c9bedcd8623",
+      "source_url": "https://live.staticflickr.com/42/112866960_af2fc1aedd_z.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/48889125739@N01/112866960",
+      "source_sha256": "b04ba19441261471ed55eec1456eaf30dae76e23c283d3b27173bac80acaa4e4",
+      "normalized_sha256": "da81bd41446276afa817f0d489cc2f5ea2b156cb2511ace8735fa608020bc699",
+      "source_bytes": 102263,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Eric James Sarmiento",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "chair"
+    },
+    {
+      "id": "fl-11748899763",
+      "split": "train",
+      "group": "author2-82682f7f68b9658a",
+      "source_url": "https://live.staticflickr.com/7300/11748899763_2dd16da8b4_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/32695450@N05/11748899763",
+      "source_sha256": "e0d2233b4af11ddcde7c9aece06c7a4828369a12de99dccbec79c385a5b30e22",
+      "normalized_sha256": "21d68df95091fcdc4c4dd132c34f3855cdd0ff628f79c8987bdcca43b13b5bc4",
+      "source_bytes": 173906,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Bernard Fidel",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "cat"
+    },
+    {
+      "id": "fl-12197671116",
+      "split": "train",
+      "group": "author2-c551c572c775a582",
+      "source_url": "https://live.staticflickr.com/2834/12197671116_732c952f9e_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/113312228@N06/12197671116",
+      "source_sha256": "56838675ab8fd00930369d9b612ca300006980becb397b5646d05fb41f7153a1",
+      "normalized_sha256": "0941ebbc48ba6f732246e0a7b96b757c8f10761df3fc37632219182fe2d92b56",
+      "source_bytes": 95538,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Apple and Pear Australia Ltd",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "apple"
+    },
+    {
+      "id": "fl-1249631147",
+      "split": "train",
+      "group": "author2-287782ef42356ef3",
+      "source_url": "https://live.staticflickr.com/1421/1249631147_fc1806ed21_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/62252536@N00/1249631147",
+      "source_sha256": "32ffe83bac82f46c89df3b8d7e85e99edcca939f9f76b9ef6fd5c4f597b26e31",
+      "normalized_sha256": "82f32a49b8f8cc5587914866c0cf4890d4f7fab644adf91296415f6003f4da43",
+      "source_bytes": 223339,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Robin",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "car"
+    },
+    {
+      "id": "fl-12585538065",
+      "split": "train",
+      "group": "author2-dc29c876abad5574",
+      "source_url": "https://live.staticflickr.com/3715/12585538065_1e2b60602b_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/117849715@N07/12585538065",
+      "source_sha256": "a5c9a5fce5b27db1047898f37562584e09e7ce4ec4edc39bd486e762eef1f15c",
+      "normalized_sha256": "99d80c6649b7625fc71d77fb8df01448dfb5eebe0a013055330a459a754a624a",
+      "source_bytes": 251279,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Holiday Gems",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "book"
+    },
+    {
+      "id": "fl-1265166",
+      "split": "train",
+      "group": "author2-6a5450d5c5ae585b",
+      "source_url": "https://live.staticflickr.com/1/1265166_9f83a4f57d_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/54223530@N00/1265166",
+      "source_sha256": "99e07fd1aa72f9a0d74d624d069f9fc2055d9e3b67b489a59d2fd54f58a2845e",
+      "normalized_sha256": "dfd89cf9e93ec2bfe08a077e45924c3f7f67c690617d7d9786b885a3d34ff281",
+      "source_bytes": 157829,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "israfun",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "car"
+    },
+    {
+      "id": "fl-1318238071",
+      "split": "train",
+      "group": "author2-05360b32e75273f1",
+      "source_url": "https://live.staticflickr.com/1013/1318238071_a0668ed161_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/89121748@N00/1318238071",
+      "source_sha256": "83b34cd927d6266558c19de239846bc948a08e9bb933d0f735def4dbb5f9e880",
+      "normalized_sha256": "9a564c1aece0276e595cd675e17b0ad37de99d8c9c85ccc6c8463ada126b5d01",
+      "source_bytes": 133706,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Simon Virr",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "cup"
+    },
+    {
+      "id": "fl-13192297644",
+      "split": "train",
+      "group": "author2-07d046d5fac12b3f",
+      "source_url": "https://live.staticflickr.com/3706/13192297644_3327e61ff8_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/8110799@N02/13192297644",
+      "source_sha256": "64000d010ee5ed814773c63d9caace525b1744f90d43e236bca1fa7dacca7ad9",
+      "normalized_sha256": "a802c45defa1470b0e2ddde8c5b24fe0b35cb9701cbdbeea53798a73bc63b6ff",
+      "source_bytes": 268448,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "David",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "car"
+    },
+    {
+      "id": "fl-13444741",
+      "split": "train",
+      "group": "author2-c9885055defd1c75",
+      "source_url": "https://live.staticflickr.com/10/13444741_ae809af345_z.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/45553145@N00/13444741",
+      "source_sha256": "3d903beef7cc37fb9de6fea70dce9d13ffce4790e2f62eec60caffd2f5db59da",
+      "normalized_sha256": "df664aaa5174e2f466724fbc62362176299345ef8fb36a2803e5b051a0cd2218",
+      "source_bytes": 74722,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Chilli Head",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "book"
+    },
+    {
+      "id": "fl-139138903",
+      "split": "train",
+      "group": "author2-4746a0f1a125f561",
+      "source_url": "https://live.staticflickr.com/47/139138903_3d9600174d_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/78458997@N00/139138903",
+      "source_sha256": "db96d528dd117e3e8568f2ea7cf283973b5cc632b074bb3dc970046647e99310",
+      "normalized_sha256": "b86e71a68ba339a44faab5a699b6ec03168b2c1a1ae3ac8713f8cb0166269b53",
+      "source_bytes": 215871,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Kabsik Park",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "apple"
+    },
+    {
+      "id": "fl-1396348341",
+      "split": "train",
+      "group": "author2-bb69c4cc32ffddbd",
+      "source_url": "https://live.staticflickr.com/1322/1396348341_9d0ed3234b_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/68052816@N00/1396348341",
+      "source_sha256": "2f4f3dca876dbc8dfa35780203bd29fd3c5cf994ea9c036b15eecccc34c2809c",
+      "normalized_sha256": "8c34c706ba3e9bac22e29f80b59784fbf7d3ad8e3a7e90894e1e9d1c166ac71f",
+      "source_bytes": 165577,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Alessio Maffeis",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "apple"
+    },
+    {
+      "id": "fl-15036559396",
+      "split": "train",
+      "group": "author2-27f4b899d930454b",
+      "source_url": "https://live.staticflickr.com/5576/15036559396_a409c8d6a1_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/82518118@N00/15036559396",
+      "source_sha256": "b674fc50a7827430b44ebb2cf210e8588fa1fb16fdd0362323ada2b0bd798887",
+      "normalized_sha256": "4eb6d3657e4e6131c848ecd8036cdb2a45c765e840b47dbe391e243ee703ed62",
+      "source_bytes": 162342,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "'Playingwithbrushes'",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "chair"
+    },
+    {
+      "id": "fl-15063747768",
+      "split": "train",
+      "group": "author2-e9e326d5f3b4741f",
+      "source_url": "https://live.staticflickr.com/3849/15063747768_1e63529953_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/7788419@N05/15063747768",
+      "source_sha256": "ddb919c76e86089fbfd97517206b3a3a472f2e47d819ed955973d8c9d87b7b56",
+      "normalized_sha256": "6f9d29acd5e19c0988486970f44b142579c0fcb4add8d60551b7bdd991aa508a",
+      "source_bytes": 135966,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Tony",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "cat"
+    },
+    {
+      "id": "fl-1536834878",
+      "split": "train",
+      "group": "author2-1b1b40533ba90906",
+      "source_url": "https://live.staticflickr.com/2049/1536834878_57baf143a5_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/27993902@N00/1536834878",
+      "source_sha256": "1e54978bf57cd7a4c4afba1d34cf8a92104c83203f0e20ec1e3ac033ad2b49e0",
+      "normalized_sha256": "decd9dd13252b5e69ddcab1f0d670ad1e711aef2cd65706d3802189e4d7937b0",
+      "source_bytes": 122899,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Tobias Michaelsen",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "apple"
+    },
+    {
+      "id": "fl-15473596487",
+      "split": "train",
+      "group": "author2-af3dca6d5fb85342",
+      "source_url": "https://live.staticflickr.com/3940/15473596487_5ed985dd35_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/128916554@N08/15473596487",
+      "source_sha256": "03982ca192b6ce2085c8269ec9c5144796b66ca78574920a5e1bf2d8b8e9ff4a",
+      "normalized_sha256": "29fecee3b5322282eaecbd0b1ace110d5539381f03ab954f10d993db8fb70548",
+      "source_bytes": 139162,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Can Mustafa Ozdemir",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "dog"
+    },
+    {
+      "id": "fl-15655615295",
+      "split": "train",
+      "group": "author2-7bee4b8d47dbfde5",
+      "source_url": "https://live.staticflickr.com/3954/15655615295_3a46e83728_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/88123769@N02/15655615295",
+      "source_sha256": "5eb3b98ae2a53bdb00e17a8215ae579df3302867df844d1407b4343bbefde511",
+      "normalized_sha256": "70eff99b932c21ae26ccf2731637ba0b07607bb8cb8a808dec9b47b6046a5f44",
+      "source_bytes": 490475,
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Bernard Spragg. NZ",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "bicycle"
+    },
+    {
+      "id": "fl-15885090090",
+      "split": "train",
+      "group": "author2-1f1d7cc92cce6b87",
+      "source_url": "https://live.staticflickr.com/7510/15885090090_659ca3d3ac_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/46488122@N05/15885090090",
+      "source_sha256": "c52493dad4604f32eb71801adc5c1e0815f6f8cdb58089e2cc81aa4f26fcfa88",
+      "normalized_sha256": "a1aa8871a48553930609090908fc3f0ca273b3de38d6b97110a20165782fcea2",
+      "source_bytes": 83884,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Kumar's Edit",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "cup"
+    },
+    {
+      "id": "fl-16120825474",
+      "split": "train",
+      "group": "author2-bdc1c87406748588",
+      "source_url": "https://live.staticflickr.com/8574/16120825474_ed11203dbb_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/131705628@N06/16120825474",
+      "source_sha256": "3e0d1fb3b4ace81d944d51bd8d68d7b8a96fadfbcfb86b07e722e9440489b995",
+      "normalized_sha256": "95be3c4b580f89c00b9a73c353f93caa9aac324977e66a21ab6051b88fb710f2",
+      "source_bytes": 289149,
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Roman Schurte",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "dog"
+    },
+    {
+      "id": "fl-16540146562",
+      "split": "train",
+      "group": "author2-8a6b7ff73d46294c",
+      "source_url": "https://live.staticflickr.com/8624/16540146562_975cfdb11f_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/96964826@N05/16540146562",
+      "source_sha256": "a33ef7ba802ac2edcf6ab0969753832f88f08429ea25f20a7d6a2b21665a3ac2",
+      "normalized_sha256": "a112c7e2881aaf4a4016c973b1266c8b250a337b41358e49794522a27ffdee0e",
+      "source_bytes": 137084,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Eric Sonstroem",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "dog"
+    },
+    {
+      "id": "fl-16793198472",
+      "split": "train",
+      "group": "author2-38dcdd33147cf286",
+      "source_url": "https://live.staticflickr.com/8562/16793198472_0f9b8a6686_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/131260238@N08/16793198472",
+      "source_sha256": "42c5c276b8ad3b283ffaf74c921987163814eb054a19f100662c7f25221a4117",
+      "normalized_sha256": "2ff743371fc150b862bd916b53a7de447f1fea0494dfcf1937cb891d82085323",
+      "source_bytes": 47780,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "DLG Images",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "apple"
+    },
+    {
+      "id": "fl-170309035",
+      "split": "train",
+      "group": "author2-2c1563f415eb55dd",
+      "source_url": "https://live.staticflickr.com/60/170309035_01bc635bbe_c.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/17425845@N00/170309035",
+      "source_sha256": "c605f5b000280fd9219653617c13f8e68018df62a388fe58834c325d8ab68e3b",
+      "normalized_sha256": "adfdc5097949bccee510ede3ce966698c6d54259f2bee40f6351f45f73b30fc2",
+      "source_bytes": 115017,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Windell Oskay",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "cat"
+    },
+    {
+      "id": "fl-17272337541",
+      "split": "train",
+      "group": "author2-cf04e8ce372f649c",
+      "source_url": "https://live.staticflickr.com/7704/17272337541_bc681787f9_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/75083336@N00/17272337541",
+      "source_sha256": "8c7c0930db7052fd0cb2f714c687067794badd681f40971a1886cc4728fbc17d",
+      "normalized_sha256": "90487985c85838c38222459887664f5cce3d4afb9744d1432bf23f2479da6b5a",
+      "source_bytes": 382258,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Conal Gallagher",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "bicycle"
+    },
+    {
+      "id": "fl-18808973434",
+      "split": "train",
+      "group": "author2-1acfc56aed423b83",
+      "source_url": "https://live.staticflickr.com/411/18808973434_2b6a94ee64_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/109731265@N05/18808973434",
+      "source_sha256": "08715a7c6a618cd7eddf7b83e4ffd5869f9e834a7e11678dfd3bd14cdf1d828a",
+      "normalized_sha256": "7fa36c1bbafd2a46f8706d8f2e97693d738c62be2421999c5f0b66dd21fe1604",
+      "source_bytes": 169368,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Juliana Chong",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "cat"
+    },
+    {
+      "id": "fl-2243532184",
+      "split": "train",
+      "group": "author2-e663f01aaee1cb81",
+      "source_url": "https://live.staticflickr.com/2173/2243532184_d6a7a1bb58_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/23226676@N08/2243532184",
+      "source_sha256": "40d84b979c58bb0b957bced8cc75d3830b3e0b32413cfbfabe18e8928eeb987a",
+      "normalized_sha256": "82dc9990c79d0334b66db0d88031aaacbf28dfe69224d404378912e3cb418bf5",
+      "source_bytes": 106393,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Joshua Scott",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "cat"
+    },
+    {
+      "id": "fl-2271954048",
+      "split": "train",
+      "group": "author2-ff2e58f5e70155a6",
+      "source_url": "https://live.staticflickr.com/2133/2271954048_18471207c5_c.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/21928568@N08/2271954048",
+      "source_sha256": "ef17abb5983d12ee69cba4eabd1923dbe8933cc80f88af8a0f745c4ca3aa7778",
+      "normalized_sha256": "83a0899813a30af6b633d4c53dd0306180c88954fe25ead26b3d9af541ba64cd",
+      "source_bytes": 153536,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "AngelaShupe.com",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "book"
+    },
+    {
+      "id": "fl-231410069",
+      "split": "train",
+      "group": "author2-ae78859fd413e81e",
+      "source_url": "https://live.staticflickr.com/90/231410069_accdc9ad42_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/30812536@N00/231410069",
+      "source_sha256": "b0d9464d118018c556f6f5c72e8f447b112435df1a689d288726dace196d9b3d",
+      "normalized_sha256": "da3a56fae53dd4908b2ed67b63894222fcac2969cc8e2df119192ecc5c03008f",
+      "source_bytes": 95274,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Bird Eye",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "cup"
+    },
+    {
+      "id": "fl-2384316081",
+      "split": "train",
+      "group": "author2-e550d990820f2c47",
+      "source_url": "https://live.staticflickr.com/2216/2384316081_771c674ece_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/40765798@N00/2384316081",
+      "source_sha256": "8ac6a4e9ad24a1809dad12dbefb82e8032e6b0e8cf9a6006e8cb66da75359402",
+      "normalized_sha256": "eec5f0d747db02db5e8f43ca2bba2916be84dd91404b893df0c996d084326bf6",
+      "source_bytes": 114581,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Joyell VanGelder",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "cat"
+    },
+    {
+      "id": "fl-2407695117",
+      "split": "train",
+      "group": "author2-4c682c3de5eb92a8",
+      "source_url": "https://live.staticflickr.com/3207/2407695117_5b5f1149de_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/61132483@N00/2407695117",
+      "source_sha256": "8a1c41323ad467a4b372e0ba833fede838369542872bab4a19989917b6ed6145",
+      "normalized_sha256": "dc30f0b4bdb365c351daeba21652f0e2632e49cb93d929a54e7a9fd36dd32c03",
+      "source_bytes": 146267,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Les Chatfield",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "book"
+    },
+    {
+      "id": "fl-24608422",
+      "split": "train",
+      "group": "author2-9a06b32fbf043881",
+      "source_url": "https://live.staticflickr.com/23/24608422_83d905ba96_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/15572047@N00/24608422",
+      "source_sha256": "42638a3c954288580079c4e5ab06f7704561f475a29bbbded22e69d034f4f2c7",
+      "normalized_sha256": "c74b16dff1bf4d9b1d4c737dafe88df0c2a2fe4a189ebe5d78855fed62231fbd",
+      "source_bytes": 132217,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "TimothyJ",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "dog"
+    },
+    {
+      "id": "fl-2540024401",
+      "split": "train",
+      "group": "author2-eda508206872a406",
+      "source_url": "https://live.staticflickr.com/3268/2540024401_ca617e42b4_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/14481505@N04/2540024401",
+      "source_sha256": "e3f42a4069fcca47a4bf9c642b323befbe304102c02464e8b139173201220fcb",
+      "normalized_sha256": "f2c3152f9bc6ec9a2b596388c92f1c238df538ba90c3a06893e4ed1e78b0d006",
+      "source_bytes": 224436,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Kira",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "cup"
+    },
+    {
+      "id": "fl-25989424636",
+      "split": "train",
+      "group": "author2-f999f671b4c2be20",
+      "source_url": "https://live.staticflickr.com/1643/25989424636_2bb1afe859_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/91501748@N07/25989424636",
+      "source_sha256": "9bfc6cf11338ffd94c0ae33b35b2c43bc36b5a8db6fc6ea087dcf32d4c9241b9",
+      "normalized_sha256": "db210690247cc5afcf20ef58b22c7d1724c2b0fac3ace151be25d5ee010fe459",
+      "source_bytes": 149486,
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Mathias Appel",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "dog"
+    },
+    {
+      "id": "fl-2620602847",
+      "split": "train",
+      "group": "author2-de19fc406b49e03f",
+      "source_url": "https://live.staticflickr.com/3214/2620602847_2af991c880_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/95012874@N00/2620602847",
+      "source_sha256": "b86c4343bc0eb6a3c1b3a399325ee98509364e0e32920eb92eadd39b5692ed56",
+      "normalized_sha256": "d6ced7ac65a90cbd2f9883bb1116348939f5b2be785d1d2e4d034e33d3c08f69",
+      "source_bytes": 247674,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Martin Pettitt",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "car"
+    },
+    {
+      "id": "fl-282363160",
+      "split": "train",
+      "group": "author2-ec3891c5811689cb",
+      "source_url": "https://live.staticflickr.com/84/282363160_79c42b730a_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/69024001@N00/282363160",
+      "source_sha256": "a36470ec7887a649e91796de5f9d4bcc446257c5766f138c147f666583abd418",
+      "normalized_sha256": "060b73520861dca4efdefb8258fbffbb689adf11da37744df21d5ad321a48994",
+      "source_bytes": 337262,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "In Memoriam: Andy / Andrew Fogg",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "apple"
+    },
+    {
+      "id": "fl-29168064471",
+      "split": "train",
+      "group": "author2-6035b386548ff100",
+      "source_url": "https://live.staticflickr.com/8026/29168064471_2a5ab5161a_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/10688882@N00/29168064471",
+      "source_sha256": "bc22326042d522a62845ac0bdf172b620d6bee72efcbaf35c74fae66fadcc376",
+      "normalized_sha256": "46ca892a5cd77262089dad31d2c6b39bdddedac838fbff57ed684c52bc9150f5",
+      "source_bytes": 222943,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Bill Smith",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "book"
+    },
+    {
+      "id": "fl-2937346067",
+      "split": "train",
+      "group": "author2-37da3057337d61bb",
+      "source_url": "https://live.staticflickr.com/3294/2937346067_884096cd3f_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/56541240@N00/2937346067",
+      "source_sha256": "707932f032e3670af53c83baef639a02677f76de0ccdab1f74788d42fe2833be",
+      "normalized_sha256": "5b4782a0ecd4db5c1b1ddfdb8e6a33c246f8ee3ea67658edf60d3578c27e045b",
+      "source_bytes": 175360,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Christopher Schmidt",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "car"
+    },
+    {
+      "id": "fl-2938234278",
+      "split": "train",
+      "group": "author2-d9942438419e20d0",
+      "source_url": "https://live.staticflickr.com/3015/2938234278_7f641cd6ce_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/27429206@N02/2938234278",
+      "source_sha256": "2dfda527b100de0b5f15bb104fa10b87bfe2e37d998a8c0dbbb962e0da15ff96",
+      "normalized_sha256": "c3398813a30211fe18aaddb0a98507dd6e2f49bb37aa168dd0dfd6872ed28331",
+      "source_bytes": 226234,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Vladimir Morozov",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "cat"
+    },
+    {
+      "id": "fl-30408841",
+      "split": "train",
+      "group": "author2-f15aed7814821ee9",
+      "source_url": "https://live.staticflickr.com/23/30408841_f8b9f72b66_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/77485396@N00/30408841",
+      "source_sha256": "2aea68394839c06d3417d8fe3a43eb141b09fc3c64f4bbef7e6e979cdde260b4",
+      "normalized_sha256": "1a920cca1a1fb1c348595ad3cffa2df3b662d5c038aa0837627a2cf7efe51274",
+      "source_bytes": 138676,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Mads Bødker",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "chair"
+    },
+    {
+      "id": "fl-306559947",
+      "split": "train",
+      "group": "author2-51c04bbb46b8411a",
+      "source_url": "https://live.staticflickr.com/116/306559947_719f85ad3a_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/53133240@N00/306559947",
+      "source_sha256": "fc52a8802e3b631a9f0076f75cbb184740a71b20ee7764f48b15825cf7e6730c",
+      "normalized_sha256": "2e5b55ff73b23013ee4d889aae346a69f0e806ac07a81c3e4d5a227b910d894c",
+      "source_bytes": 130203,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "liz west",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "book"
+    },
+    {
+      "id": "fl-3149358543",
+      "split": "train",
+      "group": "author2-34550715062af006",
+      "source_url": "https://live.staticflickr.com/3240/3149358543_a719b15dda_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/38217294@N00/3149358543",
+      "source_sha256": "94498c3e6cc7665a1855180ff1ac64a3d7b584bfefb516f9aa286fbb9785e547",
+      "normalized_sha256": "431efda352c4761e2e9ffa483394bc0777f70e1abda65424e4ebdc50ea7096a5",
+      "source_bytes": 282011,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Michael",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "bicycle"
+    },
+    {
+      "id": "fl-32151141201",
+      "split": "train",
+      "group": "author2-42ff53c7d41cd8aa",
+      "source_url": "https://live.staticflickr.com/600/32151141201_cee5785f53_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/12567713@N00/32151141201",
+      "source_sha256": "473fe7885637bc1c1b36e75cd6a46c21d09a0479f8f092f73c17f18b5fc7d49e",
+      "normalized_sha256": "f928e097e89f76d6e675b882c12e4cde63fdb502013e0bd006d4a7e67e059d56",
+      "source_bytes": 230781,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "born1945",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "book"
+    },
+    {
+      "id": "fl-38377420",
+      "split": "train",
+      "group": "author2-823a1ca79de13744",
+      "source_url": "https://live.staticflickr.com/33/38377420_d481b87fdb_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/74105777@N00/38377420",
+      "source_sha256": "fd27cda28c10c36e481ee24a509f116fe3c71335625d12c839487c5b6ff6a9ee",
+      "normalized_sha256": "24db29cd486fb8f02dc6a3ef3206bb2d41a84e1d1caa610cee8a5d1d4a432ad4",
+      "source_bytes": 294767,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Jeremy Keith",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "bicycle"
+    },
+    {
+      "id": "fl-5020407401",
+      "split": "train",
+      "group": "author2-65d378c33e5ee9cd",
+      "source_url": "https://live.staticflickr.com/4143/5020407401_5c35550a09_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/8489692@N03/5020407401",
+      "source_sha256": "0d69ee0d72fb3bcf46e8b693ad46b4c312efc44461c8937b9b73add3f5cd536c",
+      "normalized_sha256": "5af7087cb59ef214fecff915da6f725e67cd7c43b0eff824e6c74a005edaa0d9",
+      "source_bytes": 124472,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Kate Ter Haar",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "book"
+    },
+    {
+      "id": "fl-506974777",
+      "split": "train",
+      "group": "author2-2bd5cb206ef687e9",
+      "source_url": "https://live.staticflickr.com/216/506974777_595aa699bd_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/44124401501@N01/506974777",
+      "source_sha256": "9193c8a7072a87c71da7d8aa0ebda6c4f5d96d894341d2cfdb4a9b20a53dfb2c",
+      "normalized_sha256": "a4b4f8a588252f5ec92cc0631428c4de9df37c7f3f7fcf5f20f861103fc4a5d4",
+      "source_bytes": 140495,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "sylvar",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "umbrella"
+    },
+    {
+      "id": "fl-5072523945",
+      "split": "train",
+      "group": "author2-f63942832e47ece8",
+      "source_url": "https://live.staticflickr.com/4125/5072523945_249e20ca9e_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/27539822@N05/5072523945",
+      "source_sha256": "7915e6aa4bd0a11c81cf205ffb2d9a7f8874ac4752b83cd993ff174b75fe5ad5",
+      "normalized_sha256": "551bf69a6c7c4b2512c81b7a666f4ecee86998c252a8d0ceeec486204f015de0",
+      "source_bytes": 207391,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Christian Holmér",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "chair"
+    },
+    {
+      "id": "fl-5172102774",
+      "split": "train",
+      "group": "author2-ac8e2dc4613ac7e7",
+      "source_url": "https://live.staticflickr.com/4125/5172102774_3e4ce230d9_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/18090920@N07/5172102774",
+      "source_sha256": "b1e7b95be9a4329fb65598a6fa4a8446080b0ec6aec290d2e028904166f6a1c4",
+      "normalized_sha256": "5635f36c3189b5e86431fe4ff3a23d4ac298babb999642390b2379737850ebfe",
+      "source_bytes": 185936,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Sean MacEntee",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "dog"
+    },
+    {
+      "id": "fl-5526839767",
+      "split": "train",
+      "group": "author2-60befcb231596e9e",
+      "source_url": "https://live.staticflickr.com/5218/5526839767_8447099faa_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/71401718@N00/5526839767",
+      "source_sha256": "c07dec335695bead5cb15a37d0af72fd58173bff36f8608336b5950f8b77232a",
+      "normalized_sha256": "71bf20a9c4e4e5fcbf5ba85b4d4df068969284889be48b35f5f3788db2d78057",
+      "source_bytes": 109278,
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Wonderlane",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "chair"
+    },
+    {
+      "id": "fl-5889223652",
+      "split": "train",
+      "group": "author2-8d12077b8f751f1c",
+      "source_url": "https://live.staticflickr.com/5238/5889223652_94559d1e08_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/21394564@N04/5889223652",
+      "source_sha256": "047a89a3ee6d18bef3049d01d91fbd82a35d90481d1f7b4cc31423048da52611",
+      "normalized_sha256": "55b21fc4c316ce536987376d679a1b5db46999c21ea9ae3df8f4d6c3f414716f",
+      "source_bytes": 117106,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Bruno Cordioli",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "dog"
+    },
+    {
+      "id": "fl-6121797456",
+      "split": "train",
+      "group": "author2-ec3b4e8c7d390353",
+      "source_url": "https://live.staticflickr.com/6065/6121797456_ef14f75b8b_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/39435232@N00/6121797456",
+      "source_sha256": "9a550d506ad34c280eb5c2eccec7ebb6211caa3bb05e407d139744044cbf2f0a",
+      "normalized_sha256": "b7517bf1192c9ccebcb28af21db4540c2a986c3be855eed745e772cbc3b1b7d3",
+      "source_bytes": 161362,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Ged Carroll",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "cup"
+    },
+    {
+      "id": "fl-6143433832",
+      "split": "train",
+      "group": "author2-f6066e548ab04e9b",
+      "source_url": "https://live.staticflickr.com/6062/6143433832_027ed513fc_w.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/67463192@N02/6143433832",
+      "source_sha256": "f4dd85ea87c1fb77bc4a02c7db2b3688e080d7be134009e29d558bcd5e31a009",
+      "normalized_sha256": "2b2a526a87f4848cd319acb72701867f66d71231fccde428f4b670d7039d1d92",
+      "source_bytes": 26028,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "grantekinc",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "chair"
+    },
+    {
+      "id": "fl-71787480",
+      "split": "train",
+      "group": "author2-bd36958336cc60bd",
+      "source_url": "https://live.staticflickr.com/35/71787480_2a2ea422e0_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/69388755@N00/71787480",
+      "source_sha256": "2e11b58901668cce563e884af0e1ca3f75502c841ea6ffa13363ef21b643d120",
+      "normalized_sha256": "5407c57ae2a12e8372c158164f80840bff3bd0b6cd73cba7f8bae528694a941a",
+      "source_bytes": 120417,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Paul Prins",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "cup"
+    },
+    {
+      "id": "fl-7492255374",
+      "split": "train",
+      "group": "author2-55ac1ef080616e48",
+      "source_url": "https://live.staticflickr.com/8002/7492255374_3f93281fa5_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/50693818@N08/7492255374",
+      "source_sha256": "9320364c71f9594423b681e7a12d2759592ad55e8b157761d9be20bc8645c7f7",
+      "normalized_sha256": "178a8ad96847ee111754468e246793bfed8e4eb5b5acb133706f8b4512a5a1db",
+      "source_bytes": 357462,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Grand Canyon National Park",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "bicycle"
+    },
+    {
+      "id": "fl-782107041",
+      "split": "train",
+      "group": "author2-595a249d0ff5b6ac",
+      "source_url": "https://live.staticflickr.com/1386/782107041_e3084603fb_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/40646519@N00/782107041",
+      "source_sha256": "f779f27b31fac702b23a3798c3564411777ecc99c4dc6440d00a7026d8108e0a",
+      "normalized_sha256": "f107cd883d7931c99513bd01a414398f50df62fb7c62a8765908898555553f5f",
+      "source_bytes": 232113,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Joe Shlabotnik",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "umbrella"
+    },
+    {
+      "id": "fl-8074168006",
+      "split": "train",
+      "group": "author2-ed061e2ea84f497f",
+      "source_url": "https://live.staticflickr.com/8035/8074168006_dd24e474ac_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/87866532@N04/8074168006",
+      "source_sha256": "f4f13030c923f23c53494e1e5eebf35bab91827fc9359c62bd666cc440081ce2",
+      "normalized_sha256": "94f7ee30970ccb592d5c62ab253fbf51447dbb772b63947cbaf3608b27d30250",
+      "source_bytes": 164289,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Carriagehouse2011",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "apple"
+    },
+    {
+      "id": "fl-8491892392",
+      "split": "train",
+      "group": "author2-e75faba8c4d456fe",
+      "source_url": "https://live.staticflickr.com/8226/8491892392_5d390193bd_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/90692748@N04/8491892392",
+      "source_sha256": "f01df054a00c5841042f0b3fa6c85c8d6db1ed91e57bb76ce3d9f41e33f91da2",
+      "normalized_sha256": "1a63e664dacf248cefb5be491452499e066e7c8cceff7cedb9977c3886e965ab",
+      "source_bytes": 110728,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Sheila Sund",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "cup"
+    },
+    {
+      "id": "fl-8564995905",
+      "split": "train",
+      "group": "author2-4e11292c2d1af519",
+      "source_url": "https://live.staticflickr.com/8514/8564995905_3ecd00c28b_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/15216811@N06/8564995905",
+      "source_sha256": "a570fa4e488de04e08ae03b52b0a0b1af6269c65655174847fb95f002d2ffbd7",
+      "normalized_sha256": "7c46e0c362555108f9d6673ddc468ddfeafc3298cc013a74eb6d294aaabfbf17",
+      "source_bytes": 60568,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "N i c o l a",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "cup"
+    },
+    {
+      "id": "fl-89070399",
+      "split": "train",
+      "group": "author2-9bc0687803600306",
+      "source_url": "https://live.staticflickr.com/38/89070399_a2c1876915_c.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/80144273@N00/89070399",
+      "source_sha256": "b1dc9f4438260da40faf6af2dbc220a93b582cb505962103c8af1773f2fa302a",
+      "normalized_sha256": "e0d2bf63862cbcb7668463c1a138dae948da3bcc96e3d7356223b680a33dfa95",
+      "source_bytes": 113888,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "idalingi",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "car"
+    },
+    {
+      "id": "fl-9558523859",
+      "split": "train",
+      "group": "author2-b06f4307e192ef77",
+      "source_url": "https://live.staticflickr.com/7449/9558523859_85514a5615_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/94085795@N08/9558523859",
+      "source_sha256": "f746c96da8144b5b7d89b8d2d7e0ee3b22fdcc44ccf02c70161474950d2dcc4a",
+      "normalized_sha256": "7f4484eccfface25d2337b62e36759739e588148207282d6512c32fefb829ba6",
+      "source_bytes": 94668,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Kirinohana",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "apple"
+    },
+    {
+      "id": "fl-9931461404",
+      "split": "train",
+      "group": "author2-165466f33a289250",
+      "source_url": "https://live.staticflickr.com/5521/9931461404_332450271d_b.jpg",
+      "allowed_hosts": [
+        "live.staticflickr.com"
+      ],
+      "source_page": "https://www.flickr.com/photos/51787684@N06/9931461404",
+      "source_sha256": "98bc8694bfc025ef8c636df112460bceb0657a94990152e5f19750c79a0fb534",
+      "normalized_sha256": "2fdd212b2a5f12b0101346c0ab23e0719d341cbea80cf6624c384a3598736b48",
+      "source_bytes": 284166,
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "fedeanimation",
+      "provider": "Flickr via Openverse",
+      "license_evidence": "Original Flickr landing page schema.org ImageObject.license",
+      "category": "bicycle"
+    },
+    {
+      "id": "fws-bald-eagle-39",
+      "split": "train",
+      "group": "author2-84e4512779eabc82",
+      "source_url": "https://www.fws.gov/sites/default/files/styles/max_650x650/public/banner_images/2021-11/natdiglib_16081_full.jpg?itok=yPTaCRrL",
+      "allowed_hosts": [
+        "www.fws.gov"
+      ],
+      "source_page": "https://www.fws.gov/media/bald-eagle-39",
+      "source_sha256": "ee158346505fe4e0a22d37a6a18125acad70a5d4d3edd08d83c3452f39d05135",
+      "normalized_sha256": "ecc1d73c327042e4c4349bf4cee7a13d5011a8e8264d2410e0b8ecef8dd715a6",
+      "source_bytes": 155916,
+      "license": "Public domain",
+      "license_url": "https://www.fws.gov/media/bald-eagle-39",
+      "author": "Tom Harless/USFWS",
+      "provider": "US Fish & Wildlife Service",
+      "license_evidence": "Original FWS page Media Usage Rights/License: Public Domain",
+      "category": "bird"
+    }
+  ],
+  "policy": "Public original train-only source metadata. Previous 37 exact verified + 24 unused rows. No image bytes or private annotations/heldout."
+}
