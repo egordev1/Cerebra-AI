@@ -1,0 +1,71 @@
+name: Synthesis Uria · V17 on-policy own guided trajectories
+on:
+  push:
+    branches: [synthesis-uria-v17-on-policy]
+    paths: ['.github/workflows/uria-v17.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: uria-v17-short
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51187561041
+          name: Uria-V8-native64-equivariance-candidate-fp16
+          path: uria-v8
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51217424883
+          name: Uria-V12-native64-robust-candidate-fp16
+          path: uria-v12
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51217424883
+          name: Uria-V12-native64-raw-samples
+          path: uria-v12-prior-images
+      - name: Verify own trained V8 parent and V12 shape mentor
+        run: |
+          echo '01906019d9fd31cccce89d496926383379ad5e9b3474f582d35c255992ebfab4  uria-v8/uria-20m-v8-equivariance-fp16.pt' | sha256sum -c
+          echo '896939d042296f84edee7cf9d6a6415ca8ebdb6c1075a53dccc52a474541a3cd  uria-v12/uria-21m-v12-robust-fp16.pt' | sha256sum -c
+      - name: Install CPU-only framework
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6 pillow==11.3.0 cairosvg==2.8.2
+      - name: Fetch and verify exact licensed artwork sources
+        run: python uria/icon_data.py --out icon-data --expected uria/icon-source-manifest-v15.json
+      - name: Train on own guided intermediate states and replay old skills
+        run: |
+          python uria/on_policy_v17.py --v8 uria-v8/uria-20m-v8-equivariance-fp16.pt --v12 uria-v12/uria-21m-v12-robust-fp16.pt --icons icon-data --prior-images uria-v12-prior-images --out uria-v17-output --steps 1800 --threads 2
+          cp uria/ICON-SOURCES-LICENSES.txt uria/icon-source-manifest-v15.json uria-v17-output/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-V17-native64-raw-samples
+          path: |
+            uria-v17-output/*.png
+            uria-v17-output/*.json
+            uria-v17-output/ICON-SOURCES-LICENSES.txt
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Uria-V17-native64-art-candidate-fp16
+          path: |
+            uria-v17-output/uria-21m-v17-icons-fp16.pt
+            uria-v17-output/ICON-SOURCES-LICENSES.txt
+            uria-v17-output/icon-source-manifest-v15.json
+          retention-days: 1
+          if-no-files-found: error
