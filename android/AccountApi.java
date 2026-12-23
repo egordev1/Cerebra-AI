@@ -28,6 +28,8 @@ final class AccountApi {
  }
  JSONObject limits(String t)throws Exception{return validateLimits(call("GET","/auth/limits",t,null));}
  JSONObject selfLimit(String t,boolean u)throws Exception{return validateLimits(call("POST","/owner/limits/self",t,new JSONObject().put("unlimited",u)));}
+ void setLimit(String t,String u,int limit)throws Exception{if(limit<1||limit>600)throw new Error(400,"Лимит от 1 до 600.");call("POST","/admin/accounts/limits",t,new JSONObject().put("username",u).put("limit",limit));}
+ void block(String t,String u)throws Exception{call("POST","/admin/accounts/block",t,new JSONObject().put("username",u));}
  void revoke(String t,String id)throws Exception{call("POST","/auth/tokens/revoke",t,new JSONObject().put("token_id",id));}
  static JSONObject validateLimits(JSONObject r)throws Exception{
   if(!(r.opt("unlimited") instanceof Boolean)||r.optInt("window_seconds",0)<1||r.optInt("used",-1)<0||(!r.optBoolean("unlimited")&&(r.optInt("limit",-1)<1||r.optInt("remaining",-1)<0)))throw new Error(502,"Неизвестный формат лимитов.");return r;
