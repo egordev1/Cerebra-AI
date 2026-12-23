@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-23T19:16:55Z",
+  "as_of_utc": "2026-12-23T19:46:28Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -2100,6 +2100,31 @@
           "expires_at": "2026-12-24T18:54:53Z"
         }
       ]
+    },
+    {
+      "model": "Uria",
+      "version": "RGB64 four-source curriculum",
+      "run_id": 51422088837,
+      "job_id": 158892997192,
+      "marker": "URIA_FOUR_SOURCE_FINAL",
+      "schema": "uria_rgb64",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-23T19:46:26.5990038Z",
+      "optimizer_minutes": 1.78844305628333,
+      "training_loop_minutes": null,
+      "steps": 1200,
+      "test": "4 точных фото, собственный RGB64 x0 1 812 563 параметра + фиксированный native128 декодер. 600 старых и600 новых пар; слепой тест родитель16/16, кандидат яблоко0/8, чашка8/8, обе метки0/8 пар. Разнообразие цвета без сохранения структуры; строгий допуск не пройден.",
+      "decision": "Родитель сохранён; кандидат не принят и не развёрнут",
+      "artifacts": [
+        {
+          "id": 17701230656,
+          "name": "Uria-RGB64-four-source-candidate",
+          "digest": "sha256:774d239cb434ec716270dc899dde9edf89bdc08a738f94410504057a316fd20b",
+          "expired": false,
+          "expires_at": "2026-12-24T19:46:27Z"
+        }
+      ]
     }
   ],
   "production": {
@@ -2311,6 +2336,38 @@
       "wall_seconds": 14.48,
       "denoise_steps": 32,
       "test": "Только фактическая локальная генерация изображения V24: 32 шага удаления шума за14,48 с. Это инференс; 0 новых оптимизаторных обновлений, не обучение."
+    },
+    {
+      "model": "Uria",
+      "version": "Latent local two-arm probe",
+      "status": "completed",
+      "steps": 2400,
+      "optimizer_seconds": 89.887,
+      "test": "Два рукава по1200 обновлений, суммарно89,887 с оптимизатора; фактическое распознавание0/48. Локально, не продвигаем."
+    },
+    {
+      "model": "Uria",
+      "version": "RGB64 local sanity",
+      "status": "completed",
+      "steps": 400,
+      "optimizer_seconds": 35.09,
+      "test": "Две исходные фотографии, 4/8 фактических генераций узнаваемы; узкая проверка запоминания."
+    },
+    {
+      "model": "Uria",
+      "version": "RGB64 local detail",
+      "status": "completed",
+      "steps": 800,
+      "optimizer_seconds": 67.88,
+      "test": "8/8 узнаваемы, умеренный шум с известным источником PSNR30,24 и26,18 дБ. Дополнительные16/16 узнаваемы, почти одинаковые шаблоны, не обобщение. Опубликованы собственные веса отдельно."
+    },
+    {
+      "model": "Uria",
+      "version": "RGB64 local 14-source transfer",
+      "status": "completed",
+      "steps": 2174,
+      "optimizer_seconds": 240.05,
+      "test": "14 фото (7+7), независимый тест родитель16/16, кандидат0/16. Изменились цвета и композиция, структура потеряна, точных копий нет. Не принят; полный исследовательский checkpoint отдельно."
     }
   ]
 }

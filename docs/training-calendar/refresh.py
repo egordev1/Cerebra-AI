@@ -9,7 +9,7 @@ HERE=pathlib.Path(__file__).resolve().parent
 REPO="egordev1/Cerebra-AI"
 MODEL=("Lumina","Uria","Lexia")
 TZ=dt.timezone(dt.timedelta(hours=3))
-SCHEMAS={"lumina","lumina_v6","lumina_v1","uria","lexia","uria_long","lexia_long","uria_ae"}
+SCHEMAS={"lumina","lumina_v6","lumina_v1","uria","lexia","uria_long","lexia_long","uria_ae","uria_rgb64"}
 BASE=f"https://github.com/{REPO}"
 COLORS={"Lumina":"#69e7bb","Uria":"#e6b3ff","Lexia":"#80baff"}
 def num(v):
@@ -84,7 +84,7 @@ def update_from_log(row,log):
             a=metric_fraction(d.get(k),"all_three","count")
             if a:gain.append(label+" "+a)
         test="; ".join(gain);decision="Экспериментальная версия, не автоматически развёрнута"
-    elif s=="uria_ae":
+    elif s in ("uria_ae","uria_rgb64"):
         sec=num(q.get("optimizer_seconds"))
         row["optimizer_minutes"]=sec/60 if sec is not None else None
         row["steps"]=num(q.get("steps"))
