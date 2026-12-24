@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-24T00:45:00Z",
+  "as_of_utc": "2026-12-24T04:19:48.999367+00:00",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -2470,6 +2470,31 @@
           "expires_at": "2026-12-25T00:38:13Z"
         }
       ]
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — кодек повышенной битности",
+      "run_id": 51506605449,
+      "job_id": 159177716688,
+      "marker": "ORIGIN_VQ_RATE_FINAL",
+      "schema": "uria_matched",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-24T04:11:10.6447761Z",
+      "optimizer_minutes": 0.5173253896166694,
+      "training_loop_minutes": null,
+      "steps": 1600,
+      "test": "A64/B256: по800 обновлений, 128 train, 1536/2048 бит, 91763/94835 параметров. Отдельная реконструкция known-input: B17/21 числовых критериев; PSNR B−A +0,8667 DEV и +0,6546 AUX вместо +1; две ошибки порога foreground. Слепая оценка A/B11/12 DEV и5/6 AUX, структурных улучшений B0/18. Не генерация, не новый prior.",
+      "decision": "Строгий допуск не пройден; исходный кодек сохранён; кандидаты архивированы без развёртывания",
+      "artifacts": [
+        {
+          "id": 17735194116,
+          "name": "Synthesis-Uria-Origin-matched-codec-rate",
+          "digest": "sha256:a713c730cbdb37ab5f9e13137761df3cebcbd232d6043700990eaaa414ba8dc3",
+          "expired": false,
+          "expires_at": "2026-12-25T04:11:11Z"
+        }
+      ]
     }
   ],
   "production": {
@@ -2729,6 +2754,14 @@
       "steps": 0,
       "optimizer_seconds": null,
       "test": "Никакого обучения. Замороженный кодек, 6 новых auxiliary known-input изображений. VQ5/6 против palette3/6, PSNR+0,536 дБ вместо+1; строгий допуск не пройден. Отдельная локальная проверка после адаптации: B12/13 числовых критериев; визуально без прироста. Не генерация, не новый prior."
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — слепое сравнение кодеков повышенной битности",
+      "status": "completed",
+      "steps": 0,
+      "optimizer_seconds": null,
+      "test": "Локальная реконструкция known-input, 18 изображений, 0,7053 с, ноль обновлений. Исторический frozen baseline воспроизведён точно. B17/21, распознаваемость11/12 и5/6, 18/18 пар структурно одинаковы. Нет генерации, prior или финального теста."
     }
   ]
 }
