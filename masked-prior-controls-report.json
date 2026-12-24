@@ -1,0 +1,125 @@
+{
+  "steps_per_arm": 1000,
+  "aggregate_updates": 2000,
+  "target_tokens_per_arm": 640000,
+  "optimizer_seconds": {
+    "A": 43.38477180700036,
+    "B": 43.818242471000474
+  },
+  "training_wall_seconds": 88.17690579100001,
+  "parameters": 373216,
+  "initial_hash": "10420c2e20862a2eef87b3d9e348fe566a677a42fddc5afe9cc6f31495ba77b4",
+  "checkpoint_sha256": {
+    "A": "5703abbbfb936f38d61230b0c32c5a003ff3b44c82f51e1f0b3296ce0b72357f",
+    "B": "be8d91d2b5e7eda6960afef4f692ad50e0ef98578f4883d5feec6c5daa3d4e0e"
+  },
+  "codec_tensor_hash": "b9bd18eb02f8507c512aaaab3edf89dfe376222a2b4d989c3899f9faf1491d46",
+  "decoder_tensor_hash": "300aff5ae7bcbdcec349627e404851b9d6bad5e69c9a54d564c14fb0f3ae8a35",
+  "dev_masked_sites_descriptive": {
+    "64": {
+      "A": {
+        "nll": 1.400270938873291,
+        "perplexity": 4.056298827009907
+      },
+      "B": {
+        "nll": 1.5328375101089478,
+        "perplexity": 4.631299554856342
+      }
+    },
+    "128": {
+      "A": {
+        "nll": 1.440457820892334,
+        "perplexity": 4.222628582118128
+      },
+      "B": {
+        "nll": 1.5693851709365845,
+        "perplexity": 4.8036938350738945
+      }
+    },
+    "192": {
+      "A": {
+        "nll": 1.385653018951416,
+        "perplexity": 3.9974354537898193
+      },
+      "B": {
+        "nll": 1.587136149406433,
+        "perplexity": 4.889725414256728
+      }
+    },
+    "256": {
+      "A": {
+        "nll": 1.4132455587387085,
+        "perplexity": 4.109270663967086
+      },
+      "B": {
+        "nll": 1.9774421453475952,
+        "perplexity": 7.224240774390939
+      }
+    },
+    "all_mask_train_only_baselines": {
+      "position_nll": 2.1662858039459088,
+      "unigram_nll": 2.9820486342592285
+    }
+  },
+  "masked_reveal_counts": [
+    0,
+    32,
+    64,
+    96,
+    128,
+    160,
+    192,
+    224,
+    256
+  ],
+  "generated_seeds": [
+    31601,
+    31602,
+    31603,
+    31604,
+    31605,
+    31606,
+    31607,
+    31608
+  ],
+  "held_seeds_not_run": [
+    31621,
+    31622,
+    31623,
+    31624,
+    31625,
+    31626,
+    31627,
+    31628
+  ],
+  "unique_generated_grids": {
+    "A": 8,
+    "B": 8
+  },
+  "exact_train_grid_copies": 0,
+  "exact_train_rgb128_copies": 0,
+  "schema": "synthesis-uria-origin-masked-prior-controls-v1",
+  "run_id": 51468742810,
+  "job_id": 159052238354,
+  "training_commit": "01d7b7c68edcaaac0699941df381f2f981de430c",
+  "blind_visual": {
+    "A_correct": 1,
+    "B_correct": 2,
+    "each_total": 8,
+    "difference": 1,
+    "B_distinct_coherent_coarse_forms_at_most": 1,
+    "strict_gate_pass": false
+  },
+  "nearest_train_aggregate": {
+    "A_min_grid_hamming": 107,
+    "B_min_grid_hamming": 93,
+    "A_min_dhash_hamming": 8,
+    "B_min_dhash_hamming": 12,
+    "A_min_rgb128_mae": 15.972412109375,
+    "B_min_rgb128_mae": 10.3170166015625,
+    "note": "No exact or dHash<=4 proxy duplicate detected; this does not prove broad generalization."
+  },
+  "codec_file_sha256": "0b15193de9b4197d8a6fc98e133ff09ade846cab5a739452f0f2cc9a9b65c6ab",
+  "decoder_file_sha256": "359e285e680318ed7d084399f36cf7afb90593bfc013e6998e72d1f36bbaed12",
+  "decision": "Strict diagnostic failed; not a release or deployed models. No second seed run. Same-data family stopped."
+}
