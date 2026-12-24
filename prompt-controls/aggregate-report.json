@@ -1,0 +1,143 @@
+{
+  "initial": {
+    "scope": "own fresh categorical plan plus conditioned continuous flow with fixed roof/annex attrs; no output forcing/repair/retrieval, no general language or photo claim",
+    "train_count": 5504,
+    "train_npz_sha256": "731f15ef9bdda256dc8ba58cce1b703089c020638be58cf13791b9ff56488fe0",
+    "withheld_combo_count": 640,
+    "reserved_inputs": false,
+    "plan": {
+      "params": 51215,
+      "steps": 4000,
+      "optimizer_seconds": 30.61687242158223,
+      "train_wall_seconds": 31.773928463007906,
+      "initial": "b85819a127d48213eba4017da6fe777197b0b127f57a1df1c2841479cd8bc21f",
+      "final": "5f5caaec6608d2c6493b6c0ea589cafc7d8486101c70d64fb21cd6f70e0b9ae0",
+      "ema": "3922b99ebdf906e661edf1a64a1462f4287ef7b9a1b5d8826c50d0f592cf01ec",
+      "checkpoint_sha256": "81b28fbd3bbf67d2640ca2de15c730f2db1998dd3c766f3aa7f182ca7609214a",
+      "loss_first100": 1.267920072078705,
+      "loss_last100": 0.17035526409745216
+    },
+    "continuous": {
+      "params": 716104,
+      "steps": 16000,
+      "optimizer_seconds": 94.1265107865911,
+      "train_wall_seconds": 104.05180471000494,
+      "initial": "60e1a7273758f7450d51dd174964fcc9b0fac6d5ce9f711ab9fc4207f2942064",
+      "final": "22bd1c224660fc9a3c845ba393369a56d2eea2a679e671b9632b629df4d00f39",
+      "ema": "75a319a68695945a4cbaed95454bcb4372e0abf707f5b58c965bda4f0b0c9979",
+      "checkpoint_sha256": "5b662478036560ff4012cf64ebae41cf512813d6466843d6bd0da94960b37cac",
+      "loss_first100": 1.5370298719406128,
+      "loss_last100": 0.19776101812720298
+    },
+    "steps": 20000,
+    "optimizer_seconds": 124.74338320817333,
+    "gate": "16 unseen and16 seen paired prompts: >=13/16 both attrs correct unseen, >=14/16 seen; >=12/16 pairs both correct and requested attr changes, >=24/32 physical valid, >=28/32 recognizable correctly, >=8 materially distinct, no confirmed near copies. no force, no selection. Diagnostic only.",
+    "release": false,
+    "physical_valid": 28,
+    "valid_by_class": {
+      "cabin": 12,
+      "townhouse": 7,
+      "tower": 9
+    },
+    "geometry_signatures": 32,
+    "near_flags": 0,
+    "violations": {
+      "window_attachment": 3,
+      "annex_support_attachment": 1
+    },
+    "attrs_correct_unseen": 16,
+    "attrs_correct_seen": 16,
+    "roof_correct": 32,
+    "annex_correct": 32,
+    "successful_pairs": 16,
+    "plan_codec_sha256": "19cd7928ca43c2ae992084aadd0b42501a0f079dfbef6aefd87ae4051f2e5178",
+    "blind": {
+      "correct_subtype": 28,
+      "correct_by_class": {
+        "cabin": 12,
+        "townhouse": 10,
+        "tower": 6
+      },
+      "visual_coherent": 28,
+      "visible_attrs": {
+        "roof": 30,
+        "annex": 30,
+        "both": 29
+      },
+      "strict_gate": "PASS narrow prompt diagnostic",
+      "note": "At least8 broad forms; visual defects and class distinctions remain; not photograph or open language."
+    },
+    "sealed_report_sha256": "9ce347d8f31e8318478b1446c22e26fd908a78af20b40f20d558c845111c98fc"
+  },
+  "fresh": {
+    "scope": "own fresh categorical plan plus conditioned continuous flow with fixed roof/annex attrs; no output forcing/repair/retrieval, no general language or photo claim",
+    "train_count": 5504,
+    "train_npz_sha256": "731f15ef9bdda256dc8ba58cce1b703089c020638be58cf13791b9ff56488fe0",
+    "withheld_combo_count": 640,
+    "reserved_inputs": false,
+    "plan": {
+      "params": 51215,
+      "steps": 4000,
+      "optimizer_seconds": 30.61687242158223,
+      "train_wall_seconds": 31.773928463007906,
+      "initial": "b85819a127d48213eba4017da6fe777197b0b127f57a1df1c2841479cd8bc21f",
+      "final": "5f5caaec6608d2c6493b6c0ea589cafc7d8486101c70d64fb21cd6f70e0b9ae0",
+      "ema": "3922b99ebdf906e661edf1a64a1462f4287ef7b9a1b5d8826c50d0f592cf01ec",
+      "checkpoint_sha256": "81b28fbd3bbf67d2640ca2de15c730f2db1998dd3c766f3aa7f182ca7609214a",
+      "loss_first100": 1.267920072078705,
+      "loss_last100": 0.17035526409745216
+    },
+    "continuous": {
+      "params": 716104,
+      "steps": 16000,
+      "optimizer_seconds": 94.1265107865911,
+      "train_wall_seconds": 104.05180471000494,
+      "initial": "60e1a7273758f7450d51dd174964fcc9b0fac6d5ce9f711ab9fc4207f2942064",
+      "final": "22bd1c224660fc9a3c845ba393369a56d2eea2a679e671b9632b629df4d00f39",
+      "ema": "75a319a68695945a4cbaed95454bcb4372e0abf707f5b58c965bda4f0b0c9979",
+      "checkpoint_sha256": "5b662478036560ff4012cf64ebae41cf512813d6466843d6bd0da94960b37cac",
+      "loss_first100": 1.5370298719406128,
+      "loss_last100": 0.19776101812720298
+    },
+    "steps": 0,
+    "optimizer_seconds": 0,
+    "gate": "16 unseen and16 seen paired prompts: >=13/16 both attrs correct unseen, >=14/16 seen; >=12/16 pairs both correct and requested attr changes, >=24/32 physical valid, >=28/32 recognizable correctly, >=8 materially distinct, no confirmed near copies. no force, no selection. Diagnostic only.",
+    "release": false,
+    "physical_valid": 27,
+    "valid_by_class": {
+      "cabin": 11,
+      "townhouse": 10,
+      "tower": 6
+    },
+    "geometry_signatures": 32,
+    "near_flags": 0,
+    "violations": {
+      "annex_support_attachment": 1,
+      "window_attachment": 4,
+      "main_support": 2
+    },
+    "attrs_correct_unseen": 16,
+    "attrs_correct_seen": 16,
+    "roof_correct": 32,
+    "annex_correct": 32,
+    "successful_pairs": 16,
+    "plan_codec_sha256": "19cd7928ca43c2ae992084aadd0b42501a0f079dfbef6aefd87ae4051f2e5178",
+    "blind": {
+      "correct_subtype": 29,
+      "correct_by_class": {
+        "cabin": 12,
+        "townhouse": 8,
+        "tower": 9
+      },
+      "visual_coherent": 24,
+      "visible_attrs": {
+        "roof": 31,
+        "annex": 32,
+        "both": 31
+      },
+      "strict_gate": "PASS narrow fresh prompt diagnostic",
+      "note": "At least8 broad forms; visual defects and class distinctions remain; not photograph or open language."
+    },
+    "sealed_report_sha256": "d432abadcca33863228d6aabae780dab1760cacf157b335794d25af34b7b4ecb"
+  }
+}
