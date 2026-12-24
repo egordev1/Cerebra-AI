@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-24T04:19:48.999367+00:00",
+  "as_of_utc": "2026-12-24T04:34:37.331154+00:00",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -2495,6 +2495,31 @@
           "expires_at": "2026-12-25T04:11:11Z"
         }
       ]
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — пространственный кодек",
+      "run_id": 51509106101,
+      "job_id": 159185947401,
+      "marker": "ORIGIN_VQ_SPATIAL_FINAL",
+      "schema": "uria_matched",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-24T04:28:28.7417779Z",
+      "optimizer_minutes": 0.5188695939499982,
+      "training_loop_minutes": null,
+      "steps": 1600,
+      "test": "A16/B32 K64: 800+800 шагов, 128 train, 91 763 параметров в каждом, 1536/6144 бит. Из отдельной локальной known-input реконструкции: B32 PSNR24,5371 DEV,24,8513 AUX; +2,2614/+1,8692 против A16; численный допуск21/21. B32 узнаваемость12/12 и6/6, структурное улучшение18/18 слепых пар. Это реконструкция, не генерация.",
+      "decision": "DEV/AUX пройдены, финальная независимая проверка ожидается; prior и развёртывание не запускались",
+      "artifacts": [
+        {
+          "id": 17737231436,
+          "name": "Synthesis-Uria-Origin-matched-codec-spatial",
+          "digest": "sha256:241365733782b5eab476d13e1427512796de271e6d94438efe8b7394734ea313",
+          "expired": false,
+          "expires_at": "2026-12-25T04:28:29Z"
+        }
+      ]
     }
   ],
   "production": {
@@ -2762,6 +2787,14 @@
       "steps": 0,
       "optimizer_seconds": null,
       "test": "Локальная реконструкция known-input, 18 изображений, 0,7053 с, ноль обновлений. Исторический frozen baseline воспроизведён точно. B17/21, распознаваемость11/12 и5/6, 18/18 пар структурно одинаковы. Нет генерации, prior или финального теста."
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — слепое сравнение пространственных кодеков",
+      "status": "completed",
+      "steps": 0,
+      "optimizer_seconds": null,
+      "test": "Локальная known-input реконструкция 18 изображений, историческая точная воспроизводимость, 0,7717 с; 21/21 численных критериев, B32 узнаваемость18/18, структурные улучшения18/18 пар. Не генерация, не финальный тест."
     }
   ]
 }

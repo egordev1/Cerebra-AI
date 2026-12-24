@@ -91,7 +91,7 @@ def update_from_log(row,log):
         test="Только новый B, контроль A архивный; отдельная визуальная оценка";decision="Эксперимент, не развёрнут"
     elif s=="uria_matched":
         secs=q.get("optimizer_seconds",[])
-        if isinstance(secs,dict):secs=[secs.get("A",secs.get("A64")),secs.get("B",secs.get("B256"))]
+        if isinstance(secs,dict):secs=[secs.get("A",secs.get("A64",secs.get("A16"))),secs.get("B",secs.get("B256",secs.get("B32")))]
         row["optimizer_minutes"]=sum(secs)/60 if len(secs)==2 and all(num(x) is not None for x in secs) else None
         n=num(q.get("steps_per_arm"));row["steps"]=2*n if n is not None else None
         test="Два сопоставимых рукава; оценка отдельно";decision="Эксперимент, не развёрнут"
