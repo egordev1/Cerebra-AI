@@ -1,0 +1,35 @@
+{
+  "scope": "Actual direct RGB64 GAN chair generation diagnostic, native128 fixed residual rendering; strict FAIL",
+  "run_id": 51513295489,
+  "training_commit": "3e83930cb9127cb1fa0639ab92f5dac374c0e5f7",
+  "artifact_sha256": "e9de7da906c9af6f5ec2cfc9a787799bc907951e4d554d3ff5303cf940c70f1b",
+  "checkpoint_sha256": {
+    "G": "766eadfdd2477bb2c2fb3228c8ebe856000698b1d4d23082b280f8a8f598f3b4",
+    "D": "85063396742f6cec608537a4e14518e756cdc31f33e933124c6862fdd9139b3a"
+  },
+  "updates": {
+    "G": 1000,
+    "D": 1000
+  },
+  "aggregate_updates": 2000,
+  "optimizer_seconds": {
+    "G": 19.411188848999835,
+    "D": 15.405067958999638
+  },
+  "parameters": {
+    "G": 323107,
+    "D": 331585
+  },
+  "train_count": 128,
+  "dev_count": 12,
+  "blind": {
+    "correct": 0,
+    "total": 8,
+    "distinct_coherent_forms": 0,
+    "numerical_copy_gate_failures": 0,
+    "visual_repeated_pose": true
+  },
+  "strict_pass": false,
+  "held_seeds_run": false,
+  "release_authorized": false
+}
