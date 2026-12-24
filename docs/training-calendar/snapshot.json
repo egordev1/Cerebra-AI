@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-24T04:50:33.391460+00:00",
+  "as_of_utc": "2026-12-24T05:00:52.899777+00:00",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -2543,6 +2543,31 @@
           "digest": "sha256:0f774339f01cedd4fa7409f91f0813900bb00639f40ec5da803d8dde4d5b3c51",
           "expired": false,
           "expires_at": "2026-12-25T04:46:42Z"
+        }
+      ]
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — прямой GAN",
+      "run_id": 51513295489,
+      "job_id": 159199598292,
+      "marker": "ORIGIN_DIRECT_GAN_FINAL",
+      "schema": "uria_matched",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-24T04:57:48.4903307Z",
+      "optimizer_minutes": 0.5802709467999912,
+      "training_loop_minutes": null,
+      "steps": 2000,
+      "test": "Прямой RGB64 GAN и замороженный residual decoder до128, 128 train, G1000+D1000 шагов, G323107/D331585 параметров. Реальная свободная генерация0/8 узнаваемых кресел, 0 различных цельных форм, численный критерий точных копий0, визуально повтор одной позы. Второй набор seed не запускался.",
+      "decision": "Строгий допуск не пройден; генератор не принят. Семейство на тех же128 источниках остановлено.",
+      "artifacts": [
+        {
+          "id": 17738556239,
+          "name": "Synthesis-Uria-Origin-direct-gan",
+          "digest": "sha256:e9de7da906c9af6f5ec2cfc9a787799bc907951e4d554d3ff5303cf940c70f1b",
+          "expired": false,
+          "expires_at": "2026-12-25T04:57:48Z"
         }
       ]
     }
