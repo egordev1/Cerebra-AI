@@ -1,0 +1,80 @@
+{
+  "scope": "Known-input codec reconstruction, not image generation",
+  "verdict": "FAIL; no prior/final/release",
+  "run_id": 51506605449,
+  "training_commit": "fe549b9e8c464af371bf54128e607eda680bdc0e",
+  "artifact_sha256": "a713c730cbdb37ab5f9e13137761df3cebcbd232d6043700990eaaa414ba8dc3",
+  "parent": {
+    "commit": "ff7b061605e95da5a90d92445029b74103d1972b",
+    "sha256": "f797a10d00ddd9de17a53141a78cbc19a7f877251a8bcbe88a17b138bbd5caad"
+  },
+  "checkpoint_sha256": {
+    "A64": "61957f7fb6cd568395f2b544cd9e9ec500f2abe0acde6c67c4176c7cc7f9bc02",
+    "B256": "78d58cf90aba1cabca1455d0fe2bf9d89e55b9b65d2d9bf73ac6715f63bd47e9"
+  },
+  "steps_per_arm": 800,
+  "aggregate_updates": 1600,
+  "optimizer_seconds": {
+    "A64": 15.379007194,
+    "B256": 15.660516183
+  },
+  "train_count": 128,
+  "parameters": {
+    "A64": 91763,
+    "B256": 94835
+  },
+  "bits": {
+    "A64": 1536,
+    "B256": 2048
+  },
+  "numeric_gate": {
+    "passed": 17,
+    "total": 21,
+    "failures": [
+      "DEV gain versus A64 < 1 dB",
+      "AUX gain versus A64 < 1 dB",
+      "DEV foreground MAE ratio > 0.9",
+      "AUX foreground MAE ratio > 0.9"
+    ]
+  },
+  "psnr": {
+    "DEV": {
+      "palette256": 19.192115607,
+      "frozenB64": 21.717471117,
+      "A64": 22.431483667,
+      "B256": 23.29817974
+    },
+    "AUX": {
+      "palette256": 20.350087073,
+      "frozenB64": 22.444936303,
+      "A64": 22.98079629,
+      "B256": 23.635433483
+    }
+  },
+  "blind": {
+    "DEV": {
+      "palette256": 8,
+      "frozenB64": 11,
+      "A64": 11,
+      "B256": 11,
+      "total": 12
+    },
+    "AUX": {
+      "palette256": 3,
+      "frozenB64": 5,
+      "A64": 5,
+      "B256": 5,
+      "total": 6
+    },
+    "B256_detail_wins": {
+      "DEV": 0,
+      "AUX": 0
+    }
+  },
+  "changed_code_fraction": {
+    "DEV": 0.83789,
+    "AUX": 0.81055
+  },
+  "private_final_evaluated": false,
+  "generated_count": 0
+}
