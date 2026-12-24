@@ -1,0 +1,94 @@
+{
+  "scope": "Known-input chair codec reconstruction only, not text-to-image or release",
+  "run_id": 51509106101,
+  "training_commit": "bb2bd0da77454f51acb40edb5a3a6390b8a10d2f",
+  "artifact_sha256": "241365733782b5eab476d13e1427512796de271e6d94438efe8b7394734ea313",
+  "parent": {
+    "commit": "ff7b061605e95da5a90d92445029b74103d1972b",
+    "sha256": "f797a10d00ddd9de17a53141a78cbc19a7f877251a8bcbe88a17b138bbd5caad"
+  },
+  "checkpoint_sha256": {
+    "A16": "7a55ff443778d94ef9014fb8e069a71d7d9b53cd76df8d0e14041260906f169f",
+    "B32": "4ff069bce1de9c82820bdb2be5251f91ab46037fcc22179962f0b2666a7a0e24"
+  },
+  "steps_per_arm": 800,
+  "aggregate_updates": 1600,
+  "optimizer_seconds": {
+    "A16": 12.652219774000017,
+    "B32": 18.479955862999873
+  },
+  "train_count": 128,
+  "parameters": {
+    "A16": 91763,
+    "B32": 91763
+  },
+  "bits": {
+    "A16": 1536,
+    "B32": 6144
+  },
+  "grid": {
+    "A16": [
+      16,
+      16
+    ],
+    "B32": [
+      32,
+      32
+    ]
+  },
+  "numeric_gate": {
+    "DEV_AUX": "21/21",
+    "FINAL": "10/10",
+    "passed": true
+  },
+  "psnr": {
+    "DEV": {
+      "Palette32": 21.98214908125763,
+      "FrozenB64": 21.71747111749801,
+      "A16": 22.27574324870176,
+      "B32": 24.537096302483974
+    },
+    "AUX": {
+      "Palette32": 23.152472244604493,
+      "FrozenB64": 22.44493630334458,
+      "A16": 22.982162015283,
+      "B32": 24.851328669880886
+    },
+    "FINAL": {
+      "Palette32": 22.617021474453868,
+      "FrozenB64": 22.01797638611556,
+      "A16": 22.531106562883735,
+      "B32": 25.16962844702265
+    }
+  },
+  "blind": {
+    "DEV": {
+      "Palette32": 12,
+      "FrozenB64": 11,
+      "A16": 11,
+      "B32": 12,
+      "total": 12,
+      "B32_detail_wins": 12
+    },
+    "AUX": {
+      "Palette32": 6,
+      "FrozenB64": 5,
+      "A16": 5,
+      "B32": 6,
+      "total": 6,
+      "B32_detail_wins": 6
+    },
+    "FINAL": {
+      "Palette32": 12,
+      "FrozenB64": 12,
+      "A16": 12,
+      "B32": 12,
+      "total": 12,
+      "B32_detail_wins": 12
+    }
+  },
+  "codec_validation": "PASS; final consumed once for codec only",
+  "generated_count": 0,
+  "prior_authorized": false,
+  "release_authorized": false
+}
