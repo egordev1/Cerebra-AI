@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-24T00:05:00Z",
+  "as_of_utc": "2026-12-24T00:45:00Z",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -2445,6 +2445,31 @@
           "expires_at": "2026-12-25T00:02:29Z"
         }
       ]
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — адаптация кодека на креслах",
+      "run_id": 51474618170,
+      "job_id": 159072066691,
+      "marker": "ORIGIN_VQ_ADAPT_FINAL",
+      "schema": "uria_matched",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-24T00:38:13.4444209Z",
+      "optimizer_minutes": 0.4738485879166667,
+      "training_loop_minutes": null,
+      "steps": 1600,
+      "test": "Кодек A64/B128, 91 763 параметра, по800 обновлений; только train, без DEV/AUX/генерации в CI. Отдельная локальная реконструкция: DEV PSNR palette19,0848/frozen20,4632/A21,7498/B21,7175; AUX20,2669/20,8025/22,2295/22,4449. B12/13 числовых критериев, AUX B−A +0,2154дБ меньше+0,3. Визуально DEV frozen/A/B11/12; AUX5/6 каждый, без прироста. Строгий допуск не пройден; prior не обучался.",
+      "decision": "Кандидаты не приняты, исходный кодек сохранён",
+      "artifacts": [
+        {
+          "id": 17720769556,
+          "name": "Synthesis-Uria-Origin-matched-codec-adaptation",
+          "digest": "sha256:bf42d726cf83a87215d8b7495719c841033ff528800a5a573c6ffbd6e3db1d71",
+          "expired": false,
+          "expires_at": "2026-12-25T00:38:13Z"
+        }
+      ]
     }
   ],
   "production": {
@@ -2696,6 +2721,14 @@
       "steps": 0,
       "optimizer_seconds": null,
       "test": "Только локальная проверка замороженного кодека, без оптимизатора. Якорная реконструкция7/12 против полной11/12, PSNR на6,08 дБ хуже. Строгий допуск не пройден; пространственные варианты остановлены. Это не обучение и не свободная генерация."
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — проверка вспомогательных фото кодеком",
+      "status": "completed",
+      "steps": 0,
+      "optimizer_seconds": null,
+      "test": "Никакого обучения. Замороженный кодек, 6 новых auxiliary known-input изображений. VQ5/6 против palette3/6, PSNR+0,536 дБ вместо+1; строгий допуск не пройден. Отдельная локальная проверка после адаптации: B12/13 числовых критериев; визуально без прироста. Не генерация, не новый prior."
     }
   ]
 }
