@@ -1,0 +1,40 @@
+{
+  "scope": "Actual source-free chair generation diagnostic; strict FAIL",
+  "run_id": 51511612347,
+  "training_commit": "0e4cbd9cf53a304c978bfa6ed0c68fcdab65dac7",
+  "artifact_sha256": "0f774339f01cedd4fa7409f91f0813900bb00639f40ec5da803d8dde4d5b3c51",
+  "codec_parent": "380b3a9b6e0f12f0666d6e24198ee0d0224d7966",
+  "checkpoint_sha256": {
+    "A16": "f6ffce05bafe1d48a813767af88f5b54b6be5e5bbf29ede97d2f11f5987c2521",
+    "B32": "3a3a7e7a4d0a45aa90dd0053e31f9b76ce83f6791dea3a96669a1ebfab1c124a"
+  },
+  "steps_per_arm": 1000,
+  "aggregate_updates": 2000,
+  "optimizer_seconds": {
+    "A16": 21.459940782999936,
+    "B32": 31.84157540199962
+  },
+  "parameters": {
+    "A16": 373024,
+    "B32": 453664
+  },
+  "train_count": 128,
+  "dev_count": 12,
+  "blind": {
+    "A16": {
+      "correct": 0,
+      "total": 8,
+      "distinct_coherent_forms": 0,
+      "copy_gate_failures": 0
+    },
+    "B32": {
+      "correct": 0,
+      "total": 8,
+      "distinct_coherent_forms": 0,
+      "copy_gate_failures": 0
+    }
+  },
+  "strict_pass": false,
+  "held_seeds_run": false,
+  "release_authorized": false
+}

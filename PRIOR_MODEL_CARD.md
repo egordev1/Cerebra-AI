@@ -1,0 +1,5 @@
+# Synthesis Uria Origin: spatial-grid chair prior controls
+
+Actual source-free generation diagnostic: **FAIL**. Neither prior generated a recognizable coherent chair in eight independent samples per arm; no distinct forms and no exact-copy gate failures, but the quality gate is not met. The spatial codec reconstruction success is independent of this failed generation. Both priors archived only for diagnostics, no release, no deployment, no held seed evaluation. A16 causal and B32 block causal use different codecs, priors and index rates, not a pure one-variable comparison.
+
+[Training run](https://github.com/egordev1/Cerebra-AI/actions/runs/51511612347), [exact training code and attribution](https://github.com/egordev1/Cerebra-AI/tree/0e4cbd9cf53a304c978bfa6ed0c68fcdab65dac7/origin-scratch). Original training images Amazon Berkeley Objects (CC BY 4.0, see pinned source attribution). Inherited verified codec control, spatial_core dependencies and frozen native128 decoder are referenced by the exact training commit. No source pixels, source identities, code grids, or held material are included.
