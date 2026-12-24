@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of_utc": "2026-12-24T04:34:37.331154+00:00",
+  "as_of_utc": "2026-12-24T04:50:33.391460+00:00",
   "repository": "egordev1/Cerebra-AI",
   "runs": [
     {
@@ -2520,6 +2520,31 @@
           "expires_at": "2026-12-25T04:28:29Z"
         }
       ]
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — пространственный prior",
+      "run_id": 51511612347,
+      "job_id": 159194124014,
+      "marker": "ORIGIN_SPATIAL_PRIOR_FINAL",
+      "schema": "uria_matched",
+      "status": "completed",
+      "conclusion": "success",
+      "final_utc": "2026-12-24T04:46:41.9258561Z",
+      "optimizer_minutes": 0.8883586030833259,
+      "training_loop_minutes": null,
+      "steps": 2000,
+      "test": "A16 causal/B32 block causal, 128 train, 1000+1000 шагов, разные кодеки и архитектуры/битность. Реальная свободная генерация: A0/8, B0/8 узнаваемых кресел, 0 различных цельных форм; точных копий по численному критерию0, порог качества не пройден. Второй набор seed не запускался.",
+      "decision": "Строгий допуск не пройден; генераторы не приняты. Пространственный кодек сохранён отдельно.",
+      "artifacts": [
+        {
+          "id": 17737668504,
+          "name": "Synthesis-Uria-Origin-fresh-spatial-prior",
+          "digest": "sha256:0f774339f01cedd4fa7409f91f0813900bb00639f40ec5da803d8dde4d5b3c51",
+          "expired": false,
+          "expires_at": "2026-12-25T04:46:42Z"
+        }
+      ]
     }
   ],
   "production": {
@@ -2795,6 +2820,14 @@
       "steps": 0,
       "optimizer_seconds": null,
       "test": "Локальная known-input реконструкция 18 изображений, историческая точная воспроизводимость, 0,7717 с; 21/21 численных критериев, B32 узнаваемость18/18, структурные улучшения18/18 пар. Не генерация, не финальный тест."
+    },
+    {
+      "model": "Uria",
+      "version": "Synthesis Uria Origin — закрытая проверка пространственного кодека",
+      "status": "completed",
+      "steps": 0,
+      "optimizer_seconds": null,
+      "test": "Однократная локальная reconstruction-only проверка: 10/10 численных критериев, четыре рукава узнаваемость12/12, структурное улучшение B32 12/12 пар. Кодек проверен, не генератор; закрытые данные больше не используются."
     }
   ]
 }
