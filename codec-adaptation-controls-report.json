@@ -1,0 +1,85 @@
+{
+  "steps_per_arm": 800,
+  "aggregate_updates": 1600,
+  "optimizer_seconds": {
+    "A": 14.170274732999843,
+    "B": 14.260640541999877
+  },
+  "training_wall_seconds": 29.128769849000008,
+  "parameters": 91763,
+  "initial_hash": "b9bd18eb02f8507c512aaaab3edf89dfe376222a2b4d989c3899f9faf1491d46",
+  "initial_component_hashes": {
+    "encoder": "8982333a8cfac0f70cefcf3469f6a0c3b363f518d60fd0d9ef67babb608cd541",
+    "codebook": "5601b743b9eb9a29b776f61977605c511b35a4793dcdcc7fe720987675f5bafa",
+    "decoder": "841de49be8c8be36f21ec599a8b17624e181e331f13ddefaa30957aa83a02f48"
+  },
+  "final_component_hashes": {
+    "A": {
+      "encoder": "f2b8f83b8fc37960ab2452cf857960b66570f4bfa4bf53cbd62873c17c3d8a23",
+      "codebook": "3609e5b5a8aca6fd292be822e3a9bc4bed1e4836a53e7412b3994a2f6c723acc",
+      "decoder": "ba378b4e58651be8c348421f4d879178320c25a025b354d9c26cc86a57acdb74"
+    },
+    "B": {
+      "encoder": "fe473106f542b6d08b4d7b9c976a082a73e48c298334a7b33947611adfe9f145",
+      "codebook": "3a8ec757ab3f16664c87ea149de4b005d4fcf15c833f59a47fbd1533f760cf0e",
+      "decoder": "1ce4405c28b5dc212d67304bd4f9672d839347061497ece961ad4f9b8be6e109"
+    }
+  },
+  "codebook_mean_embedding_l2_shift": {
+    "A": 0.2796434760093689,
+    "B": 0.2739308476448059
+  },
+  "checkpoint_sha256": {
+    "A": "3dbe3e9172ae226eacef176c77db201530bb4f3ef65017eed6c68805e6375734",
+    "B": "f797a10d00ddd9de17a53141a78cbc19a7f877251a8bcbe88a17b138bbd5caad"
+  },
+  "residual_decoder_tensor_hash": "300aff5ae7bcbdcec349627e404851b9d6bad5e69c9a54d564c14fb0f3ae8a35",
+  "palette_hash": "f87cd6129b5f9ab196324ae446da5d2d98bebd7479e4a75164a2b2e0bc484a1f",
+  "complete_fixed800": true,
+  "dev_evaluated": false,
+  "aux_evaluated": false,
+  "generated_count": 0,
+  "schema": "synthesis-uria-origin-chair-codec-adaptation-controls-v1",
+  "run_id": 51474618170,
+  "job_id": 159072066691,
+  "training_commit": "1e372b0199768621cf3ea03ff24a791aee1bdf0f",
+  "offline_validation": {
+    "known_input_only": true,
+    "optimizer_updates": 0,
+    "historical_frozen_parity": true,
+    "numeric_gate_pass_count": 12,
+    "numeric_gate_total": 13,
+    "strict_gate_pass": false,
+    "dev_psnr_db": {
+      "palette": 19.0848,
+      "frozen": 20.4632,
+      "A": 21.7498,
+      "B": 21.7175
+    },
+    "aux_psnr_db": {
+      "palette": 20.2669,
+      "frozen": 20.8025,
+      "A": 22.2295,
+      "B": 22.4449
+    },
+    "aux_B_minus_A_db": 0.215401,
+    "aux_B_minus_A_required_db": 0.3,
+    "blind_dev_correct": {
+      "palette": 7,
+      "frozen": 11,
+      "A": 11,
+      "B": 11,
+      "total_per_arm": 12
+    },
+    "blind_aux_correct": {
+      "palette": 3,
+      "frozen": 5,
+      "A": 5,
+      "B": 5,
+      "total_per_arm": 6
+    }
+  },
+  "codec_file_sha256": "0b15193de9b4197d8a6fc98e133ff09ade846cab5a739452f0f2cc9a9b65c6ab",
+  "decoder_file_sha256": "359e285e680318ed7d084399f36cf7afb90593bfc013e6998e72d1f36bbaed12",
+  "decision": "Strict diagnostic failed; no prior trained, no release or deployment. Changed code semantics require a fresh prior if future approved."
+}
