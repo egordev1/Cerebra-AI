@@ -1,0 +1,65 @@
+{
+  "scope": "own learned categorical plan AR GRU plus conditional continuous flow; independent noise and class label; no source retrieval or repair; native128 deterministic renderer",
+  "train_count": 6144,
+  "train_npz_sha256": "810c011427cec34410b858a08fb819c7aef77dd3bcfe9c7449e05f512d514fb4",
+  "reserved_inputs": false,
+  "plan": {
+    "params": 46543,
+    "steps": 3000,
+    "optimizer_seconds": 20.461298430207535,
+    "train_wall_seconds": 21.062484868001775,
+    "initial": "412886ca507337774f7da4a2e8758f1b302dd2c1c3b866c3f168d4875eb10e06",
+    "final": "a0bc3fa14bda344530269884f3b9919d16ac634ad9ba7f2e9a271a38a1e79110",
+    "ema": "5f3d4cd3e6c07c386cfe8593349aa03087399b224d20a76d8a9ad0b15015df32",
+    "checkpoint_sha256": "1b268e15db591ab0eb141f38332d3ad21dfd818194305741c556cdecc350ffc2",
+    "loss_first100": 1.0392806041240692,
+    "loss_last100": 0.1910293260216713
+  },
+  "continuous": {
+    "params": 711944,
+    "steps": 18000,
+    "optimizer_seconds": 97.13690865176613,
+    "train_wall_seconds": 106.91216976600117,
+    "initial": "c948585546120b6e08a4a91ee419e3500a197ee0186573e6a27f8eb5cf34e8fe",
+    "final": "a2100c70a1695138ad8ed7405eab9e1d7c4123791a12a690120e2b3af9ceca32",
+    "ema": "3a07341d503ccf45a5a1a70d2c286396bbfee5973dba9ecb20864f088d9ba51d",
+    "checkpoint_sha256": "55207cde7737c7f9e7d73473bbadcf0b6f2bf0b1793f03abc8885b327cc9a6b0",
+    "loss_first100": 1.5506648778915406,
+    "loss_last100": 0.1882920654118061
+  },
+  "steps": 21000,
+  "optimizer_seconds": 117.59820708197367,
+  "unique_plans": 20,
+  "unique_continuous": 32,
+  "gate": ">=28/32 recognizable correct building subtype, >=5/8 each, >=24/32 physically valid scene, >=8 materially distinct structural geometries; zero confirmed near copies, no repair or selection. Two views one scene. No photo or pixel generation claim.",
+  "release": false,
+  "plan_codec_sha256": "19cd7928ca43c2ae992084aadd0b42501a0f079dfbef6aefd87ae4051f2e5178",
+  "physical_valid": 28,
+  "valid_by_class": {
+    "cabin": 8,
+    "townhouse": 7,
+    "tower": 7,
+    "pavilion": 6
+  },
+  "geometry_signatures": 32,
+  "near_flags": 4,
+  "violations": {
+    "annex_support_attachment": 1,
+    "window_attachment": 1,
+    "column_support": 3
+  },
+  "render_module_sha256": "59753b5473e4fef22f56a79916053e160e00f29f4d97945b25c924f6b4af4447",
+  "blind": {
+    "correct_subtype": 32,
+    "correct_by_class": {
+      "pavilion": 8,
+      "tower": 8,
+      "cabin": 8,
+      "townhouse": 8
+    },
+    "visual_coherent": 31,
+    "strict_gate": "FAIL novelty: passes physical 28/32, subtype32/32, coherence31/32 and >=8 broad distinct, but 4 near flags visually similar, potential memorization not dismissed; no photo quality.",
+    "near_flag_audit": "Four private comparisons found visually similar geometry/layout despite nonexact dimensions and colors; cannot dismiss near flags, no release."
+  },
+  "sealed_report_sha256": "8199e15984270582e0642f3b7f54995a6631d8b42faec0715c5fdeefba7a1068"
+}
