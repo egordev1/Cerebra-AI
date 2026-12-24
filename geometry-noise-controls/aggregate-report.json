@@ -1,0 +1,153 @@
+{
+  "scope": "own synthetic RGB64 generation and learned noise correction diagnostic; no photograph, generalization, deployment or release claim",
+  "training_data": {
+    "count": 2048,
+    "classes": [
+      "chair",
+      "table",
+      "lamp",
+      "building"
+    ],
+    "per_class": 512,
+    "provenance": "self-authored procedural 3D renderer, synthetic RGB64",
+    "reserved_inputs_used": false
+  },
+  "sealed_report_sha256": {
+    "flow": "ade076d95737156dc3ee1a996dc1c0a1f57dc30858bade8ecdcd34855213e366",
+    "denoise": "4e14fc7e529ab43e9a9a1e4e6f730b51642e98cf9eaa89e6139799c2e109c485",
+    "fresh_diagnostic": "f0aff204fdb26d60bac1f27bafab61031f010a3ed69bedc664cdd0bd57dd9e57"
+  },
+  "checkpoints": {
+    "flow": {
+      "file": "flow-ema.pt",
+      "sha256": "b7034327647e16a28e6977f70b5e3194fb0e097b7fe5072ea5c2902851d0c36b",
+      "size_bytes": 1791098,
+      "parameters": 441972,
+      "state_tensor_entries": 48,
+      "finite": true,
+      "strict_load": true
+    },
+    "denoise": {
+      "file": "denoise-ema.pt",
+      "sha256": "9b5805d8cae455071976fd411d5b80846a74bab50b61a91485d6c4349a7ead05",
+      "size_bytes": 101744,
+      "parameters": 24451,
+      "state_tensor_entries": 10,
+      "finite": true,
+      "strict_load": true
+    }
+  },
+  "flow_training": {
+    "steps": 3200,
+    "optimizer_seconds": 136.59707067979616,
+    "loss_first100": 1.5854911720752716,
+    "loss_last100": 0.42556192934513093,
+    "blind": {
+      "recognizable": 28,
+      "total": 32,
+      "class_correct": {
+        "chair": 8,
+        "building": 5,
+        "lamp": 7,
+        "table": 8
+      },
+      "coherent_3d_count": 14,
+      "photographic": 0,
+      "strict_gate": "FAIL: coherence below 24, building below 6, variety unproven, speckle"
+    }
+  },
+  "denoise_training": {
+    "steps": 2500,
+    "optimizer_seconds": 46.3473566181201,
+    "loss_first100": 0.1562084011733532,
+    "loss_last100": 0.05275451898574829,
+    "exact_source_reproduction": true,
+    "blind": {
+      "recognizable": 28,
+      "total": 32,
+      "wins_vs_raw": 32,
+      "wins_vs_fixed_baseline": 30,
+      "ties_vs_fixed_baseline": 2,
+      "shape_damage_count": 0,
+      "photo_quality_count": 0,
+      "confirmed_copy_count": 0,
+      "strict_gate": "PASS diagnostic only"
+    }
+  },
+  "fresh_frozen_diagnostic": {
+    "optimizer_updates": 0,
+    "source_unchanged": true,
+    "denoiser_unchanged": true,
+    "recognizable": 28,
+    "total": 32,
+    "class_correct": {
+      "building": 7,
+      "table": 8,
+      "chair": 8,
+      "lamp": 5
+    },
+    "coherent_volume_count": 13,
+    "wins_vs_raw": 32,
+    "wins_vs_fixed_baseline": 28,
+    "ties_vs_fixed_baseline": 4,
+    "shape_damage_count": 0,
+    "photo_quality_count": 0,
+    "unique_raw": 32,
+    "unique_corrected": 32,
+    "numeric_copy_flags": {
+      "raw": 1,
+      "baseline": 0,
+      "learned": 0
+    },
+    "confirmed_copy_count": 0,
+    "copy_limit": "No visually confirmed copy in this small test; not proof of no memorization.",
+    "strict_gate": "PASS narrow fresh noise correction only",
+    "diagnostic": {
+      "clean": {
+        "chroma_hf_std": 0.007140082772821188,
+        "luma_hf_std": 0.07127714157104492,
+        "chroma_hf_mae": 0.002390546491369605,
+        "luma_hf_mae": 0.025099080055952072
+      },
+      "raw": {
+        "chroma_hf_std": 0.09472132474184036,
+        "luma_hf_std": 0.07408343255519867,
+        "chroma_hf_mae": 0.07502003759145737,
+        "luma_hf_mae": 0.05848865583539009
+      },
+      "baseline": {
+        "chroma_hf_std": 0.016701899468898773,
+        "luma_hf_std": 0.05195760726928711,
+        "chroma_hf_mae": 0.01322628278285265,
+        "luma_hf_mae": 0.04080976918339729,
+        "lowfreq_drift_mae": 0.008373723365366459,
+        "rgb_drift_mae": 0.07771991938352585
+      },
+      "learned": {
+        "chroma_hf_std": 0.018390409648418427,
+        "luma_hf_std": 0.034580670297145844,
+        "chroma_hf_mae": 0.009898069314658642,
+        "luma_hf_mae": 0.023100145161151886,
+        "lowfreq_drift_mae": 0.011759850196540356,
+        "rgb_drift_mae": 0.083597831428051
+      }
+    }
+  },
+  "reproducibility_check": {
+    "seed": 63001,
+    "class": "chair",
+    "shape": [
+      64,
+      64,
+      3
+    ],
+    "raw_pixel_sha256": "3af93668d87124c5d8e63b6185cae5d02a5e3ff52ce6073cf4ec2258fc43bf3a",
+    "corrected_pixel_sha256": "852daa5e2ad6d783200e267f6d488bcd8ea7be0dd636805b4bca9a373d72c7b0",
+    "raw_pixel_equal": true,
+    "corrected_pixel_equal": true,
+    "environment": "PyTorch 2.8.0+cpu, deterministic algorithms, 4 threads",
+    "source_input": "fresh noise and class only"
+  },
+  "release_authorized": false,
+  "production_changed": false
+}
