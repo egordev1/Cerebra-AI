@@ -47,7 +47,7 @@ jobs:
           cat > met_cc0_pilot.py <<'PY'
           """One bounded experiment; no production promotion and no private/audit data."""
           import concurrent.futures as cf
-          import hashlib, io, json, os, pathlib, random, re, time, urllib.parse, urllib.request
+          import hashlib, io, json, os, pathlib, random, re, time, urllib.parse, urllib.request, urllib.error
           import numpy as np
           import torch
           from PIL import Image, ImageOps, ImageDraw
@@ -67,8 +67,14 @@ jobs:
               return u.scheme == "https" and u.hostname in HOSTS and not u.username and not u.password and not u.fragment and u.port is None
 
           class RejectRedirect(urllib.request.HTTPRedirectHandler):
-              def redirect_request(self, *args, **kwargs):
-                  raise ValueError("redirect not permitted")
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  # Permit only ordinary HTTPS redirects within the original official host.
+                  # Access refusals are never retried or bypassed.
+                  destination = urllib.parse.urljoin(req.full_url, newurl)
+                  if not valid_url(destination) or urllib.parse.urlsplit(destination).hostname != urllib.parse.urlsplit(req.full_url).hostname:
+                      raise ValueError("redirect denied: " + str(urllib.parse.urlsplit(destination).hostname))
+                  print("MET_SAME_HOST_REDIRECT", code, urllib.parse.urlsplit(destination).hostname, flush=True)
+                  return super().redirect_request(req, fp, code, msg, headers, destination)
 
           def get(url, cap):
               if not valid_url(url):
@@ -135,13 +141,20 @@ jobs:
               rev = dhash(ImageOps.mirror(im))
               return any(min(int(np.count_nonzero(h != x)), int(np.count_nonzero(rev != x))) <= 4 for x in seen)
 
-          def maybe_source(id_):
+          def maybe_source(id_, diagnostic=False):
+              stage = "object metadata"
               try:
                   m = jget(f"{ROOT}/v1/objects/{id_}")
+                  if diagnostic:
+                      print("MET_PREFLIGHT_METADATA", json.dumps({"id": m.get("objectID"), "publicDomain":m.get("isPublicDomain"), "name": m.get("objectName"), "image_host": urllib.parse.urlsplit(m.get("primaryImageSmall") or "").hostname, "eligible":eligible(m)}), flush=True)
                   if m.get("objectID") != id_ or not eligible(m):
+                      if diagnostic: raise ValueError("known public chair failed metadata gate")
                       return None
+                  stage = "image download"
                   raw = get(m["primaryImageSmall"], 4_000_000)
+                  stage = "JPEG normalization"
                   norm, data = normalize(raw)
+                  if diagnostic: print("MET_PREFLIGHT_IMAGE_PASS", len(raw), sha(raw), flush=True)
                   accession = m["accessionNumber"]
                   # Group collection accession siblings together before train/dev split.
                   group = ".".join(accession.split(".")[:2])
@@ -151,7 +164,12 @@ jobs:
                          "license_evidence": "isPublicDomain=true; Open Access API", "raw_sha256": sha(raw),
                          "normalized_sha256": sha(data), "source_bytes": len(raw)}
                   return row, norm, data
-              except (OSError, ValueError, KeyError, TypeError, Image.DecompressionBombError):
+              except (OSError, ValueError, KeyError, TypeError, Image.DecompressionBombError) as e:
+                  if diagnostic:
+                      print("MET_PREFLIGHT_FAILURE", stage, type(e).__name__, str(e)[:200], flush=True)
+                      raise
+                  if isinstance(e, urllib.error.HTTPError) and e.code in (401, 403, 429):
+                      raise RuntimeError(f"Official host refused request at {stage}: {e.code}; stopped") from e
                   return None
 
           def collect():
@@ -161,6 +179,7 @@ jobs:
                   response = jget(f"{ROOT}/v1.1/search?{args}")
                   ids.update(x for x in (response.get("objectIDs") or []) if type(x) is int and x > 0)
               ids = sorted(ids)
+              print("MET_SEARCH_IDS", len(ids), flush=True)
               random.Random(20261226).shuffle(ids)
               accepted, hashes, raw_hashes, norm_hashes, groups = [], [], set(), set(), set()
               # Two concurrent requests; inspect at most 450 unique collection objects.
@@ -236,6 +255,10 @@ jobs:
               g.eval().requires_grad_(False); d.eval().requires_grad_(False)
               final={"G":tensor_hash(g),"D":tensor_hash(d)}
               assert all(initial[k]!=final[k] for k in initial)
+              # DEV is used only after weights are frozen; discriminator score is descriptive, not quality.
+              with torch.inference_mode():
+                  dev = torch.stack([torch.from_numpy(np.array(im.resize((64,64),Image.Resampling.LANCZOS),dtype=np.float32)).permute(2,0,1)/255 for _,im,_ in accepted[128:]])
+                  dev_score = float(d(dev).mean())
               for k,model in [("G",g),("D",d)]:
                   torch.save({"weights":model.state_dict(),"steps":len(logs),"architecture":"direct_rgb64_gan","manifest_sha256":manifest_hash,"role":k},OUT/f"{k}-frozen.pt")
               samples=gan.sample(g,list(gan.PILOT))
@@ -250,7 +273,7 @@ jobs:
                   x,y=(i%4)*148+10,(i//4)*156+4
                   canvas.paste(im.resize((128,128),Image.Resampling.NEAREST),(x,y));draw.text((x,y+130),f"Seed {seed}",fill="white")
               canvas.save(OUT/"generation-preview.png")
-              report={"source_manifest_sha256":manifest_hash,"train_count":128,"dev_count":16,"G_updates":len(logs),"D_updates":len(logs),"aggregate_updates":2*len(logs),"completed_target":len(logs)==1000,"train_examples_exposed":sum(x>0 for x in exposure),"optimizer_seconds":{"G":sum(x["g_seconds"] for x in logs),"D":sum(x["d_seconds"] for x in logs)},"wall_seconds":time.monotonic()-rng_now,"initial_hashes":initial,"final_tensor_hashes":final,"generated_resolution":64,"pilot_samples":results,"independent_visual_pending":True,"deployed":False,"private_audit_used":False,"loss_every_100":[{"step":i+1,**row} for i,row in enumerate(logs) if i==0 or (i+1)%100==0]}
+              report={"source_manifest_sha256":manifest_hash,"train_count":128,"dev_count":16,"frozen_dev_discriminator_mean_descriptive":dev_score,"G_updates":len(logs),"D_updates":len(logs),"aggregate_updates":2*len(logs),"completed_target":len(logs)==1000,"train_examples_exposed":sum(x>0 for x in exposure),"optimizer_seconds":{"G":sum(x["g_seconds"] for x in logs),"D":sum(x["d_seconds"] for x in logs)},"wall_seconds":time.monotonic()-rng_now,"initial_hashes":initial,"final_tensor_hashes":final,"generated_resolution":64,"pilot_samples":results,"independent_visual_pending":True,"deployed":False,"private_audit_used":False,"loss_every_100":[{"step":i+1,**row} for i,row in enumerate(logs) if i==0 or (i+1)%100==0]}
               (OUT/"training-report.json").write_text(json.dumps(report,indent=2))
               print("ORIGIN_MET_CC0_PILOT_FINAL",json.dumps(report),flush=True)
               if len(logs)!=1000: raise RuntimeError("partial training only; no promotion")
@@ -258,6 +281,8 @@ jobs:
           if __name__=="__main__":
               OUT.mkdir(exist_ok=False);(OUT/"dataset").mkdir()
               verify_helpers()
+              # Known, independently documented public-domain chair, never included if collection gate fails.
+              assert maybe_source(9863, diagnostic=True) is not None
               rows, manifest_hash=collect()
               train(rows, manifest_hash)
           PY
