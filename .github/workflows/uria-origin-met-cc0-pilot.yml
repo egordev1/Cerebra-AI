@@ -1,0 +1,273 @@
+name: Synthesis Uria Origin | Independent CC0 chair data pilot
+on:
+  push:
+    branches: [synthesis-uria-origin-met-cc0-pilot-20261226]
+    paths: ['.github/workflows/uria-origin-met-cc0-pilot.yml']
+permissions:
+  contents: read
+concurrency: uria-origin-met-cc0-pilot-20261226
+jobs:
+  experiment:
+    if: github.repository == 'egordev1/Cerebra-AI' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      PYTHONHASHSEED: '0'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Confirm public CPU runner and time budget
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$(nproc)" -eq 4
+          test "$GITHUB_RUN_ATTEMPT" -eq 1
+          echo "JOB_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            origin-scratch
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --no-cache-dir torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --no-cache-dir pillow==11.3.0 numpy==1.26.4
+      - name: Test unchanged own model
+        working-directory: origin-scratch
+        run: |
+          echo 'cc83164cd65ce0624e6bd23d47c7456c8cd6e43c1b091c4c4b1c6538e01827c7  gan_core.py' | sha256sum --check
+          python -m unittest -v test_gan
+      - name: Collect new public-domain object photos and run bounded training
+        working-directory: origin-scratch
+        run: |
+          cat > met_cc0_pilot.py <<'PY'
+          """One bounded experiment; no production promotion and no private/audit data."""
+          import concurrent.futures as cf
+          import hashlib, io, json, os, pathlib, random, re, time, urllib.parse, urllib.request
+          import numpy as np
+          import torch
+          from PIL import Image, ImageOps, ImageDraw
+          import gan_core as gan
+
+          ROOT = "https://collectionapi.metmuseum.org/public/collection"
+          OUT = pathlib.Path(os.environ["RUNNER_TEMP"]) / "met-cc0-pilot"
+          HOSTS = {"collectionapi.metmuseum.org", "images.metmuseum.org"}
+          LICENSE = "https://creativecommons.org/publicdomain/zero/1.0/"
+          POLICY = "https://www.metmuseum.org/hubs/open-access"
+          DEADLINE = int(os.environ["JOB_START_EPOCH"]) + 1200
+          TARGET = 144  # 128 training + 16 development; no substitute corpus
+          Image.MAX_IMAGE_PIXELS = 20_000_000
+
+          def valid_url(url):
+              u = urllib.parse.urlsplit(url)
+              return u.scheme == "https" and u.hostname in HOSTS and not u.username and not u.password and not u.fragment and u.port is None
+
+          class RejectRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  raise ValueError("redirect not permitted")
+
+          def get(url, cap):
+              if not valid_url(url):
+                  raise ValueError("unexpected source host")
+              req = urllib.request.Request(url, headers={"User-Agent": "CerebraAI-CC0-dataset-pilot/1.0 (public research repository egordev1/Cerebra-AI)"})
+              with urllib.request.build_opener(RejectRedirect()).open(req, timeout=12) as res:
+                  if res.status != 200:
+                      raise ValueError("HTTP status")
+                  data = res.read(cap + 1)
+                  if not data or len(data) > cap:
+                      raise ValueError("response size")
+                  return data
+
+          def jget(url):
+              return json.loads(get(url, 4_000_000))
+
+          def eligible(m):
+              name = str(m.get("objectName", "")).strip().lower()
+              title = str(m.get("title", "")).lower()
+              uri = m.get("primaryImageSmall") or ""
+              # Collection object metadata must describe a chair, not a photograph/drawing of a chair.
+              return (
+                  m.get("isPublicDomain") is True
+                  and re.fullmatch(r"(?:[a-z -]*\b)?(?:armchair|chair|arm chair)(?:s)?", name) is not None
+                  and not re.search(r"fragment|drawing|design for|miniature|doll|model of|cover|upholstery|panel|print|photograph", name + " " + title)
+                  and bool(uri) and valid_url(uri)
+                  and urllib.parse.urlsplit(uri).hostname == "images.metmuseum.org"
+                  and bool(m.get("objectURL")) and bool(m.get("accessionNumber"))
+              )
+
+          def verify_helpers():
+              example = {"objectName": "Armchair", "title": "Armchair", "isPublicDomain": True,
+                         "primaryImageSmall": "https://images.metmuseum.org/CRDImages/test.jpg",
+                         "objectURL": "https://www.metmuseum.org/art/collection/search/1", "accessionNumber": "1.1"}
+              assert eligible(example)
+              assert not eligible(dict(example, isPublicDomain=False))
+              assert not eligible(dict(example, objectName="Drawing", title="Chair"))
+              assert not eligible(dict(example, title="Fragment of chair"))
+              assert not eligible(dict(example, primaryImageSmall="https://invalid.example/test.jpg"))
+
+          def sha(b):
+              return hashlib.sha256(b).hexdigest()
+
+          def normalize(raw):
+              with Image.open(io.BytesIO(raw)) as im:
+                  if im.format != "JPEG" or min(im.size) < 128 or im.width * im.height > 20_000_000:
+                      raise ValueError("image geometry")
+                  im.verify()
+              with Image.open(io.BytesIO(raw)) as im:
+                  im = ImageOps.exif_transpose(im).convert("RGB")
+                  im.thumbnail((114, 114), Image.Resampling.LANCZOS)
+                  norm = Image.new("RGB", (128, 128), (255, 255, 255))
+                  norm.paste(im, ((128-im.width)//2, (128-im.height)//2))
+              b = io.BytesIO()
+              norm.save(b, format="PNG")
+              return norm, b.getvalue()
+
+          def dhash(im):
+              a = np.asarray(im.convert("L").resize((9, 8), Image.Resampling.LANCZOS))
+              return (a[:,1:] > a[:,:-1]).reshape(-1)
+
+          def duplicate(im, seen):
+              h = dhash(im)
+              rev = dhash(ImageOps.mirror(im))
+              return any(min(int(np.count_nonzero(h != x)), int(np.count_nonzero(rev != x))) <= 4 for x in seen)
+
+          def maybe_source(id_):
+              try:
+                  m = jget(f"{ROOT}/v1/objects/{id_}")
+                  if m.get("objectID") != id_ or not eligible(m):
+                      return None
+                  raw = get(m["primaryImageSmall"], 4_000_000)
+                  norm, data = normalize(raw)
+                  accession = m["accessionNumber"]
+                  # Group collection accession siblings together before train/dev split.
+                  group = ".".join(accession.split(".")[:2])
+                  row = {"id": id_, "source_url": m["primaryImageSmall"], "page": m["objectURL"],
+                         "title": m.get("title", ""), "credit": "The Metropolitan Museum of Art",
+                         "accession": accession, "group": group, "license": "CC0 1.0", "license_url": LICENSE,
+                         "license_evidence": "isPublicDomain=true; Open Access API", "raw_sha256": sha(raw),
+                         "normalized_sha256": sha(data), "source_bytes": len(raw)}
+                  return row, norm, data
+              except (OSError, ValueError, KeyError, TypeError, Image.DecompressionBombError):
+                  return None
+
+          def collect():
+              ids = set()
+              for q in ["armchair", "chair"]:
+                  args = urllib.parse.urlencode({"q": q, "title": "true", "hasImages": "true", "limit": 500})
+                  response = jget(f"{ROOT}/v1.1/search?{args}")
+                  ids.update(x for x in (response.get("objectIDs") or []) if type(x) is int and x > 0)
+              ids = sorted(ids)
+              random.Random(20261226).shuffle(ids)
+              accepted, hashes, raw_hashes, norm_hashes, groups = [], [], set(), set(), set()
+              # Two concurrent requests; inspect at most 450 unique collection objects.
+              with cf.ThreadPoolExecutor(max_workers=2) as ex:
+                  for offset in range(0, min(len(ids), 450), 2):
+                      if len(accepted) >= TARGET or time.time() > DEADLINE - 420:
+                          break
+                      for res in ex.map(maybe_source, ids[offset:offset+2]):
+                          if res is None or len(accepted) >= TARGET:
+                              continue
+                          row, im, data = res
+                          if row["group"] in groups or row["raw_sha256"] in raw_hashes or row["normalized_sha256"] in norm_hashes or duplicate(im, hashes):
+                              continue
+                          groups.add(row["group"]); raw_hashes.add(row["raw_sha256"]); norm_hashes.add(row["normalized_sha256"])
+                          hashes.append(dhash(im)); accepted.append((row, im, data))
+                      if offset % 40 == 0:
+                          print("MET_CC0_ELIGIBLE", len(accepted), "examined", offset + 2, flush=True)
+              if len(accepted) < TARGET:
+                  (OUT/"collection-status.json").write_text(json.dumps({"eligible":len(accepted),"target":TARGET,"training_started":False,"policy":POLICY},indent=2))
+                  raise RuntimeError(f"Dataset gate failed: {len(accepted)}/{TARGET}; training not permitted")
+              random.Random(20261227).shuffle(accepted)
+              rows = []
+              for i, (row, im, data) in enumerate(accepted):
+                  row["split"] = "train" if i < 128 else "dev"
+                  rows.append(row)
+                  (OUT/"dataset"/(str(row["id"])+".png")).write_bytes(data)
+              assert len({r["group"] for r in rows}) == TARGET
+              assert len({r["raw_sha256"] for r in rows}) == TARGET
+              assert len({r["normalized_sha256"] for r in rows}) == TARGET
+              manifest = {"schema":1,"policy":POLICY,"source":"The Met Collection API",
+                          "train":128,"dev":16,"dedup":"one per accession group, raw and PNG hashes, perceptual hash distance <=4 incl. mirrors",
+                          "labeling":"objectName is chair/armchair; machine screening, visual audit pending; no previous train/audit images requested","rows":rows}
+              manifest_bytes = json.dumps(manifest, indent=2, ensure_ascii=False).encode()
+              (OUT/"manifest.json").write_bytes(manifest_bytes)
+              sheet=Image.new("RGB",(12*100,12*112),"#222222")
+              d=ImageDraw.Draw(sheet)
+              for i,(r,im,_) in enumerate(accepted):
+                  x,y=(i%12)*100,(i//12)*112
+                  sheet.paste(im.resize((96,96)),(x,y));d.text((x+1,y+96),str(r["id"]),fill="white")
+              sheet.save(OUT/"data-preview.png")
+              print("MET_CC0_SOURCE_GATE_PASS",TARGET,sha(manifest_bytes),flush=True)
+              return accepted, sha(manifest_bytes)
+
+          def tensor_hash(m):
+              h=hashlib.sha256()
+              for key,x in sorted(m.state_dict().items()):
+                  h.update(key.encode());h.update(x.detach().cpu().contiguous().numpy().tobytes())
+              return h.hexdigest()
+
+          def pil(x):
+              return Image.fromarray((x.detach().permute(1,2,0).clamp(0,1)*255).round().to(torch.uint8).numpy(),"RGB")
+
+          def train(accepted, manifest_hash):
+              if time.time() > DEADLINE - 200:
+                  raise RuntimeError("no remaining training budget")
+              torch.set_num_threads(4)
+              torch.use_deterministic_algorithms(True)
+              pool=torch.stack([torch.from_numpy(np.array(im.resize((64,64),Image.Resampling.LANCZOS),dtype=np.float32)).permute(2,0,1)/255 for _,im,_ in accepted[:128]])
+              g,d=gan.models();go,do=gan.optimizers(g,d)
+              initial={"G":tensor_hash(g),"D":tensor_hash(d)}
+              rng_now=time.monotonic(); logs=[]; exposure=[0]*128
+              for n in range(1000):
+                  if time.time() > DEADLINE - 65:
+                      break
+                  rng=torch.Generator().manual_seed(9201+n*100003)
+                  ix=torch.randint(0,len(pool),(4,),generator=rng).tolist()
+                  flips=(torch.rand(4,generator=rng)<.5).tolist()
+                  x=torch.stack([pool[i].flip(2) if flip else pool[i] for i,flip in zip(ix,flips)])
+                  logs.append(gan.step(g,d,go,do,x,n))
+                  for i in ix: exposure[i]+=1
+                  if n==0 or (n+1)%100==0: print("MET_CC0_TRAIN_STEP",n+1,logs[-1],flush=True)
+              if not logs: raise RuntimeError("zero training updates")
+              g.eval().requires_grad_(False); d.eval().requires_grad_(False)
+              final={"G":tensor_hash(g),"D":tensor_hash(d)}
+              assert all(initial[k]!=final[k] for k in initial)
+              for k,model in [("G",g),("D",d)]:
+                  torch.save({"weights":model.state_dict(),"steps":len(logs),"architecture":"direct_rgb64_gan","manifest_sha256":manifest_hash,"role":k},OUT/f"{k}-frozen.pt")
+              samples=gan.sample(g,list(gan.PILOT))
+              ref=[dhash(im.resize((64,64),Image.Resampling.LANCZOS)) for _,im,_ in accepted[:128]]
+              canvas=Image.new("RGB",(4*148,2*156),"#141b25"); draw=ImageDraw.Draw(canvas)
+              results=[]
+              for i,(seed,img) in enumerate(zip(gan.PILOT,samples)):
+                  im=pil(img); im.save(OUT/f"seed-{seed}.png")
+                  h=dhash(im); mir=dhash(ImageOps.mirror(im))
+                  distance=min(min(int(np.count_nonzero(h!=r)),int(np.count_nonzero(mir!=r))) for r in ref)
+                  results.append({"seed":seed,"nearest_train_dhash":distance,"near_copy_flag":distance<=4,"rgb_sha256":sha(im.tobytes())})
+                  x,y=(i%4)*148+10,(i//4)*156+4
+                  canvas.paste(im.resize((128,128),Image.Resampling.NEAREST),(x,y));draw.text((x,y+130),f"Seed {seed}",fill="white")
+              canvas.save(OUT/"generation-preview.png")
+              report={"source_manifest_sha256":manifest_hash,"train_count":128,"dev_count":16,"G_updates":len(logs),"D_updates":len(logs),"aggregate_updates":2*len(logs),"completed_target":len(logs)==1000,"train_examples_exposed":sum(x>0 for x in exposure),"optimizer_seconds":{"G":sum(x["g_seconds"] for x in logs),"D":sum(x["d_seconds"] for x in logs)},"wall_seconds":time.monotonic()-rng_now,"initial_hashes":initial,"final_tensor_hashes":final,"generated_resolution":64,"pilot_samples":results,"independent_visual_pending":True,"deployed":False,"private_audit_used":False,"loss_every_100":[{"step":i+1,**row} for i,row in enumerate(logs) if i==0 or (i+1)%100==0]}
+              (OUT/"training-report.json").write_text(json.dumps(report,indent=2))
+              print("ORIGIN_MET_CC0_PILOT_FINAL",json.dumps(report),flush=True)
+              if len(logs)!=1000: raise RuntimeError("partial training only; no promotion")
+
+          if __name__=="__main__":
+              OUT.mkdir(exist_ok=False);(OUT/"dataset").mkdir()
+              verify_helpers()
+              rows, manifest_hash=collect()
+              train(rows, manifest_hash)
+          PY
+          python -m py_compile met_cc0_pilot.py
+          timeout --signal=TERM --kill-after=10s 1000 python met_cc0_pilot.py
+      - name: Preserve dataset, actual checkpoints and explicit limitations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Uria-Origin-CC0-independent-pilot
+          path: ${{ runner.temp }}/met-cc0-pilot/
+          retention-days: 7
+          if-no-files-found: warn
