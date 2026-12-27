@@ -164,7 +164,7 @@ jobs:
               candidates=[];old_groups=set();seen=0
               for i in range(16):
                   if time.time()>DEADLINE-480: raise TimeoutError("metadata budget")
-                  raw=get(f"listings/metadata/listings_{i}.json.gz",32_000_000)
+                  raw=get(f"listings/metadata/listings_{i:x}.json.gz",32_000_000)
                   with gzip.GzipFile(fileobj=io.BytesIO(raw)) as gz:
                       for line in gz:
                           seen+=1
