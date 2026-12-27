@@ -1,0 +1,32 @@
+object_id,split,sheet_row,sheet_column,reason,source_url
+B07DW16RH2,train,1,2,placeholder: Image Coming Soon,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/87/874f86c4.jpg
+B07MBFDL34,train,1,12,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/7e/7e17d252.jpg
+B086JJQQZ3,train,2,4,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/a5/a56438f9.jpg
+B07TZRKLXL,train,2,8,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/10/1054e7da.jpg
+B000HBVLN2,train,3,1,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/3d/3d7e8c15.jpg
+B07QGWNJFG,train,3,2,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/7f/7ffd6407.jpg
+B0853KTR7M,train,3,8,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/d3/d3096950.jpg
+B07DYJ8J4Z,train,4,4,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/72/72d58ad5.jpg
+B07J2W39F8,train,4,6,"lamp, wrong category",https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/b8/b845dd83.jpg
+B004C046UO,train,4,8,"chaise lounge, different class",https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/85/85ae0ca6.jpg
+B0857JQ3BZ,train,4,9,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/c8/c859bf63.jpg
+B000GXCNHY,train,4,11,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/21/21cbd6c3.jpg
+B084W2GNQW,train,5,8,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/d5/d5da4752.jpg
+B000OCN1FA,train,6,2,multi-chair furniture set,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/23/23e1399d.jpg
+B07P8Y4SM5,train,6,3,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/2f/2fdc4035.jpg
+B07R15JT8X,train,6,4,partial single-seat module,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/99/9926ceed.jpg
+B07W1NKTP8,train,6,7,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/db/db624809.jpg
+B00GBVDLMQ,train,6,11,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/de/de02803a.jpg
+B084RZVHD2,train,7,2,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/9b/9bcc4225.jpg
+B08568YKW9,train,7,3,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/d0/d03f6425.jpg
+B07H376LF5,train,8,4,four chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/8e/8e792047.jpg
+B08554L385,train,8,9,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/22/2286eed8.jpg
+B07WHT8V48,train,9,11,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/79/79f72863.jpg
+B000GXF4UC,train,10,12,"chaise lounge, different class",https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/52/520c09d3.jpg
+B07HZ5ZTYY,train,11,1,multi-view product collage,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/fe/fe352086.jpg
+B002KMI96I,train,11,6,multi-chair image,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/05/057fa7aa.jpg
+B00EUL2B16,train,11,7,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/1c/1cc852ef.jpg
+B006TM8T9C,dev,12,2,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/2f/2f37a803.jpg
+B07Y8XRRSZ,dev,12,6,product collage / many objects,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/7d/7d12b056.jpg
+B07QDNRBC8,dev,12,10,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/66/661f880e.jpg
+B07SK9MFM7,dev,12,11,two chairs,https://amazon-berkeley-objects.s3.us-east-1.amazonaws.com/images/small/bc/bc0d7b2d.jpg
