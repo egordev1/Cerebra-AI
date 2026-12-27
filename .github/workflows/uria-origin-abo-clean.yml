@@ -17,7 +17,6 @@ jobs:
       MKL_NUM_THREADS: '4'
       PYTHONHASHSEED: '0'
       PYTHONUNBUFFERED: '1'
-      PRIOR_DATA: ${{ runner.temp }}/abo-prior
       REJECTION_LIST: abo-fresh-visual-rejections-20261227.csv
     steps:
       - name: Confirm free public CPU runner
@@ -26,6 +25,7 @@ jobs:
           test "$RUNNER_OS" = Linux
           test "$(nproc)" -eq 4
           test "$GITHUB_RUN_ATTEMPT" -eq 1
+          echo "PRIOR_DATA=$RUNNER_TEMP/abo-prior" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
