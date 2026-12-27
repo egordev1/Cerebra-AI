@@ -55,7 +55,7 @@ jobs:
 
           ROOT = "https://collectionapi.metmuseum.org/public/collection"
           OUT = pathlib.Path(os.environ["RUNNER_TEMP"]) / "met-cc0-pilot"
-          HOSTS = {"collectionapi.metmuseum.org", "images.metmuseum.org"}
+          HOSTS = {"collectionapi.metmuseum.org", "images.metmuseum.org", "images2.metmuseum.org"}
           LICENSE = "https://creativecommons.org/publicdomain/zero/1.0/"
           POLICY = "https://www.metmuseum.org/hubs/open-access"
           DEADLINE = int(os.environ["JOB_START_EPOCH"]) + 1200
@@ -66,27 +66,36 @@ jobs:
               u = urllib.parse.urlsplit(url)
               return u.scheme == "https" and u.hostname in HOSTS and not u.username and not u.password and not u.fragment and u.port is None
 
+          def redirect_allowed(source, destination):
+              if not valid_url(source) or not valid_url(destination):
+                  return False
+              origin = urllib.parse.urlsplit(source).hostname
+              target = urllib.parse.urlsplit(destination).hostname
+              return origin == target or (origin, target) == ("images.metmuseum.org", "images2.metmuseum.org")
+
           class RejectRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self, req, fp, code, msg, headers, newurl):
-                  # Permit only ordinary HTTPS redirects within the original official host.
-                  # Access refusals are never retried or bypassed.
+                  # Only same-host HTTPS or the verified Met image CDN hop.
+                  # Never bypass a refused request.
                   destination = urllib.parse.urljoin(req.full_url, newurl)
-                  if not valid_url(destination) or urllib.parse.urlsplit(destination).hostname != urllib.parse.urlsplit(req.full_url).hostname:
+                  if not redirect_allowed(req.full_url, destination):
                       raise ValueError("redirect denied: " + str(urllib.parse.urlsplit(destination).hostname))
-                  print("MET_SAME_HOST_REDIRECT", code, urllib.parse.urlsplit(destination).hostname, flush=True)
                   return super().redirect_request(req, fp, code, msg, headers, destination)
 
-          def get(url, cap):
+          def get(url, cap, with_url=False):
               if not valid_url(url):
                   raise ValueError("unexpected source host")
               req = urllib.request.Request(url, headers={"User-Agent": "CerebraAI-CC0-dataset-pilot/1.0 (public research repository egordev1/Cerebra-AI)"})
               with urllib.request.build_opener(RejectRedirect()).open(req, timeout=12) as res:
                   if res.status != 200:
                       raise ValueError("HTTP status")
+                  final_url = res.geturl()
+                  if not redirect_allowed(url, final_url):
+                      raise ValueError("unexpected final URL")
                   data = res.read(cap + 1)
                   if not data or len(data) > cap:
                       raise ValueError("response size")
-                  return data
+                  return (data, final_url) if with_url else data
 
           def jget(url):
               return json.loads(get(url, 4_000_000))
@@ -114,6 +123,19 @@ jobs:
               assert not eligible(dict(example, objectName="Drawing", title="Chair"))
               assert not eligible(dict(example, title="Fragment of chair"))
               assert not eligible(dict(example, primaryImageSmall="https://invalid.example/test.jpg"))
+              src = "https://images.metmuseum.org/CRDImages/test.jpg"
+              dst = "https://images2.metmuseum.org/CRDImages/test.jpg"
+              assert redirect_allowed(src, dst)
+              assert redirect_allowed(src, src)
+              assert not redirect_allowed(dst, src)
+              assert not redirect_allowed(ROOT, dst)
+              assert not redirect_allowed(src, ROOT)
+              assert not redirect_allowed(src, "https://images2.metmuseum.org.evil.example/test.jpg")
+              assert not redirect_allowed(src, "http://images2.metmuseum.org/test.jpg")
+              assert not redirect_allowed(src, "https://other.example/test.jpg")
+              assert not redirect_allowed(src, "https://name@images2.metmuseum.org/test.jpg")
+              assert not redirect_allowed(src, "https://images2.metmuseum.org:8443/test.jpg")
+              print("MET_REDIRECT_RULE_TESTS_PASS", flush=True)
 
           def sha(b):
               return hashlib.sha256(b).hexdigest()
@@ -151,14 +173,14 @@ jobs:
                       if diagnostic: raise ValueError("known public chair failed metadata gate")
                       return None
                   stage = "image download"
-                  raw = get(m["primaryImageSmall"], 4_000_000)
+                  raw, final_url = get(m["primaryImageSmall"], 4_000_000, with_url=True)
                   stage = "JPEG normalization"
                   norm, data = normalize(raw)
-                  if diagnostic: print("MET_PREFLIGHT_IMAGE_PASS", len(raw), sha(raw), flush=True)
+                  if diagnostic: print("MET_PREFLIGHT_IMAGE_PASS", len(raw), sha(raw), "final_host", urllib.parse.urlsplit(final_url).hostname, flush=True)
                   accession = m["accessionNumber"]
                   # Group collection accession siblings together before train/dev split.
                   group = ".".join(accession.split(".")[:2])
-                  row = {"id": id_, "source_url": m["primaryImageSmall"], "page": m["objectURL"],
+                  row = {"id": id_, "source_url": m["primaryImageSmall"], "final_image_url": final_url, "page": m["objectURL"],
                          "title": m.get("title", ""), "credit": "The Metropolitan Museum of Art",
                          "accession": accession, "group": group, "license": "CC0 1.0", "license_url": LICENSE,
                          "license_evidence": "isPublicDomain=true; Open Access API", "raw_sha256": sha(raw),
@@ -182,7 +204,9 @@ jobs:
               print("MET_SEARCH_IDS", len(ids), flush=True)
               random.Random(20261226).shuffle(ids)
               accepted, hashes, raw_hashes, norm_hashes, groups = [], [], set(), set(), set()
-              # Two concurrent requests; inspect at most 450 unique collection objects.
+              # Preflight a small, deduplicated batch first; abort if source quality is insufficient.
+              # Continue with those same accepted photos only once the preflight succeeds.
+              preflight_passed = False
               with cf.ThreadPoolExecutor(max_workers=2) as ex:
                   for offset in range(0, min(len(ids), 450), 2):
                       if len(accepted) >= TARGET or time.time() > DEADLINE - 420:
@@ -195,8 +219,19 @@ jobs:
                               continue
                           groups.add(row["group"]); raw_hashes.add(row["raw_sha256"]); norm_hashes.add(row["normalized_sha256"])
                           hashes.append(dhash(im)); accepted.append((row, im, data))
+                      if not preflight_passed and len(accepted) >= 8:
+                          preflight_passed = True
+                          preview = {"metadata_and_JPEG_gate": True, "unique_photos": len(accepted),
+                                     "examined": offset + 2, "training_started": False,
+                                     "rows": [r for r,_,_ in accepted]}
+                          (OUT/"preflight.json").write_text(json.dumps(preview, indent=2))
+                          print("MET_CC0_BATCH_PREFLIGHT_PASS", len(accepted), "examined", offset+2, flush=True)
+                      if not preflight_passed and offset+2 >= 60:
+                          raise RuntimeError(f"Small batch gate failed: {len(accepted)}/8; training not permitted")
                       if offset % 40 == 0:
                           print("MET_CC0_ELIGIBLE", len(accepted), "examined", offset + 2, flush=True)
+              if not preflight_passed:
+                  raise RuntimeError("Small batch gate incomplete; training not permitted")
               if len(accepted) < TARGET:
                   (OUT/"collection-status.json").write_text(json.dumps({"eligible":len(accepted),"target":TARGET,"training_started":False,"policy":POLICY},indent=2))
                   raise RuntimeError(f"Dataset gate failed: {len(accepted)}/{TARGET}; training not permitted")
