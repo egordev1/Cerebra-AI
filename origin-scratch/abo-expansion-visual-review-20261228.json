@@ -1,0 +1,651 @@
+{
+  "candidate_run": 52267502824,
+  "candidate_artifact": 18038251832,
+  "candidate_manifest_sha256": "3a368ef72d6ef7b2848a07ce4ffbfdbda4067176aae7f07646e6f51dcafc3294",
+  "source_archive_sha256": "2e4baf114ee3ad74b5aa6ed8fd88685293a4e1b1a784dc5c59decc889f576509",
+  "accepted_count": 40,
+  "rejected_count": 24,
+  "criteria": "single complete chair/armchair and visually coherent silhouette; remove obvious product family repeats incl color variants and office/outdoor styles; no private audit; visual review then train only accepted",
+  "rows": [
+    {
+      "id": "B07DBDX48X",
+      "index": 1,
+      "normalized_sha256": "cdb0414bdbbc7b950c54f37a2ff7b56af1768b4a0bf8886946c860926d859b3e",
+      "raw_sha256": "796cbb03ace106ab4791a0182a262b5b9660af54fff677df2d51060748d36ba4",
+      "image_id": "A1p-HMVuuuL",
+      "group": "model:2988390bcdb4632bd8253cd1",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B07DBHBCXQ",
+      "index": 2,
+      "normalized_sha256": "fa4ca3a6c7713576eae2c18439fc4626eebfc440f44932ec82222d1ef4edede7",
+      "raw_sha256": "a2f514fb3d970a2a5cea173042dbf296d3e5a0813558b38060adbec200634b2a",
+      "image_id": "91Jiu8TMe3L",
+      "group": "model:27b70446ab819d3f32cfe674",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B07JVP2C7M",
+      "index": 3,
+      "normalized_sha256": "db03fd007e2d20c64d3914d296644e9f3749cfcb6b2f3c46160ac6afcc11c67b",
+      "raw_sha256": "cec9dfa4168a10746e88c40130a8ba2126a2721e3124ce904cba4ba12256d530",
+      "image_id": "510h3iFeOIL",
+      "group": "model:27b0d22629df420f2390b146",
+      "decision": "rejected",
+      "reason": "module and duplicate of prior model"
+    },
+    {
+      "id": "B000XKGDK8",
+      "index": 4,
+      "normalized_sha256": "05d2ce81a9dbf67604ebae79fe23778f76ed29329ec87b9aec05102d440326ab",
+      "raw_sha256": "f6e5ed8d2a0422d8cdce2dc14cb8f439bbeed3c92b7bf117ddabf3950ff51e1d",
+      "image_id": "91i4Yre3PMS",
+      "group": "model:eed33ed41c0f6b33b3e93801",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B07QC85TLS",
+      "index": 5,
+      "normalized_sha256": "f6116afa679d9b60918a0a10dcb20ca6386aecdcaa23fc0c3ba384b80daf0b73",
+      "raw_sha256": "14f9a4e9d922249d76c61860a8863a7ca5becfc97cab17d5dd4c79c49ad0e42d",
+      "image_id": "71uFtsJJDlL",
+      "group": "model:d328e221adf5e934a40f1ff5",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B07DBG2663",
+      "index": 6,
+      "normalized_sha256": "fc6a0e68493085ca2b972bc0c2e794d2f5731aa704519ea49984cbcdc9b594c4",
+      "raw_sha256": "17c0d8d406770cd3487da959a4428ed49dae78e33b1db33c0c33dfc5bb9c6ca0",
+      "image_id": "81Y1x0vvBcL",
+      "group": "model:6a670d2d5e36c31df34799ca",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B082QDDJXJ",
+      "index": 7,
+      "normalized_sha256": "4064ef12e32382f5bcdd8125e2fcadbacd0106f46154c65e3750e11b58a815a9",
+      "raw_sha256": "1b050720a8be11e611e8b83ce48684a801d263de43847afed26ce19c9a6a4cd2",
+      "image_id": "914nsKl60RL",
+      "group": "model:01974cbecdf72ebe670a76d9",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B085FJW18N",
+      "index": 8,
+      "normalized_sha256": "50415f6e2ee4fcfad69404ea3dbc11f91eea249a2d4cd63065cad4b917387687",
+      "raw_sha256": "b50bc1d2a198d7ac3fc4e2944ed3ee7f11029ce1d801fa4f9d7aa126b7afbf75",
+      "image_id": "81fX372jHML",
+      "group": "model:210c5375ca5d17f873529b09",
+      "decision": "rejected",
+      "reason": "recliner with indistinct inaccessible base; narrower silhouette curriculum"
+    },
+    {
+      "id": "B084W32QRG",
+      "index": 9,
+      "normalized_sha256": "afc28fa87903914e98b16085b9abfae15a397d01095483deabf678913e99b796",
+      "raw_sha256": "67f7d763952605f57f69bd5b24fd8d25721e77e6a99a5594f18dc9c10001627c",
+      "image_id": "91VaaA-E1BL",
+      "group": "model:4f2921cca9beb7d866f328f1",
+      "decision": "rejected",
+      "reason": "covered caster base; visually overlaps previous Vivianne family"
+    },
+    {
+      "id": "B0853VK491",
+      "index": 10,
+      "normalized_sha256": "9d1d883227114f3a662707282d03752df265f2bb9f590b1cf0fdde1d635adec7",
+      "raw_sha256": "ddc351ff096225eeea3b40c360cf2f8fe52fb5846095335f788413f40276bbbd",
+      "image_id": "91ZPajTtqeL",
+      "group": "model:71f278025491de6d32db4bf0",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B07DW6432S",
+      "index": 11,
+      "normalized_sha256": "c5ae473931dca8451b4b85fd8b2174af98c38ad3dd2adf4f197b0736c4a9f52a",
+      "raw_sha256": "aacf308f5c8f0c4d22ce6e7bda9e1dbb89617be6f40c0211f4cf7df5bf0c6f9f",
+      "image_id": "A1PYcbmtItL",
+      "group": "model:3fd8c197cec7c531eb57f6e1",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B000W8ODQC",
+      "index": 12,
+      "normalized_sha256": "6e7358a0e8df2358d519adcc5566cfedc2ac9a777d7219754c737265c4369c88",
+      "raw_sha256": "23050179ae4d2dd4d699f9e74ed535f25132b1e315e550156fd0d8a0ebb8df71",
+      "image_id": "81v8OElegFS",
+      "group": "model:7f44d11dac24d5a6262d8ac1",
+      "decision": "rejected",
+      "reason": "folding outdoor chair and bag"
+    },
+    {
+      "id": "B000HBYKWG",
+      "index": 13,
+      "normalized_sha256": "6c797a3af8ccf048bafee15bfb359d24fe718ce373120cc679005aa65a739468",
+      "raw_sha256": "5e8403df2a5c9934db5e5bb71947292f08a202ce390f02b227adc6eb5c7d9b59",
+      "image_id": "41H0NVVBQAL",
+      "group": "model:fa86ba87ad271df29eef5760",
+      "decision": "rejected",
+      "reason": "outdoor metal rocker rather than accent chair"
+    },
+    {
+      "id": "B07DB92L77",
+      "index": 14,
+      "normalized_sha256": "1d22cfa87c554b0db3ec4560ee07a43b6f97070edc7891506c10ac7905a497aa",
+      "raw_sha256": "6af29531fe934aa91782c0bc71a275e710f017375537b0033b44530b255b306d",
+      "image_id": "71btyCl6jfL",
+      "group": "model:1f3d15b1ab5b2d2e61f116f8",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B0854SBC3F",
+      "index": 15,
+      "normalized_sha256": "1d2a2a4a7e9b9a2a0d87003f216bb7f4adc2e615111b692223b73eb445309880",
+      "raw_sha256": "bf54e2bce40915d88814f29b6acff0337f509d12b299ff341d1b7d88e3cc66ea",
+      "image_id": "71UvJjm7PvL",
+      "group": "model:7073c6a38ad35ca7a5277096",
+      "decision": "rejected",
+      "reason": "same Coen family as original"
+    },
+    {
+      "id": "B082VMDZKG",
+      "index": 16,
+      "normalized_sha256": "b451a82999c3dcaeaa5609f9570b3d894ec329818995cbf5a940698a7a47b44e",
+      "raw_sha256": "31d2c6f4428005918fe1cf7b1f490e0e6db9d4a8693ab9c940400ef6f3822154",
+      "image_id": "81rFb4mxVsL",
+      "group": "model:63446ec52e657876b444ecab",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B000W8Q9TQ",
+      "index": 17,
+      "normalized_sha256": "1c780f1ec7442a47805f963cc7ad614fc23a54c1c129257f95c3dd16d4a3452d",
+      "raw_sha256": "77172e33be41f0ce82b82c92a6aa5f114076f69a584049d69422b1d875131994",
+      "image_id": "91geZT9ChWS",
+      "group": "model:86b8c6e5445bf5813f352184",
+      "decision": "rejected",
+      "reason": "folding outdoor chair and bag"
+    },
+    {
+      "id": "B071FMSMH4",
+      "index": 18,
+      "normalized_sha256": "e2c7b5bd098b3b356d87c46ced26137447bf7b06b8e24121c9a283bf62e0c7bd",
+      "raw_sha256": "3f6a02b4ba729069d96b4aeb0d90e4084e747dbd245143ddf28a8f2de9416c73",
+      "image_id": "A1yVwjsLAQL",
+      "group": "model:763dfdd49cc98b7207e7c111",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B072FVHSN2",
+      "index": 19,
+      "normalized_sha256": "e2a510f6a086a2be0d915b64185892d972dd0298afafb846e6725740c7b2d00f",
+      "raw_sha256": "463d23e3cb5f0504ff14737e54a31711831857214f9d040a87fe2aa964d5d89e",
+      "image_id": "A1KiRSzU2hL",
+      "group": "model:b96fa5e3c2362abfc6aae58b",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B072JG3WN7",
+      "index": 20,
+      "normalized_sha256": "b0ad3fc737a95f48f5bb65e6494325ab8e17e568bad54d5e3b9af5ee7e070e00",
+      "raw_sha256": "5e642364e752c65eebe507a609c279f5230f5062a296e1a9e9d7f25a41f92ac5",
+      "image_id": "91Gxg9p2jcL",
+      "group": "model:9b8143f17ad0562d4137bcca",
+      "decision": "rejected",
+      "reason": "same Lauren model as candidate 18"
+    },
+    {
+      "id": "B07B4D6MRY",
+      "index": 21,
+      "normalized_sha256": "88e2fea3296555e24c96b52cad1cadcd14968af0bee92cd5b5ddd7fd3c27eb5d",
+      "raw_sha256": "07a7d9e56cc5b1d0ed76ca65e795ad0b623db5d52cb4abaffbb16ffaf5893c00",
+      "image_id": "A1LtM4Uw-cL",
+      "group": "model:1521af3e24d9a415b88a3846",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B075X4JB1L",
+      "index": 22,
+      "normalized_sha256": "be66de8abce0e8c121eed83744e037dbfbfb3edffa15d0dff8f6c6115a42d2c0",
+      "raw_sha256": "30d0101953389f9cf528189d4a76d81a5063a0fbe94d01c4bd30163f43a2ed95",
+      "image_id": "81bsx9rV1BL",
+      "group": "model:d07dc83999773960fe540206",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B07DBJXG8D",
+      "index": 23,
+      "normalized_sha256": "5d288dd09358fc147e568eebd96bf5b2450b6d4cdaa7b0097a1ae4ad2c64c801",
+      "raw_sha256": "2ce22782d1ea162dd5c1496a83c2dacfbf5b763557fdd386776df64c7b2bc168",
+      "image_id": "81ddYtd1IrL",
+      "group": "model:69960e180b1b370a52b501a9",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B07DBLN3V2",
+      "index": 24,
+      "normalized_sha256": "0610a52d7e750ed23981ad93def57a28e559505112839dc6eb2057f61d9be33e",
+      "raw_sha256": "08febf888a501176ebbf60f611acf0cca6add75b3ac2650325928bb38c774f02",
+      "image_id": "A1nVjVI107L",
+      "group": "model:b5bbc5f1b1c7864a61bbea60",
+      "decision": "rejected",
+      "reason": "same Jase model as candidate 23"
+    },
+    {
+      "id": "B08B6C3684",
+      "index": 25,
+      "normalized_sha256": "f6127ce3710a51e80f56eb78d783cbdd2e8b845cb9393cce5d9eed3ca9fbad8a",
+      "raw_sha256": "3af2bf7e0fccc824f65cdc5c67c1925da28e6349fc9e36672c53a786ab14b1ce",
+      "image_id": "81nGI1sSbtL",
+      "group": "item:B08B6C3684",
+      "decision": "rejected",
+      "reason": "office task chair"
+    },
+    {
+      "id": "B08FHH4RY4",
+      "index": 26,
+      "normalized_sha256": "bfa88411fe477c96a2ca53dd5154948e80e4552c16afd9d80dd56cddfb6c0709",
+      "raw_sha256": "a9b5a8b61da87101b16e8e9d474125ffcc8c4de915bdbbca65235026a94b3d5c",
+      "image_id": "A1tvB2SF0-L",
+      "group": "item:B08FHH4RY4",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B07P5LMCZ3",
+      "index": 27,
+      "normalized_sha256": "4a090ba90ae39d324c92806700d4ea44076605ca6680f63256bdae5a7f2d0d00",
+      "raw_sha256": "fcf434e13382b8ba97d5713fa1110774deed1c1255e2beac67dafccd9d317afb",
+      "image_id": "91aPPn8TWDL",
+      "group": "model:8a0eb00791db81ff2e634c21",
+      "decision": "rejected",
+      "reason": "same Lauren model as candidate 18"
+    },
+    {
+      "id": "B07D4F6ZKH",
+      "index": 28,
+      "normalized_sha256": "dc377f6dc547a2f5fe6b0269f6e4932c8b093dfedf564ad120e8aff8e7d9cf51",
+      "raw_sha256": "eb6cc241501b9b18bc2385cba9584cdec9d254f624d5fe1320fb40ea72242597",
+      "image_id": "918KTSagBbL",
+      "group": "model:8c68a27f9cee0828241f798a",
+      "decision": "rejected",
+      "reason": "same Martina model family as original"
+    },
+    {
+      "id": "B086VZ7NMD",
+      "index": 29,
+      "normalized_sha256": "052c78d56fe62156212f29f1f0e5a7b7ac615eb4fb7f7ca45437f7380711fcb2",
+      "raw_sha256": "189c87c8e957be94c9296a4524c4e15f4cfa65c2152a7f3c2b86e6c58d3c4eb6",
+      "image_id": "71muvqLMyeL",
+      "group": "model:f8de00a92322b8ecd3c286b0",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B075X5445L",
+      "index": 30,
+      "normalized_sha256": "c92ca01d96bf9f2911c0ec41635e8cdc1d350a3de615881c8f8760f75b78b73d",
+      "raw_sha256": "a645f53381d2871d0e5ea870633144f4e3a86f468199a01e1b4a624bb62ae781",
+      "image_id": "91+R-muInXL",
+      "group": "model:aebd0217abcef2d8bb660ed1",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B082VLJ7Y2",
+      "index": 31,
+      "normalized_sha256": "6d5eda995b3d55a037f3935e7de2a9cade18f776784aad4c5caab4d3d40f16d9",
+      "raw_sha256": "241b3ba138095b10c2b425ca8baed864340bacad0aa139340fb8320badb3e1ef",
+      "image_id": "81grpNxltCL",
+      "group": "model:4f7d9bc23c8452e2d1731a92",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B07HZ48ZRY",
+      "index": 32,
+      "normalized_sha256": "dbeb8dba4ff16dc83a1edfd34290d396c3d1590429e962bb3154736c02db0ad2",
+      "raw_sha256": "18c7d9bb7a467b71b19cf1b64f368fcd153472c63f5e8c87f9a902aaa1c89728",
+      "image_id": "A1gmT+hVj3L",
+      "group": "model:721772f1cfb42ce08f9542b6",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B082VMRLM7",
+      "index": 33,
+      "normalized_sha256": "e34d7af2291f6008f0050163bf9b75423dfaa862710c0ecc70bae8657b97ce21",
+      "raw_sha256": "02ff4d5b5e776776bae1a323554f29ef8118d34d2aedb85de10370311bd3cebf",
+      "image_id": "71yI6MMMsvL",
+      "group": "model:72fc7f4902f1b6e8287c1ca0",
+      "decision": "rejected",
+      "reason": "same Summit model family as original"
+    },
+    {
+      "id": "B07J2Z2DT6",
+      "index": 34,
+      "normalized_sha256": "aaed042c9d32331194f46f375e76534e9e80e5d650cba64d2314439c6909b664",
+      "raw_sha256": "708327e25c2edfb43b5a86e8c5cee8937eae42f895eaf0d46453bdb7b40b0fce",
+      "image_id": "911nD1huw-L",
+      "group": "model:32956f1141ab889d34066eba",
+      "decision": "rejected",
+      "reason": "same Coen model family as original"
+    },
+    {
+      "id": "B082BL45ZV",
+      "index": 35,
+      "normalized_sha256": "0895d5853b0b399ce116d118724be02f24596dca5c2be8bd34292b52dfe1ca51",
+      "raw_sha256": "05117f54aeb451d01b6e9475c4fd5b977a5579367ee13d9178e41d3b49347d67",
+      "image_id": "81QO9j6YYbL",
+      "group": "model:9fe5ffc7dd2aec0f191f092d",
+      "decision": "rejected",
+      "reason": "office swivel chair"
+    },
+    {
+      "id": "B07DB92GSY",
+      "index": 36,
+      "normalized_sha256": "4b484a32cfd3eca7d8c5aed216433f40ed1d9ade802013c615faea321e9c01a2",
+      "raw_sha256": "abad9bc7e5129fdebde7edbbbfddca034536837bcae04be7b8d2632cf4c3ef87",
+      "image_id": "A14TxySPwGL",
+      "group": "model:15d86712491c9cd01ba20c1b",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B07DVVKDD2",
+      "index": 37,
+      "normalized_sha256": "3e502884613e46fb8286678bc6c3ef720932f80c30a2dcc03925a9e606dd8cfe",
+      "raw_sha256": "04e5b83f86bd86cc894d6196ea3b1b56bf837adca47270017966e0e536bf5f8a",
+      "image_id": "91RJndCmNWL",
+      "group": "model:d52d5efa929f524ad56524b5",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B07K8V2SX3",
+      "index": 38,
+      "normalized_sha256": "a091f90519c9ce62cad7788fac694560e2d2398dadac5d0b14bd15547d0446b8",
+      "raw_sha256": "18f17ba118960fc080e7a87d81005e292d519b9af222fa0a5822c17f3917801c",
+      "image_id": "61TE1Da3NiL",
+      "group": "model:d797b83acd250914c987067f",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B082KVXK2B",
+      "index": 39,
+      "normalized_sha256": "d549644b22c3aa85a671433afde66aca543992323c48c0283f5e307b4f15038b",
+      "raw_sha256": "2d7c64dcef32349b5d8d5a8efd25f38e164a8a899b2a477aa51b02921b9b2a4a",
+      "image_id": "91ktwVVIN5L",
+      "group": "model:04a6c27e6b810dabeff617bf",
+      "decision": "rejected",
+      "reason": "office swivel chair"
+    },
+    {
+      "id": "B07DBGWFGY",
+      "index": 40,
+      "normalized_sha256": "31b7be8470c43758d8b80a0f8eb99a4e14d29a2df53e8f863d9d63d111203d6a",
+      "raw_sha256": "a0b12dbaa7757e448b5804b91aded60bffb4f242b4bc60a70d0a36da9db22001",
+      "image_id": "A1H+CQ2mMkL",
+      "group": "model:46155600ca36d97eec0d8c95",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B082QCB52Z",
+      "index": 41,
+      "normalized_sha256": "dd017aa97df52c9d1c42c2273aada3a330d43468fdd4df45626f5f4170740bc1",
+      "raw_sha256": "eb247611b13b97998b005235ad19a855a1ea11be62d505945947e7b95f407b18",
+      "image_id": "81DQN8hXlpL",
+      "group": "model:b4cae23a3fdb50b55bc04984",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B082VLRCCP",
+      "index": 42,
+      "normalized_sha256": "386027f280cbd243ef7c3898fcf7b543e88f4dafed9e09b178a2d845f3d64c52",
+      "raw_sha256": "fd2defaca5bcd112122b0ea1bf34d090cbb4b8c2e9ed29d860e56324314be353",
+      "image_id": "81dT2P9BzXL",
+      "group": "model:5232ab4170db4c39ee321b79",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B075X4JB1T",
+      "index": 43,
+      "normalized_sha256": "e5ca0e924447b6cb00ebc3b26621941410b458388bb479ad1b11e862727c5805",
+      "raw_sha256": "4041a9ddc3a59cda434c7f08e9a7652889d57a508d30f4fdeeb763c66c69ddce",
+      "image_id": "914AP4dYsyL",
+      "group": "model:bb4f1a7bac3d0b574f92fffc",
+      "decision": "rejected",
+      "reason": "same Clover model as candidate 22"
+    },
+    {
+      "id": "B082Q981GL",
+      "index": 44,
+      "normalized_sha256": "680e3ab452f20abc9c88c77ca179c6546fddb537bc2babdd477a83ac57b92e7a",
+      "raw_sha256": "9e5e5948a79d5d34d0ba50a51cfda3331071618244ed7e81904d018ac4c7fb71",
+      "image_id": "81Knzv3gzPL",
+      "group": "model:7717ad58c10e3b3b8d016284",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B073GC43L7",
+      "index": 45,
+      "normalized_sha256": "29fb9dbe18b6227097931fdd8480cbd93e22f30ac5c560d159b3c5431202d6c8",
+      "raw_sha256": "050ac63bfb30f1b682027b484987772b1868a63d6e6a8c572a30c732a07d2b57",
+      "image_id": "A1MmobRVP3L",
+      "group": "model:8342c231e8e4633bfa13e897",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B07KXP7MT7",
+      "index": 46,
+      "normalized_sha256": "99539805a21ab0fc609e8195b2ef0da5531d02b01283c5f84999768f3eea68ac",
+      "raw_sha256": "f59db6710568188187b1bb794f87ab2c94788c52649abc3622d5ebd8a0b69b53",
+      "image_id": "A1Y12j7PWhL",
+      "group": "model:95ec3da709ad6954a93c8e20",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B073GBFBTS",
+      "index": 47,
+      "normalized_sha256": "e10ae46d28a0d612c6cb4da63fb91d8496fae5a5c737bce544ac273a99ef00be",
+      "raw_sha256": "19d6895c1a78dce556bea3b09e76b69b77fe7b4f9c31f3c67b74fddcf0154591",
+      "image_id": "91Ok0m6eKlL",
+      "group": "model:bc70dfa2289bbc569f7e5b4a",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B07DBHGZM8",
+      "index": 48,
+      "normalized_sha256": "c8b3ca09c059e44b77a81920cde94e08a5c709a61c0ec2ae8c6786be64d86925",
+      "raw_sha256": "304705905972cac5c067a74146a463e7d97d1ab5e7430856eb340b22cf3e2c6c",
+      "image_id": "81QFHrSAb5L",
+      "group": "model:2b27d1ef8b6ae2a3a2c3c09b",
+      "decision": "rejected",
+      "reason": "same Christian model family as original"
+    },
+    {
+      "id": "B072PZK12R",
+      "index": 49,
+      "normalized_sha256": "0b8a11ba21ffb3c28da365090cd9415d845687aa4fa4f76b351bc1e8c03c7d69",
+      "raw_sha256": "d990a1acb2db840384fb79af061b68c72531cf0f9639530b7244e3f5ff32f73a",
+      "image_id": "A19NYyUfucL",
+      "group": "model:7adf99d7c043d2ad836772fb",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B07DBB7H9G",
+      "index": 50,
+      "normalized_sha256": "d91aac59c4daed9839f942e77a5603331ffc1ffb56cf6a8e02d79e82f8c3b511",
+      "raw_sha256": "fb7b4f27d307b450722d8fe9be856cdfcefdcc250f0a1b99e970f424a01be0fc",
+      "image_id": "A1VgDcd2VWL",
+      "group": "model:a51b66e431c1ee6494524bf4",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B07DBHC337",
+      "index": 51,
+      "normalized_sha256": "06ef2323c9885c3751be8489fea55c0162d7215bcb6950a6734240d4b098af37",
+      "raw_sha256": "4993a0d0db78e12c80f9e8490a55625dc00a820cd157c22b995708b764577696",
+      "image_id": "91TYp+aDEpL",
+      "group": "model:12a352c298017763a0dc1617",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B085FJWNC3",
+      "index": 52,
+      "normalized_sha256": "ec6194a025233db80831268c34ec71c4aaeea39b3238c80db519e285af3a7b5a",
+      "raw_sha256": "5b461a83de10b36fdc30e8d07bf096888b3da642d327fc682a941c1b5972cb76",
+      "image_id": "91BfQ+qUXCL",
+      "group": "model:cd777d47f9ddcd27eb2443a8",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B0847KG6CH",
+      "index": 53,
+      "normalized_sha256": "44f161f3641b1bb3416c523f72b6e988d195b47437e4e307185105a0561224c7",
+      "raw_sha256": "93a9b06d6ddb9ea99d62c1ee161b131d80dd56c68e0f735cad17869cb8deead2",
+      "image_id": "91koR6WoljL",
+      "group": "item:B0847KG6CH",
+      "decision": "rejected",
+      "reason": "same Alfred model as candidate 26"
+    },
+    {
+      "id": "B07DBGPV4C",
+      "index": 54,
+      "normalized_sha256": "604edd8126a15e7e79b00bf9a1ecb9978db206ac91813fdd4bd07e994bf38d5f",
+      "raw_sha256": "3c3b7f5ff6f84f4975547ab13b17afa8fdf1d38c3873b5afede77541d1a524d1",
+      "image_id": "719nG4GS6-L",
+      "group": "model:f4e3ca5cdba8838d1bedf73d",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B082BL8QJM",
+      "index": 55,
+      "normalized_sha256": "22d5be2fda58d1442e8c3e8a689ddaf207221d1ab063e5bb1740a09888a1584b",
+      "raw_sha256": "b91481eedff8d534bfe74a09434eeedbe616d9b07111c89b2642d52634bcd98f",
+      "image_id": "71CnWn7TIIL",
+      "group": "model:cae5db39d81d18ef17c74c3d",
+      "decision": "rejected",
+      "reason": "office swivel chair"
+    },
+    {
+      "id": "B085GXH67Y",
+      "index": 56,
+      "normalized_sha256": "07d5554cbc497b129028f8a67dabc7d14116420cc69229c60a854f812e9d679e",
+      "raw_sha256": "9309789bfcec5798e5aefb2168fd1365b5df33307e3c52bf8548286e469072b2",
+      "image_id": "81E-bgFXpWL",
+      "group": "model:0b97b52ebce4d3f0db1528d3",
+      "decision": "rejected",
+      "reason": "recliner with hidden base; narrower silhouette curriculum"
+    },
+    {
+      "id": "B07P7NVGB4",
+      "index": 57,
+      "normalized_sha256": "b6b4e23407799cb19d2fd3874bf5538dc98b9db6870cb4bf6d12c0c6e0ec8629",
+      "raw_sha256": "6440f51083ab32450725e3419d35b3ba3c00b64c44380aafd448587cf64c8906",
+      "image_id": "91u4F2IuWKL",
+      "group": "model:fe2d60d0b4ffd25ccc190575",
+      "decision": "rejected",
+      "reason": "same Revolve model family as original"
+    },
+    {
+      "id": "B086VY51CS",
+      "index": 58,
+      "normalized_sha256": "36bff71fd10c3a162e82cef45f96992e146f6be6c2f64ca5a1d7cb26c8b84c4f",
+      "raw_sha256": "b089820704b70407c7da5ba7981bf2d0fcd9b4a5acc56ae86673c6c7a15dd9e7",
+      "image_id": "91iWg6V3QhL",
+      "group": "model:e26ed0953f938957119576d3",
+      "decision": "rejected",
+      "reason": "swivel recliner-like silhouette with hidden base; narrower curriculum"
+    },
+    {
+      "id": "B07DVVK694",
+      "index": 59,
+      "normalized_sha256": "ba8b9857282e99e35491fa2373c9aba5122484b0c55f8965afda0207186cb472",
+      "raw_sha256": "cc492273fcee1684ced3101029c9b732399df25b295fba785fa81334fd85e40e",
+      "image_id": "81pRoM7bFFL",
+      "group": "model:1a5f8e41e9ed3b10f5470256",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B07DBGXFVF",
+      "index": 60,
+      "normalized_sha256": "7a81b3120085224f5dc63e5a892980ad069e72f124c242ca31c1d78d3aebe4c8",
+      "raw_sha256": "c691cfeb512402fb427bfd7ca72be39c55f2962cbbc456deeb41e0a3c12556e3",
+      "image_id": "9145R24jtBL",
+      "group": "model:6febcbe5e01be3a8d400a1f7",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B07124WCZY",
+      "index": 61,
+      "normalized_sha256": "452bc93a62cae7c32970f4bc05af03853749d14cc86e9f409407347048cddb30",
+      "raw_sha256": "410671072c50c9c90f24f058f086b8c847a00b19732323cc8ef2791f46395a9f",
+      "image_id": "A1N6TO+yqvL",
+      "group": "model:c3ea40f46964c95e85bc8c34",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B07P5LMG21",
+      "index": 62,
+      "normalized_sha256": "ced6e2b35be81345629ac417366f35f854a10bfce8926cb11a045d14e69ed2a1",
+      "raw_sha256": "480d4100f32013c8f2ca24582b640ae42ef37ce5d07c5008122b3bb273324146",
+      "image_id": "61-cc1aSdsL",
+      "group": "model:8ba82204b65eb4b64217413b",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    },
+    {
+      "id": "B07F2LW7SD",
+      "index": 63,
+      "normalized_sha256": "ce96f572f101225fb57e044dfa631f9bc19961c5e03f23a33956c51823df66fd",
+      "raw_sha256": "e6e685a281287741b2388b8fccbc9d3ff0212d232c058ab5ce1c35bdc45b2fea",
+      "image_id": "71Uv5X8MivL",
+      "group": "model:f8a946554d49f7b0f56f4d2d",
+      "decision": "rejected",
+      "reason": "same Goodwin tufted wingback model as candidate 54"
+    },
+    {
+      "id": "B07HZ6RKSV",
+      "index": 64,
+      "normalized_sha256": "e0174a97ccab89e183a8b7f8bcd9cb3a2f27c07146dcd410cd5f305b659754ce",
+      "raw_sha256": "b572032217998740966f95a03c40105bdccf29004f5518784cc83a8e2998caca",
+      "image_id": "91SG9DfJEKL",
+      "group": "model:20f96f4b91aec9efe9598d2d",
+      "decision": "accepted",
+      "reason": "single complete accent chair; reviewed"
+    }
+  ]
+}
