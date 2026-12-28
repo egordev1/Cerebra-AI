@@ -1,0 +1,63 @@
+name: Synthesis Uria Origin | Fresh candidate visual preflight
+on:
+  push:
+    branches: [synthesis-uria-origin-abo-fresh-20261227]
+    paths: ['.github/workflows/uria-origin-abo-expansion-preflight.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency: uria-origin-abo-expansion-preflight
+jobs:
+  candidate-review:
+    if: github.repository == 'egordev1/Cerebra-AI' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '4'
+      PYTHONHASHSEED: '0'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Confirm public CPU and bounded budget
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$(nproc)" -eq 4
+          test "$GITHUB_RUN_ATTEMPT" -eq 1
+          echo "JOB_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
+          echo "ORIGINAL_DATA=$RUNNER_TEMP/abo-original" >> "$GITHUB_ENV"
+          echo "CLEAN_DATA=$RUNNER_TEMP/abo-clean" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: origin-scratch
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Get original data including rejected images
+        uses: actions/download-artifact@v4
+        with:
+          name: Uria-Origin-ABO-fresh-pilot
+          run-id: 52120549066
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/abo-original
+      - name: Get verified clean dataset
+        uses: actions/download-artifact@v4
+        with:
+          name: Uria-Origin-ABO-clean-lesson
+          run-id: 52134457535
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/abo-clean
+      - run: python -m pip install --no-cache-dir pillow==11.3.0 numpy==1.26.4
+      - name: Collect candidates without any model training
+        working-directory: origin-scratch
+        run: |
+          python -m py_compile collect_expansion_candidates.py
+          timeout --signal=TERM --kill-after=10s 1000 python collect_expansion_candidates.py
+      - name: Preserve candidates and source/license evidence for human-style visual review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Uria-Origin-ABO-expansion-candidates
+          path: ${{ runner.temp }}/abo-expansion-candidates/
+          retention-days: 7
+          if-no-files-found: warn
