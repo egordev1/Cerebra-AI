@@ -1,0 +1,77 @@
+name: Synthesis Uria Origin | Controlled fresh data lesson
+on:
+  push:
+    branches: [synthesis-uria-origin-abo-fresh-20261227]
+    paths: ['.github/workflows/uria-origin-abo-expansion-train.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency: uria-origin-abo-expansion-train
+jobs:
+  experiment:
+    if: github.repository == 'egordev1/Cerebra-AI' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      PYTHONHASHSEED: '0'
+      PYTHONUNBUFFERED: '1'
+      REVIEW_FILE: abo-expansion-visual-review-20261228.json
+    steps:
+      - name: Confirm public CPU runner and fixed artifacts
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$(nproc)" -eq 4
+          test "$GITHUB_RUN_ATTEMPT" -eq 1
+          echo "ORIGINAL_DATA=$RUNNER_TEMP/abo-original" >> "$GITHUB_ENV"
+          echo "CLEAN_DATA=$RUNNER_TEMP/abo-clean" >> "$GITHUB_ENV"
+          echo "CANDIDATE_DATA=$RUNNER_TEMP/abo-candidates" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: origin-scratch
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: Uria-Origin-ABO-fresh-pilot
+          run-id: 52120549066
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/abo-original
+      - uses: actions/download-artifact@v4
+        with:
+          name: Uria-Origin-ABO-clean-lesson
+          run-id: 52134457535
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/abo-clean
+      - uses: actions/download-artifact@v4
+        with:
+          name: Uria-Origin-ABO-expansion-candidates
+          run-id: 52267502824
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/abo-candidates
+      - name: Install pinned trusted CPU dependencies
+        run: |
+          python -m pip install --no-cache-dir torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --no-cache-dir pillow==11.3.0 numpy==1.26.4
+      - name: Test curated data, hashes and unchanged model
+        working-directory: origin-scratch
+        run: |
+          echo 'cc83164cd65ce0624e6bd23d47c7456c8cd6e43c1b091c4c4b1c6538e01827c7  gan_core.py' | sha256sum --check
+          python -m unittest -v test_expansion test_gan
+          python -m py_compile expansion_lesson.py
+      - name: Compare old-only and fresh data at identical update budget
+        working-directory: origin-scratch
+        run: |
+          timeout --signal=TERM --kill-after=10s 600 python expansion_lesson.py --original "$ORIGINAL_DATA" --clean "$CLEAN_DATA" --candidates "$CANDIDATE_DATA" --review "$REVIEW_FILE" --out "$RUNNER_TEMP/abo-expansion-lesson"
+      - name: Preserve checkpoint, license, manifests and blinded samples
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Uria-Origin-ABO-expansion-lesson
+          path: ${{ runner.temp }}/abo-expansion-lesson/
+          retention-days: 7
+          if-no-files-found: warn
